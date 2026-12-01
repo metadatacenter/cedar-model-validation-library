@@ -12,11 +12,17 @@ class TextPolicyConcordanceTest {
         assertEquals(row.get("blank").asBoolean(), TextPolicy.isBlank(value), id);
         assertEquals(row.get("codePointLength").asInt(), TextPolicy.codePointLength(value), id);
         assertEquals(row.get("identifier").asBoolean(), IdentifierPolicy.isValid(value), id);
+        // An identifier keeps its own spelling, which java.net.URI holds unchanged.
+        if (row.get("identifier").asBoolean()) assertEquals(new java.net.URI(value), IdentifierPolicy.absolute(value), id);
         boolean field = !value.isEmpty();
         try { IriReference.toUri(value); } catch (java.net.URISyntaxException e) { field = false; }
         assertEquals(row.get("fieldIri").asBoolean(), field, id);
       }
     }
+  }
+
+  @Test void noValueIsNoIdentifier() {
+    assertFalse(IdentifierPolicy.isValid(null));
   }
 
   @Test void pinsEveryJava17CodePoint() {

@@ -156,6 +156,18 @@
       "pattern": "\\u{1F600}",
       "value": "u{1F600}",
       "expected": "match"
+    },
+    {
+      "id": "backtracking-within-work-limit",
+      "pattern": "(a+)+b",
+      "value": "aaaaaaaaaaaa",
+      "expected": "mismatch"
+    },
+    {
+      "id": "trailing-backslash",
+      "pattern": "a\\",
+      "value": "a",
+      "expected": "invalid"
     }
   ]
 }

@@ -7,6 +7,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.metadatacenter.model.validation.report.ValidationReport;
 
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
+
 public class TemplateFieldValidationTest extends BaseValidationTest {
 
   private static ObjectMapper jsonObjectMapper = new ObjectMapper();
@@ -261,6 +264,29 @@ public class TemplateFieldValidationTest extends BaseValidationTest {
     ValidationReport validationReport = runValidation(fieldString);
     // Assert
     assertValidationStatus(validationReport, "true");
+  }
+
+  @Test
+  public void shouldFailLinkFieldMissingValueConstraintsAgainstTheIriFieldMetaSchema() {
+    String fieldString = TestResourcesUtils.getStringContent("fields/link-field.json");
+    fieldString = JsonUtils.removeFieldFromDocument(fieldString, "/_valueConstraints");
+    ValidationReport validationReport = runValidation(fieldString);
+    assertValidationStatus(validationReport, "false");
+    assertValidationMessage(validationReport, "object has missing required properties (['_valueConstraints'])", "/");
+    assertThat(printReason(validationReport), validationReport.getErrors().iterator().next().getAdditionalInfo()
+        .get("schemaFile"), is("iri-field-meta-schema.json"));
+  }
+
+  @Test
+  public void shouldCheckAFieldWithoutUiAgainstTheLiteralFieldMetaSchema() {
+    // Without an input type nothing marks the field as an IRI field, so it is held to the literal shape.
+    String fieldString = TestResourcesUtils.getStringContent("fields/text-field.json");
+    fieldString = JsonUtils.removeFieldFromDocument(fieldString, "/_ui");
+    ValidationReport validationReport = runValidation(fieldString);
+    assertValidationStatus(validationReport, "false");
+    assertValidationMessage(validationReport, "object has missing required properties (['_ui'])", "/");
+    assertThat(printReason(validationReport), validationReport.getErrors().iterator().next().getAdditionalInfo()
+        .get("schemaFile"), is("literal-field-meta-schema.json"));
   }
 
   @Test

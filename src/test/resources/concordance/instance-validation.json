@@ -2396,6 +2396,113 @@
       "categories": [
         "structural"
       ]
+    },
+    {
+      "id": "decimal-places-at-limit",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:decimal",
+          "decimalPlace": 2
+        }
+      },
+      "value": "1.25",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "offset-minute-at-limit",
+      "field": {
+        "_ui": {
+          "inputType": "temporal",
+          "timezoneEnabled": true
+        },
+        "_valueConstraints": {
+          "temporalType": "xsd:time"
+        }
+      },
+      "value": "12:30:00+05:59",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "time-last-second-of-day",
+      "field": {
+        "_ui": {
+          "inputType": "temporal"
+        },
+        "_valueConstraints": {
+          "temporalType": "xsd:time"
+        }
+      },
+      "value": "23:59:59",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "float-default-largest",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:float"
+        }
+      },
+      "value": "3.4028234663852886e38",
+      "defaultValue": true,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "float-default-smallest",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:float"
+        }
+      },
+      "value": "1.401298464324817e-45",
+      "defaultValue": true,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "double-default-largest",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:double"
+        }
+      },
+      "value": "1.7976931348623157e308",
+      "defaultValue": true,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "double-default-smallest",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:double"
+        }
+      },
+      "value": "4.9e-324",
+      "defaultValue": true,
+      "codes": [],
+      "categories": []
     }
   ]
 }
