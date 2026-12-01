@@ -120,6 +120,27 @@ class InstanceValidationContractTest {
     assertEquals(1, report.getWarnings().size());
   }
 
+  /**
+   * No input type names a controlled-term field. Its value constraints restrict an IRI field to terms,
+   * and the meta-schemas admit neither "controlled-term" nor "controlled" as an input type, so a field
+   * stating one is refused rather than read as a controlled term.
+   */
+  @Test void noInputTypeNamesAControlledTermField() throws Exception {
+    for (String input : List.of("controlled-term", "controlled")) {
+      var field = MAPPER.createObjectNode();
+      field.putObject("_ui").put("inputType", input);
+      field.putObject("_valueConstraints").putArray("ontologies").addObject().put("acronym", "X");
+      assertFalse(FieldValuePolicy.isIriField(field), input);
+      assertFalse(FieldValuePolicy.isControlled(field), input);
+      field.putObject("properties").putObject("@id").put("type", "string");
+      assertTrue(FieldValuePolicy.isControlled(field), input);
+
+      var template = resource("templates/single-field-template.json");
+      template.withObject("/properties/Study Name/_ui").put("inputType", input);
+      assertFalse(new CedarValidator().validateTemplate(template).canSave(), input);
+    }
+  }
+
   private static ObjectNode resource(String name) throws Exception {
     return (ObjectNode) MAPPER.readTree(TestResourcesUtils.getStringContent(name));
   }

@@ -2838,6 +2838,32 @@
       "categories": [
         "constraint"
       ]
+    },
+    {
+      "id": "controlled-term-input-type-is-not-an-iri-field",
+      "field": {
+        "_ui": {
+          "inputType": "controlled-term"
+        },
+        "_valueConstraints": {}
+      },
+      "value": "not an iri",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "controlled-input-type-is-not-an-iri-field",
+      "field": {
+        "_ui": {
+          "inputType": "controlled"
+        },
+        "_valueConstraints": {}
+      },
+      "value": "not an iri",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
     }
   ]
 }
