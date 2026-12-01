@@ -1026,10 +1026,6 @@ public class CedarValidator implements ModelValidator {
     return resourceNode.path(JSON_LD_TYPE).asText().equals(CedarConstants.TEMPLATE_ELEMENT_TYPE_URI);
   }
 
-  private static boolean isTemplateField(JsonNode resourceNode) {
-    return resourceNode.path(JSON_LD_TYPE).asText().equals(CedarConstants.TEMPLATE_FIELD_TYPE_URI);
-  }
-
   private static boolean isStaticTemplateField(JsonNode resourceNode) {
     return resourceNode.path(JSON_LD_TYPE).asText().equals(CedarConstants.STATIC_TEMPLATE_FIELD_TYPE_URI);
   }
