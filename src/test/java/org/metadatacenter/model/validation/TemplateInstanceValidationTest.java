@@ -7,7 +7,11 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.metadatacenter.model.validation.report.ValidationReport;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -356,5 +360,31 @@ public class TemplateInstanceValidationTest extends BaseValidationTest {
     ValidationReport validationReport = runValidation(instanceString, manyFieldsTemplate);
     assertValidationStatus(validationReport, "false");
     assertValidationMessage(validationReport, "object has missing required properties (['Study Name'])", "/");
+  }
+
+  /**
+   * Draft-04 requires each `required` entry to be a string, and the meta-schemas refuse a stored
+   * template that holds another value. A template given to the instance validator directly can still
+   * hold one. The schema validator then requires the property its entry spells as text: a number as
+   * its digits, a boolean or null as its literal, and an object or a list as the empty name. The
+   * browser's validator requires the same name, so both refuse the same instances.
+   */
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', value = {"5|5", "5.5|5.5", "true|true", "false|false", "null|null", "{}|''", "[]|''"})
+  public void shouldRequireTheTextOfANonStringRequiredEntry(String entry, String name) throws Exception {
+    ObjectNode template = (ObjectNode) jsonObjectMapper.readTree(singleFieldTemplate);
+    ObjectNode context = template.withObject("/properties/@context");
+    context.remove("additionalProperties");
+    ((ArrayNode) context.get("required")).add(jsonObjectMapper.readTree(entry));
+    ObjectNode instance = (ObjectNode) jsonObjectMapper.readTree(
+        TestResourcesUtils.getStringContent("instances/single-field-instance.jsonld"));
+
+    ValidationReport missing = modelValidator.validateTemplateInstance(instance, template);
+    assertValidationStatus(missing, "false");
+    assertEquals(List.of("missingProperty"), missing.getFindings().stream().map(ValidationFinding::code).toList(),
+        missing.toString());
+
+    instance.withObject("/@context").put(name, "https://example.org/probe");
+    assertValidationStatus(modelValidator.validateTemplateInstance(instance, template), "true");
   }
 }
