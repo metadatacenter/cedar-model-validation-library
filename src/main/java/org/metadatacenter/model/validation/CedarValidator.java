@@ -1070,6 +1070,8 @@ public class CedarValidator implements ModelValidator {
 
   private static JsonPointer createJsonPointer(JsonPointer basePointer, String relativeDestination) {
     JsonPointer destinationPointer = JsonPointer.compile(relativeDestination);
-    return basePointer.append(destinationPointer);
+    // This class spells the document root "/", as its default constructor does. As a JSON Pointer, "/"
+    // identifies the member named "", so appending to it would put a second slash before every path.
+    return basePointer.toString().equals("/") ? destinationPointer : basePointer.append(destinationPointer);
   }
 }
