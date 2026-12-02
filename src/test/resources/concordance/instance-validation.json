@@ -1923,6 +1923,40 @@
       ]
     },
     {
+      "id": "unlisted-ext-field-iri",
+      "field": {
+        "_ui": {
+          "inputType": "ext-unlisted"
+        },
+        "_valueConstraints": {}
+      },
+      "value": "0000-0001-5109-3700",
+      "defaultValue": false,
+      "codes": [
+        "iriMalformed"
+      ],
+      "categories": [
+        "structural"
+      ]
+    },
+    {
+      "id": "link-field-without-id-iri",
+      "field": {
+        "_ui": {
+          "inputType": "link"
+        },
+        "_valueConstraints": {}
+      },
+      "value": "relative/path",
+      "defaultValue": false,
+      "codes": [
+        "iriMalformed"
+      ],
+      "categories": [
+        "structural"
+      ]
+    },
+    {
       "id": "controlled-term-iri",
       "field": {
         "_ui": {
