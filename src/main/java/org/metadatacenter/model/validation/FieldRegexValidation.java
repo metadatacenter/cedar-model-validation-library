@@ -16,6 +16,18 @@ final class FieldRegexValidation {
 
   private static final class RegexWorkLimit extends RuntimeException {}
 
+  /** The interpreter instructions one compilation or one match may take. */
+  private static final int WORK_LIMIT = 1_000_000;
+
+  /** Builds the expression for a browser pattern. Tests substitute one to simulate costly compilation. */
+  @FunctionalInterface
+  interface Compiler {
+    Scriptable compile(Context context, Scriptable scope, String source);
+  }
+
+  // Pass the pattern as data, never as executable JavaScript. No flags, as in CEE.
+  private static final Compiler RHINO = (context, scope, source) -> context.newObject(scope, "RegExp", new Object[]{source});
+
   private static final class RegexContext extends Context {
     private int remaining;
     RegexContext(ContextFactory factory) { super(factory); }
@@ -32,10 +44,17 @@ final class FieldRegexValidation {
 
   /** Request-local state: neither untrusted expressions nor mutable JS objects are globally cached. */
   private static final class Expressions implements AutoCloseable {
+    private final Compiler compiler;
     private RegexContext context;
     private Scriptable scope;
     private final Map<String, Scriptable> compiled = new HashMap<>();
 
+    Expressions(Compiler compiler) { this.compiler = compiler; }
+
+    /**
+     * The compiled expression, or null for an invalid pattern. Compilation runs under the same work limit
+     * as matching, so a pattern that exhausts it throws {@link RegexWorkLimit} and is not remembered.
+     */
     Scriptable compile(String regex) {
       if (context == null) {
         context = (RegexContext) CONTEXTS.enterContext();
@@ -46,9 +65,9 @@ final class FieldRegexValidation {
         scope = context.initSafeStandardObjects(null, true);
       }
       if (!compiled.containsKey(regex)) {
+        context.remaining = WORK_LIMIT;
         try {
-          // Pass the pattern as data, never as executable JavaScript. No flags, as in CEE.
-          compiled.put(regex, context.newObject(scope, "RegExp", new Object[]{"^(?:" + browserPattern(regex) + ")$"}));
+          compiled.put(regex, compiler.compile(context, scope, "^(?:" + browserPattern(regex) + ")$"));
         } catch (EcmaError invalidPattern) {
           compiled.put(regex, null);
         }
@@ -59,7 +78,7 @@ final class FieldRegexValidation {
     boolean matches(Scriptable expression, String value) {
       // Rhino counts regex VM instructions too. Abort excessive backtracking on this
       // thread rather than timing out a worker that would continue consuming CPU.
-      context.remaining = 1_000_000;
+      context.remaining = WORK_LIMIT;
       return Context.toBoolean(ScriptableObject.callMethod(context, expression, "test", new Object[]{value}));
     }
 
@@ -83,6 +102,10 @@ final class FieldRegexValidation {
   }
 
   static void validateConfiguration(JsonNode field, String path, java.util.List<ValidationFinding> out) {
+    validateConfiguration(field, path, out, RHINO);
+  }
+
+  static void validateConfiguration(JsonNode field, String path, java.util.List<ValidationFinding> out, Compiler compiler) {
     JsonNode pattern = field.path("_valueConstraints").path("regex");
     if (pattern.isMissingNode()) return;
     if (!pattern.isTextual()) {
@@ -91,31 +114,39 @@ final class FieldRegexValidation {
       return;
     }
     if (pattern.textValue().isEmpty()) return;
-    try (Expressions expressions = new Expressions()) {
+    try (Expressions expressions = new Expressions(compiler)) {
       if (expressions.compile(pattern.textValue()) == null)
         out.add(new ValidationFinding("templateConstraint", ValidationFinding.Category.STRUCTURAL,
             path + "/_valueConstraints/regex", "The template contains an invalid regular expression."));
+    } catch (RegexWorkLimit exceeded) {
+      out.add(workLimitReached(path + "/_valueConstraints/regex"));
     }
   }
 
   static void validateValue(String value, JsonNode field, String path, java.util.List<ValidationFinding> out) {
+    validateValue(value, field, path, out, RHINO);
+  }
+
+  static void validateValue(String value, JsonNode field, String path, java.util.List<ValidationFinding> out,
+                            Compiler compiler) {
     String regex = field.path("_valueConstraints").path("regex").asText("");
     if (regex.isEmpty() || value.isEmpty()) return;
-    try (Expressions expressions = new Expressions()) {
+    // Compilation and matching share the limit handling: either may exhaust the work limit.
+    try (Expressions expressions = new Expressions(compiler)) {
       Scriptable expression = expressions.compile(regex);
       if (expression == null) out.add(new ValidationFinding("templateConstraint", ValidationFinding.Category.STRUCTURAL,
           path, "The template contains an invalid regular expression."));
-      else {
-        try {
-          if (!expressions.matches(expression, value))
-            out.add(new ValidationFinding("regex", ValidationFinding.Category.CONSTRAINT, path,
-                "Does not match " + regex + "."));
-        } catch (RegexWorkLimit exceeded) {
-          out.add(new ValidationFinding("regexEvaluation", ValidationFinding.Category.VERIFICATION, path,
-              "The regular expression exceeds the validation work limit; ask the template author to simplify it.",
-              ValidationFinding.VerificationStatus.UNAVAILABLE));
-        }
-      }
+      else if (!expressions.matches(expression, value))
+        out.add(new ValidationFinding("regex", ValidationFinding.Category.CONSTRAINT, path,
+            "Does not match " + regex + "."));
+    } catch (RegexWorkLimit exceeded) {
+      out.add(workLimitReached(path));
     }
+  }
+
+  private static ValidationFinding workLimitReached(String path) {
+    return new ValidationFinding("regexEvaluation", ValidationFinding.Category.VERIFICATION, path,
+        "The regular expression exceeds the validation work limit; ask the template author to simplify it.",
+        ValidationFinding.VerificationStatus.UNAVAILABLE);
   }
 }
