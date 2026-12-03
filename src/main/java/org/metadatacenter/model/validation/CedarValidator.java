@@ -501,8 +501,8 @@ public class CedarValidator implements ModelValidator {
   /**
    * Enforces the names a child may take, which become property names of every instance and so share
    * a namespace with JSON-LD keywords, CEDAR's instance properties and JavaScript object internals.
-   * The meta-schema's pattern keeps a child key off a few prefixes only, so a template it accepts
-   * could hold a child no reader can open. An attribute-value field's key also stays off the YAML
+   * The meta-schema distinguishes exact metadata keys from ordinary names; this semantic check
+   * also rejects reserved child names and blank keys. An attribute-value field's key stays off the YAML
    * metadata keys of its parent, beside which the YAML form writes it.
    */
   private void collectChildKeyErrors(JsonNode container, ReservedNames.Parent parent, String path,

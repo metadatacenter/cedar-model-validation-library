@@ -322,7 +322,7 @@
         }
       },
       "patternProperties": {
-        "^(?!(@context|@type|@id|schema|xsd|pav|oslc|rdfs|\\$))[^\\.]+$": {
+        "^(?!(@|\\$))[^.]+$": {
           "$ref": "#/definitions/userSpecifiedFields"
         }
       },
@@ -1076,7 +1076,7 @@
       "description": "Schema that describes a 'properties field in a '/properties/@context' field in a template element",
       "type": "object",
       "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|rdfs|\\$))[^\\.]+$": {
+        "^(?![@$])[^.]+$": {
           "$ref": "#/definitions/userFieldContextPropertiesContent"
         }
       },
