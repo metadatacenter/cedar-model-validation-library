@@ -63,7 +63,6 @@ public class CedarValidator implements ModelValidator {
 
   private static final String JSON_LD_TYPE = "@type";
 
-  private static final String INPUT_TYPE_CONTROLLED_TERM = "controlled-term";
   private static final String INPUT_TYPE_LINK = "link";
   private static final String INPUT_TYPE_EXT_ROR = "ext-ror";
   private static final String INPUT_TYPE_EXT_ORCID = "ext-orcid";
@@ -73,7 +72,7 @@ public class CedarValidator implements ModelValidator {
   private static final String INPUT_TYPE_EXT_NIH_GRANT_ID = "ext-nih-grant-id";
   private static final String INPUT_TYPE_EXT_DOI = "ext-doi";
 
-  private static Set<String> IRI_INPUT_TYPES = Set.of(INPUT_TYPE_CONTROLLED_TERM, INPUT_TYPE_LINK, INPUT_TYPE_EXT_ROR,
+  private static Set<String> IRI_INPUT_TYPES = Set.of(INPUT_TYPE_LINK, INPUT_TYPE_EXT_ROR,
       INPUT_TYPE_EXT_ORCID, INPUT_TYPE_EXT_PFAS, INPUT_TYPE_EXT_RRID, INPUT_TYPE_EXT_PUBMED,
       INPUT_TYPE_EXT_NIH_GRANT_ID, INPUT_TYPE_EXT_DOI);
 
@@ -502,8 +501,8 @@ public class CedarValidator implements ModelValidator {
   /**
    * Enforces the names a child may take, which become property names of every instance and so share
    * a namespace with JSON-LD keywords, CEDAR's instance properties and JavaScript object internals.
-   * The meta-schema's pattern keeps a child key off a few prefixes only, so a template it accepts
-   * could hold a child no reader can open. An attribute-value field's key also stays off the YAML
+   * The meta-schema distinguishes exact metadata keys from ordinary names; this semantic check
+   * also rejects reserved child names and blank keys. An attribute-value field's key stays off the YAML
    * metadata keys of its parent, beside which the YAML form writes it.
    */
   private void collectChildKeyErrors(JsonNode container, ReservedNames.Parent parent, String path,
@@ -1027,10 +1026,6 @@ public class CedarValidator implements ModelValidator {
     return resourceNode.path(JSON_LD_TYPE).asText().equals(CedarConstants.TEMPLATE_ELEMENT_TYPE_URI);
   }
 
-  private static boolean isTemplateField(JsonNode resourceNode) {
-    return resourceNode.path(JSON_LD_TYPE).asText().equals(CedarConstants.TEMPLATE_FIELD_TYPE_URI);
-  }
-
   private static boolean isStaticTemplateField(JsonNode resourceNode) {
     return resourceNode.path(JSON_LD_TYPE).asText().equals(CedarConstants.STATIC_TEMPLATE_FIELD_TYPE_URI);
   }
@@ -1070,6 +1065,8 @@ public class CedarValidator implements ModelValidator {
 
   private static JsonPointer createJsonPointer(JsonPointer basePointer, String relativeDestination) {
     JsonPointer destinationPointer = JsonPointer.compile(relativeDestination);
-    return basePointer.append(destinationPointer);
+    // This class spells the document root "/", as its default constructor does. As a JSON Pointer, "/"
+    // identifies the member named "", so appending to it would put a second slash before every path.
+    return basePointer.toString().equals("/") ? destinationPointer : basePointer.append(destinationPointer);
   }
 }

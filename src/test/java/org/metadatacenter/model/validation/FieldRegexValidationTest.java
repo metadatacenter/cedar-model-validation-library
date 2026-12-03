@@ -190,4 +190,38 @@ class FieldRegexValidationTest extends BaseValidationTest {
     ((ObjectNode) instance.get("Study Name")).put("@value", "aaa");
     assertValidationStatus(validator.validateTemplateInstance(instance, template), "true");
   }
+
+  /**
+   * Rhino may count interpreter instructions while it builds an expression, not only while it matches.
+   * This compiler stands in for such a compilation: it runs an endless loop before building the expression,
+   * so the instruction observer reaches the work limit inside compilation.
+   */
+  private static final FieldRegexValidation.Compiler COSTLY = (context, scope, source) -> {
+    context.evaluateString(scope, "for (;;) {}", "compile", 1, null);
+    return context.newObject(scope, "RegExp", new Object[]{source});
+  };
+
+  @Test void reportsTheWorkLimitWhenCompilationExhaustsIt() throws Exception {
+    ObjectNode field = resource("fields/text-field.json");
+    regex(field, "[A-Z]+");
+    var findings = new java.util.ArrayList<ValidationFinding>();
+    assertTimeoutPreemptively(java.time.Duration.ofSeconds(5),
+        () -> FieldRegexValidation.validateValue("ABC", field, "/Answer/@value", findings, COSTLY));
+    assertEquals(List.of("regexEvaluation"), findings.stream().map(ValidationFinding::code).toList());
+    assertEquals(ValidationFinding.Category.VERIFICATION, findings.get(0).category());
+    assertEquals(ValidationFinding.VerificationStatus.UNAVAILABLE, findings.get(0).verificationStatus());
+    assertEquals("/Answer/@value", findings.get(0).path());
+
+    findings.clear();
+    assertTimeoutPreemptively(java.time.Duration.ofSeconds(5),
+        () -> FieldRegexValidation.validateConfiguration(field, "/field", findings, COSTLY));
+    assertEquals(List.of("regexEvaluation"), findings.stream().map(ValidationFinding::code).toList());
+    assertEquals(ValidationFinding.VerificationStatus.UNAVAILABLE, findings.get(0).verificationStatus());
+    assertEquals("/field/_valueConstraints/regex", findings.get(0).path());
+
+    // The same field compiles and matches normally once compilation stays within the limit.
+    findings.clear();
+    FieldRegexValidation.validateValue("abc", field, "/Answer/@value", findings);
+    assertEquals(List.of("regex"), findings.stream().map(ValidationFinding::code).toList());
+  }
 }

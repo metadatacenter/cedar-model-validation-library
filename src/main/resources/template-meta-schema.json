@@ -286,7 +286,7 @@
         }
       },
       "patternProperties": {
-        "^(?!(@context|@type|@id|schema|xsd|pav|oslc|_annotations|\\$))[^\\.]+$": {
+        "^(?!(@|\\$|(?:schema:name|schema:description|pav:createdOn|pav:createdBy|schema:isBasedOn|pav:lastUpdatedOn|oslc:modifiedBy|pav:derivedFrom|_annotations)$))[^.]+$": {
           "$ref": "#/definitions/userSpecifiedFields"
         }
       },
@@ -1157,7 +1157,7 @@
         }
       },
       "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|rdfs|skos|@language|_annotations|\\$))[^.]+$": {
+        "^(?!(@|\\$|(?:rdfs|xsd|pav|schema|oslc|skos|rdfs:label|schema:isBasedOn|schema:name|schema:description|pav:createdOn|pav:createdBy|pav:lastUpdatedOn|oslc:modifiedBy|skos:notation|pav:derivedFrom|_annotations)$))[^.]+$": {
           "$ref": "#/definitions/userFieldContextPropertiesContent"
         }
       },
@@ -3180,7 +3180,7 @@
       "description": "Schema that describes a 'properties field in a '/properties/@context' field in a template element",
       "type": "object",
       "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|rdfs|\\$))[^\\.]+$": {
+        "^(?![@$])[^.]+$": {
           "$ref": "#/definitions/userFieldContextPropertiesContent"
         }
       },
@@ -3536,7 +3536,7 @@
         }
       },
       "patternProperties": {
-        "^(?!(@context|@type|@id|schema|xsd|pav|oslc|rdfs|\\$))[^\\.]+$": {
+        "^(?!(@|\\$))[^.]+$": {
           "$ref": "#/definitions/userSpecifiedFields"
         }
       },

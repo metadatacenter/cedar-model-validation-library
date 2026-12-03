@@ -122,13 +122,14 @@ public final class FieldValuePolicy {
 
   public static boolean isIriField(JsonNode field) {
     String input = field.path("_ui").path("inputType").asText();
-    return field.path("properties").has("@id") || input.equals("controlled-term") || input.equals("controlled")
-        || input.equals("link") || input.startsWith("ext-");
+    return field.path("properties").has("@id") || input.equals("link") || input.startsWith("ext-");
   }
 
+  /**
+   * A controlled-term field is an IRI field its value constraints restrict to terms. No input type names
+   * one: the meta-schemas admit no such type.
+   */
   public static boolean isControlled(JsonNode field) {
-    String input = field.path("_ui").path("inputType").asText();
-    if (input.equals("controlled-term") || input.equals("controlled")) return true;
     JsonNode c = field.path("_valueConstraints");
     return isIriField(field) && (c.has("ontologies") || c.has("branches") || c.has("classes") || c.has("valueSets"));
   }

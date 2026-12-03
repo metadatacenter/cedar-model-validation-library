@@ -16,7 +16,7 @@
         "_annotations": { "$ref": "#/definitions/annotationsPropertiesContent" }
     },
     "patternProperties": {
-      "^(?!(@context|@type|@id|schema|xsd|pav|oslc|_annotations|\\$))[^\\.]+$": { "$ref": "file:userSpecifiedFields.json" }
+      "^(?!(@|\\$|(?:schema:name|schema:description|pav:createdOn|pav:createdBy|schema:isBasedOn|pav:lastUpdatedOn|oslc:modifiedBy|pav:derivedFrom|_annotations)$))[^.]+$": { "$ref": "file:userSpecifiedFields.json" }
     },
     "additionalProperties": false,
     "required": [ "@type", "@id", "@context", "schema:isBasedOn", "schema:name", "schema:description",

@@ -120,6 +120,13 @@ class FieldValueWalkTest {
     assertEquals(Set.of("/a~1b~0c/@value"), paths(instance(answer, element), "maxLength"));
   }
 
+  @Test void aPropertyWithoutAnInputTypeIsNotAFieldAndCarriesNoFieldRules() throws Exception {
+    // Only a child with _ui, or a list of such children, is a field. A property such as @context is not.
+    var schema = json("{'properties': {'@context': {'_valueConstraints': {'minLength': -1, 'maxLength': 1}}}}");
+    assertTrue(schema(schema).getFindings().isEmpty());
+    assertTrue(instance(json("{'@context': {'@value': 'xy'}}"), schema).getFindings().isEmpty());
+  }
+
   @Test void anInstanceWithoutASchemaOrAValueHasNothingToCheck() throws Exception {
     var report = CedarValidationReport.newInstanceReport();
     FieldValueValidation.validateInstance(json("{}"), null, "", report);

@@ -1923,6 +1923,40 @@
       ]
     },
     {
+      "id": "unlisted-ext-field-iri",
+      "field": {
+        "_ui": {
+          "inputType": "ext-unlisted"
+        },
+        "_valueConstraints": {}
+      },
+      "value": "0000-0001-5109-3700",
+      "defaultValue": false,
+      "codes": [
+        "iriMalformed"
+      ],
+      "categories": [
+        "structural"
+      ]
+    },
+    {
+      "id": "link-field-without-id-iri",
+      "field": {
+        "_ui": {
+          "inputType": "link"
+        },
+        "_valueConstraints": {}
+      },
+      "value": "relative/path",
+      "defaultValue": false,
+      "codes": [
+        "iriMalformed"
+      ],
+      "categories": [
+        "structural"
+      ]
+    },
+    {
       "id": "controlled-term-iri",
       "field": {
         "_ui": {
@@ -2396,6 +2430,474 @@
       "categories": [
         "structural"
       ]
+    },
+    {
+      "id": "decimal-places-at-limit",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:decimal",
+          "decimalPlace": 2
+        }
+      },
+      "value": "1.25",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "offset-minute-at-limit",
+      "field": {
+        "_ui": {
+          "inputType": "temporal",
+          "timezoneEnabled": true
+        },
+        "_valueConstraints": {
+          "temporalType": "xsd:time"
+        }
+      },
+      "value": "12:30:00+05:59",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "time-last-second-of-day",
+      "field": {
+        "_ui": {
+          "inputType": "temporal"
+        },
+        "_valueConstraints": {
+          "temporalType": "xsd:time"
+        }
+      },
+      "value": "23:59:59",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "float-default-largest",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:float"
+        }
+      },
+      "value": "3.4028234663852886e38",
+      "defaultValue": true,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "float-default-smallest",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:float"
+        }
+      },
+      "value": "1.401298464324817e-45",
+      "defaultValue": true,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "double-default-largest",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:double"
+        }
+      },
+      "value": "1.7976931348623157e308",
+      "defaultValue": true,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "double-default-smallest",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:double"
+        }
+      },
+      "value": "4.9e-324",
+      "defaultValue": true,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "byte-minimum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:byte"
+        }
+      },
+      "value": "-128",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "byte-maximum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:byte"
+        }
+      },
+      "value": "127",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "byte-below-minimum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:byte"
+        }
+      },
+      "value": "-129",
+      "defaultValue": false,
+      "codes": [
+        "numberType"
+      ],
+      "categories": [
+        "structural"
+      ]
+    },
+    {
+      "id": "byte-above-maximum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:byte"
+        }
+      },
+      "value": "128",
+      "defaultValue": false,
+      "codes": [
+        "numberType"
+      ],
+      "categories": [
+        "structural"
+      ]
+    },
+    {
+      "id": "short-minimum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:short"
+        }
+      },
+      "value": "-32768",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "short-maximum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:short"
+        }
+      },
+      "value": "32767",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "short-below-minimum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:short"
+        }
+      },
+      "value": "-32769",
+      "defaultValue": false,
+      "codes": [
+        "numberType"
+      ],
+      "categories": [
+        "structural"
+      ]
+    },
+    {
+      "id": "short-above-maximum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:short"
+        }
+      },
+      "value": "32768",
+      "defaultValue": false,
+      "codes": [
+        "numberType"
+      ],
+      "categories": [
+        "structural"
+      ]
+    },
+    {
+      "id": "int-minimum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:int"
+        }
+      },
+      "value": "-2147483648",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "int-maximum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:int"
+        }
+      },
+      "value": "2147483647",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "int-below-minimum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:int"
+        }
+      },
+      "value": "-2147483649",
+      "defaultValue": false,
+      "codes": [
+        "numberType"
+      ],
+      "categories": [
+        "structural"
+      ]
+    },
+    {
+      "id": "int-above-maximum",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:int"
+        }
+      },
+      "value": "2147483648",
+      "defaultValue": false,
+      "codes": [
+        "numberType"
+      ],
+      "categories": [
+        "structural"
+      ]
+    },
+    {
+      "id": "int-zero-fraction",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:int"
+        }
+      },
+      "value": "1.0",
+      "defaultValue": false,
+      "codes": [
+        "numberType"
+      ],
+      "categories": [
+        "structural"
+      ]
+    },
+    {
+      "id": "datetime-year-granularity-start-of-year",
+      "field": {
+        "_ui": {
+          "inputType": "temporal",
+          "temporalGranularity": "year"
+        },
+        "_valueConstraints": {
+          "temporalType": "xsd:dateTime"
+        }
+      },
+      "value": "2024-01-01T00:00",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "datetime-year-granularity-later-hour",
+      "field": {
+        "_ui": {
+          "inputType": "temporal",
+          "temporalGranularity": "year"
+        },
+        "_valueConstraints": {
+          "temporalType": "xsd:dateTime"
+        }
+      },
+      "value": "2024-01-01T01:00",
+      "defaultValue": false,
+      "codes": [
+        "temporalGranularity"
+      ],
+      "categories": [
+        "constraint"
+      ]
+    },
+    {
+      "id": "datetime-month-granularity-later-minute",
+      "field": {
+        "_ui": {
+          "inputType": "temporal",
+          "temporalGranularity": "month"
+        },
+        "_valueConstraints": {
+          "temporalType": "xsd:dateTime"
+        }
+      },
+      "value": "2024-01-01T00:01",
+      "defaultValue": false,
+      "codes": [
+        "temporalGranularity"
+      ],
+      "categories": [
+        "constraint"
+      ]
+    },
+    {
+      "id": "time-decimal-second-granularity",
+      "field": {
+        "_ui": {
+          "inputType": "temporal",
+          "temporalGranularity": "decimalSecond"
+        },
+        "_valueConstraints": {
+          "temporalType": "xsd:time"
+        }
+      },
+      "value": "12:30:15.5",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "time-decimal-second-without-seconds",
+      "field": {
+        "_ui": {
+          "inputType": "temporal",
+          "temporalGranularity": "decimalSecond"
+        },
+        "_valueConstraints": {
+          "temporalType": "xsd:time"
+        }
+      },
+      "value": "12:30.5",
+      "defaultValue": false,
+      "codes": [
+        "temporalGranularity"
+      ],
+      "categories": [
+        "constraint"
+      ]
+    },
+    {
+      "id": "time-second-granularity-without-seconds",
+      "field": {
+        "_ui": {
+          "inputType": "temporal",
+          "temporalGranularity": "second"
+        },
+        "_valueConstraints": {
+          "temporalType": "xsd:time"
+        }
+      },
+      "value": "12:30.5",
+      "defaultValue": false,
+      "codes": [
+        "temporalGranularity"
+      ],
+      "categories": [
+        "constraint"
+      ]
+    },
+    {
+      "id": "controlled-term-input-type-is-not-an-iri-field",
+      "field": {
+        "_ui": {
+          "inputType": "controlled-term"
+        },
+        "_valueConstraints": {}
+      },
+      "value": "not an iri",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
+    },
+    {
+      "id": "controlled-input-type-is-not-an-iri-field",
+      "field": {
+        "_ui": {
+          "inputType": "controlled"
+        },
+        "_valueConstraints": {}
+      },
+      "value": "not an iri",
+      "defaultValue": false,
+      "codes": [],
+      "categories": []
     }
   ]
 }

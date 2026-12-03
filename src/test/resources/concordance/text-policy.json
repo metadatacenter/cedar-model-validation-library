@@ -401,6 +401,166 @@
       "codePointLength": 3,
       "identifier": false,
       "fieldIri": false
+    },
+    {
+      "id": "iri-ucschar-end-fdcf",
+      "value": "urn:x\ufdcf",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": true,
+      "fieldIri": true
+    },
+    {
+      "id": "iri-noncharacter-fdef",
+      "value": "urn:x\ufdef",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": false,
+      "fieldIri": false
+    },
+    {
+      "id": "iri-ucschar-start-fdf0",
+      "value": "urn:x\ufdf0",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": true,
+      "fieldIri": true
+    },
+    {
+      "id": "iri-ucschar-end-ffef",
+      "value": "urn:x\uffef",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": true,
+      "fieldIri": true
+    },
+    {
+      "id": "iri-specials-fff0",
+      "value": "urn:x\ufff0",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": false,
+      "fieldIri": false
+    },
+    {
+      "id": "iri-ucschar-start-10000",
+      "value": "urn:x\ud800\udc00",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": true,
+      "fieldIri": true
+    },
+    {
+      "id": "iri-ucschar-end-1fffd",
+      "value": "urn:x\ud83f\udffd",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": true,
+      "fieldIri": true
+    },
+    {
+      "id": "iri-noncharacter-1fffe",
+      "value": "urn:x\ud83f\udffe",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": false,
+      "fieldIri": false
+    },
+    {
+      "id": "iri-ucschar-end-dfffd",
+      "value": "urn:x\udb3f\udffd",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": true,
+      "fieldIri": true
+    },
+    {
+      "id": "iri-tag-block-e0fff",
+      "value": "urn:x\udb43\udfff",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": false,
+      "fieldIri": false
+    },
+    {
+      "id": "iri-ucschar-start-e1000",
+      "value": "urn:x\udb44\udc00",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": true,
+      "fieldIri": true
+    },
+    {
+      "id": "iri-ucschar-end-efffd",
+      "value": "urn:x\udb7f\udffd",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": true,
+      "fieldIri": true
+    },
+    {
+      "id": "iri-noncharacter-efffe",
+      "value": "urn:x\udb7f\udffe",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": false,
+      "fieldIri": false
+    },
+    {
+      "id": "iri-private-path-f8ff",
+      "value": "urn:x\uf8ff",
+      "blank": false,
+      "codePointLength": 6,
+      "identifier": false,
+      "fieldIri": false
+    },
+    {
+      "id": "iri-private-query-end-f8ff",
+      "value": "urn:x?q=\uf8ff",
+      "blank": false,
+      "codePointLength": 9,
+      "identifier": true,
+      "fieldIri": true
+    },
+    {
+      "id": "iri-private-query-end-ffffd",
+      "value": "urn:x?q=\udbbf\udffd",
+      "blank": false,
+      "codePointLength": 9,
+      "identifier": true,
+      "fieldIri": true
+    },
+    {
+      "id": "iri-noncharacter-query-ffffe",
+      "value": "urn:x?q=\udbbf\udffe",
+      "blank": false,
+      "codePointLength": 9,
+      "identifier": false,
+      "fieldIri": false
+    },
+    {
+      "id": "iri-private-query-end-10fffd",
+      "value": "urn:x?q=\udbff\udffd",
+      "blank": false,
+      "codePointLength": 9,
+      "identifier": true,
+      "fieldIri": true
+    },
+    {
+      "id": "iri-noncharacter-query-10fffe",
+      "value": "urn:x?q=\udbff\udffe",
+      "blank": false,
+      "codePointLength": 9,
+      "identifier": false,
+      "fieldIri": false
+    },
+    {
+      "id": "iri-noncharacter-query-fffe",
+      "value": "urn:x?q=\ufffe",
+      "blank": false,
+      "codePointLength": 9,
+      "identifier": false,
+      "fieldIri": false
     }
   ]
 }

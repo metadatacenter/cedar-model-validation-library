@@ -22,7 +22,7 @@
     "_annotations": { "$ref": "file:annotationsContextPropertiesFieldContent.json" }
   },
   "patternProperties": {
-    "^(?!(schema|xsd|pav|oslc|rdfs|skos|@language|_annotations|\\$))[^.]+$": { "$ref": "file:userFieldContextPropertiesContent.json" }
+    "^(?!(@|\\$|(?:rdfs|xsd|pav|schema|oslc|skos|rdfs:label|schema:isBasedOn|schema:name|schema:description|pav:createdOn|pav:createdBy|pav:lastUpdatedOn|oslc:modifiedBy|skos:notation|pav:derivedFrom|_annotations)$))[^.]+$": { "$ref": "file:userFieldContextPropertiesContent.json" }
   },
   "additionalProperties": false,
   "required": [ "rdfs", "xsd", "pav", "schema", "oslc", "skos", "rdfs:label", "schema:isBasedOn",

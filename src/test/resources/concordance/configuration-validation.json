@@ -393,6 +393,28 @@
       "paths": [
         "/_valueConstraints/decimalPlace"
       ]
+    },
+    {
+      "id": "decimal-precision-zero-fractional-bound",
+      "field": {
+        "_ui": {
+          "inputType": "numeric"
+        },
+        "_valueConstraints": {
+          "numberType": "xsd:decimal",
+          "decimalPlace": 0,
+          "minValue": 1.5
+        }
+      },
+      "codes": [
+        "templateConstraint"
+      ],
+      "categories": [
+        "structural"
+      ],
+      "paths": [
+        "/_valueConstraints/minValue"
+      ]
     }
   ]
 }

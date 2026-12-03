@@ -2,7 +2,7 @@
   "description": "Schema that describes a 'properties field in a '/properties/@context' field in a template element",
   "type": "object",
   "patternProperties": {
-    "^(?!(schema|xsd|pav|oslc|rdfs|\\$))[^\\.]+$": { "$ref": "file:userFieldContextPropertiesContent.json" }
+    "^(?![@$])[^.]+$": { "$ref": "file:userFieldContextPropertiesContent.json" }
   },
   "additionalProperties": false
 }
