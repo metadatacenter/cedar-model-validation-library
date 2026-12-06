@@ -58,7 +58,6 @@ public class CedarValidator implements ModelValidator {
   private static final String JSON_SCHEMA_ITEMS = "items";
   private static final String JSON_SCHEMA_MIN_ITEMS = "minItems";
 
-  private static final String JSON_SCHEMA_OBJECT = "object";
   private static final String JSON_SCHEMA_ARRAY = "array";
 
   private static final String JSON_LD_TYPE = "@type";

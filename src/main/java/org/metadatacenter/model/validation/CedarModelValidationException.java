@@ -54,7 +54,7 @@ public class CedarModelValidationException extends Exception {
   }
 
   @Override
-  public String toString() {
+  public String getMessage() {
     StringBuilder sb = new StringBuilder();
     boolean needSeparator = false;
     for (ValidationMessage message : getValidationMessages()) {
