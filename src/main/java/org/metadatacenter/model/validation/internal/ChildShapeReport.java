@@ -7,6 +7,7 @@ import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SchemaValidatorsConfig;
 import com.networknt.schema.ValidationMessage;
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.model.core.CedarModelVocabulary;
 
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ import java.util.function.Predicate;
 public final class ChildShapeReport {
 
   /** One error at an absolute location, as the report records it. */
-  public record Located(String location, String keyword, String message, String schemaPointer) {}
+  public record Located(String location, String keyword, @Nullable String message, @Nullable String schemaPointer) {}
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final String USER_SPECIFIED = "userSpecifiedFields";
@@ -119,7 +120,7 @@ public final class ChildShapeReport {
   }
 
   /** The alternative a child declares itself to be, or what it lacks to declare one. */
-  private record Declared(String definition, String problem, String pointer) {}
+  private record Declared(@Nullable String definition, @Nullable String problem, @Nullable String pointer) {}
 
   private Declared declared(JsonNode child, boolean inList) {
     List<String> alternatives = alternatives(inList ? itemAlternatives() : definition(USER_SPECIFIED));

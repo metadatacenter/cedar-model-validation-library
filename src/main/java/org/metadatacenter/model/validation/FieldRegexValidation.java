@@ -1,5 +1,7 @@
 package org.metadatacenter.model.validation;
 
+import org.jspecify.annotations.Nullable;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import org.mozilla.javascript.Context;
 import org.mozilla.javascript.ContextFactory;
@@ -45,9 +47,9 @@ final class FieldRegexValidation {
   /** Request-local state: neither untrusted expressions nor mutable JS objects are globally cached. */
   private static final class Expressions implements AutoCloseable {
     private final Compiler compiler;
-    private RegexContext context;
-    private Scriptable scope;
-    private final Map<String, Scriptable> compiled = new HashMap<>();
+    private @Nullable RegexContext context;
+    private @Nullable Scriptable scope;
+    private final Map<String, @Nullable Scriptable> compiled = new HashMap<>();
 
     Expressions(Compiler compiler) { this.compiler = compiler; }
 
@@ -55,7 +57,7 @@ final class FieldRegexValidation {
      * The compiled expression, or null for an invalid pattern. Compilation runs under the same work limit
      * as matching, so a pattern that exhausts it throws {@link RegexWorkLimit} and is not remembered.
      */
-    Scriptable compile(String regex) {
+    @Nullable Scriptable compile(String regex) {
       if (context == null) {
         context = (RegexContext) CONTEXTS.enterContext();
         context.setLanguageVersion(Context.VERSION_ES6);
@@ -67,7 +69,8 @@ final class FieldRegexValidation {
       if (!compiled.containsKey(regex)) {
         context.remaining = WORK_LIMIT;
         try {
-          compiled.put(regex, compiler.compile(context, scope, "^(?:" + browserPattern(regex) + ")$"));
+          compiled.put(regex, compiler.compile(context, java.util.Objects.requireNonNull(scope),
+              "^(?:" + browserPattern(regex) + ")$"));
         } catch (EcmaError invalidPattern) {
           compiled.put(regex, null);
         }
@@ -78,8 +81,9 @@ final class FieldRegexValidation {
     boolean matches(Scriptable expression, String value) {
       // Rhino counts regex VM instructions too. Abort excessive backtracking on this
       // thread rather than timing out a worker that would continue consuming CPU.
-      context.remaining = WORK_LIMIT;
-      return Context.toBoolean(ScriptableObject.callMethod(context, expression, "test", new Object[]{value}));
+      RegexContext active = java.util.Objects.requireNonNull(context, "compile must run before matches");
+      active.remaining = WORK_LIMIT;
+      return Context.toBoolean(ScriptableObject.callMethod(active, expression, "test", new Object[]{value}));
     }
 
     @Override public void close() {

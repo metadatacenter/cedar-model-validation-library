@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Multimaps;
 import com.networknt.schema.ValidationMessage;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -23,7 +24,7 @@ public class CedarModelValidationException extends Exception {
   private final Multimap<JsonPointer, ValidationMessage> validationMessages =
       Multimaps.newSetMultimap(Maps.newHashMap(), HashSet::new);
 
-  private String schemaResourceName;
+  private @Nullable String schemaResourceName;
 
   public CedarModelValidationException() {
     super();
@@ -37,11 +38,11 @@ public class CedarModelValidationException extends Exception {
     }
   }
 
-  public void setSchemaResourceName(String schemaResourceName) {
+  public void setSchemaResourceName(@Nullable String schemaResourceName) {
     this.schemaResourceName = schemaResourceName;
   }
 
-  public String getSchemaResourceName() {
+  public @Nullable String getSchemaResourceName() {
     return schemaResourceName;
   }
 

@@ -1,6 +1,7 @@
 package org.metadatacenter.model.validation.internal;
 
 import com.networknt.schema.ValidationMessage;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -28,9 +29,9 @@ public class ParsedProcessingMessage {
   private static final String KEYWORD_ADDITIONAL_PROPERTIES = "additionalProperties";
 
   private final ValidationMessage message;
-  private final String schemaResourceName;
+  private final @Nullable String schemaResourceName;
 
-  public ParsedProcessingMessage(ValidationMessage message, String schemaResourceName) {
+  public ParsedProcessingMessage(ValidationMessage message, @Nullable String schemaResourceName) {
     checkNotNull(message);
     this.message = message;
     this.schemaResourceName = schemaResourceName;
@@ -45,7 +46,7 @@ public class ParsedProcessingMessage {
     return Collections.singletonList(reportItem);
   }
 
-  private String getMessage() {
+  private @Nullable String getMessage() {
     String keyword = message.getType();
     if (KEYWORD_REQUIRED.equals(keyword)) {
       return String.format("object has missing required properties (['%s'])", getSubjectProperty());
@@ -61,7 +62,7 @@ public class ParsedProcessingMessage {
    * The property that a {@code required} or {@code additionalProperties} violation is about. Prefer
    * the explicit property carried on the message; fall back to the first message argument.
    */
-  private String getSubjectProperty() {
+  private @Nullable String getSubjectProperty() {
     String property = message.getProperty();
     if (property != null && !property.isEmpty()) {
       return property;
@@ -73,7 +74,7 @@ public class ParsedProcessingMessage {
     return property;
   }
 
-  private static String prettyText(String s) {
+  private static @Nullable String prettyText(@Nullable String s) {
     return (s == null) ? null : s.replace("\"", "'");
   }
 
@@ -92,25 +93,26 @@ public class ParsedProcessingMessage {
     return location.isEmpty() ? "/" : location;
   }
 
-  private String getSchemaPointer() {
+  private @Nullable String getSchemaPointer() {
     return (message.getSchemaLocation() != null) ? message.getSchemaLocation().toString() : null;
   }
 
   public static class ReportItem {
 
-    private final String message;
+    private final @Nullable String message;
     private final String location;
-    private final String schemaResource;
-    private final String schemaPointer;
+    private final @Nullable String schemaResource;
+    private final @Nullable String schemaPointer;
 
-    public ReportItem(String message, String location, String schemaResource, String schemaPointer) {
+    public ReportItem(@Nullable String message, String location, @Nullable String schemaResource,
+                      @Nullable String schemaPointer) {
       this.message = message;
       this.location = location;
       this.schemaResource = schemaResource;
       this.schemaPointer = schemaPointer;
     }
 
-    public String getMessage() {
+    public @Nullable String getMessage() {
       return message;
     }
 
@@ -118,11 +120,11 @@ public class ParsedProcessingMessage {
       return location;
     }
 
-    public String getSchemaResource() {
+    public @Nullable String getSchemaResource() {
       return schemaResource;
     }
 
-    public String getSchemaPointer() {
+    public @Nullable String getSchemaPointer() {
       return schemaPointer;
     }
   }

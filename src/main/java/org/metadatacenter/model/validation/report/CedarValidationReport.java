@@ -124,8 +124,9 @@ public class CedarValidationReport implements ValidationReport {
   public void addError(ErrorItem error) {
     checkNotNull(error);
     errorDetails.add(error);
+    String location = error.getLocation();
     findings.add(new ValidationFinding("valueShape", ValidationFinding.Category.STRUCTURAL,
-        error.getLocation(), error.getMessage()));
+        location == null || location.isEmpty() ? "/" : location, error.getMessage()));
   }
 
   @Override
