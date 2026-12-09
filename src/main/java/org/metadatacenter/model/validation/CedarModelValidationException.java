@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.JsonPointer;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Multimaps;
-import com.networknt.schema.ValidationMessage;
+import com.networknt.schema.Error;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -21,7 +21,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  */
 public class CedarModelValidationException extends Exception {
 
-  private final Multimap<JsonPointer, ValidationMessage> validationMessages =
+  private final Multimap<JsonPointer, Error> validationMessages =
       Multimaps.newSetMultimap(Maps.newHashMap(), HashSet::new);
 
   private @Nullable String schemaResourceName;
@@ -30,10 +30,10 @@ public class CedarModelValidationException extends Exception {
     super();
   }
 
-  public void addValidationMessages(Set<ValidationMessage> messages, JsonPointer baseLocation) {
+  public void addValidationMessages(Collection<Error> messages, JsonPointer baseLocation) {
     checkNotNull(messages);
     checkNotNull(baseLocation);
-    for (ValidationMessage message : messages) {
+    for (Error message : messages) {
       validationMessages.put(baseLocation, message);
     }
   }
@@ -46,11 +46,11 @@ public class CedarModelValidationException extends Exception {
     return schemaResourceName;
   }
 
-  public Collection<ValidationMessage> getValidationMessages() {
+  public Collection<Error> getValidationMessages() {
     return validationMessages.values();
   }
 
-  public Multimap<JsonPointer, ValidationMessage> getDetails() {
+  public Multimap<JsonPointer, Error> getDetails() {
     return validationMessages;
   }
 
@@ -58,7 +58,7 @@ public class CedarModelValidationException extends Exception {
   public String getMessage() {
     StringBuilder sb = new StringBuilder();
     boolean needSeparator = false;
-    for (ValidationMessage message : getValidationMessages()) {
+    for (Error message : getValidationMessages()) {
       if (needSeparator) {
         sb.append("\n");
       }

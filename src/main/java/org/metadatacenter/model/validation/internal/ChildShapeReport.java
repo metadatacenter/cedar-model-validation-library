@@ -3,10 +3,9 @@ package org.metadatacenter.model.validation.internal;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
-import com.networknt.schema.SchemaValidatorsConfig;
-import com.networknt.schema.ValidationMessage;
+import com.networknt.schema.Error;
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaRegistry;
 import org.jspecify.annotations.Nullable;
 import org.metadatacenter.model.core.CedarModelVocabulary;
 
@@ -41,20 +40,18 @@ public final class ChildShapeReport {
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final String USER_SPECIFIED = "userSpecifiedFields";
   private static final String LIST = "multiInstanceTemplateFieldOrElement";
-  private static final Map<String, JsonSchema> ALTERNATIVE_SCHEMAS = new ConcurrentHashMap<>();
+  private static final Map<String, Schema> ALTERNATIVE_SCHEMAS = new ConcurrentHashMap<>();
 
   private final JsonNode metaSchema;
   private final String metaSchemaName;
-  private final JsonSchemaFactory factory;
-  private final SchemaValidatorsConfig config;
+  private final SchemaRegistry registry;
   private final Predicate<String> userSpecified;
 
-  public ChildShapeReport(JsonNode metaSchema, String metaSchemaName, JsonSchemaFactory factory,
-                          SchemaValidatorsConfig config, Predicate<String> userSpecified) {
+  public ChildShapeReport(JsonNode metaSchema, String metaSchemaName, SchemaRegistry registry,
+                          Predicate<String> userSpecified) {
     this.metaSchema = metaSchema;
     this.metaSchemaName = metaSchemaName;
-    this.factory = factory;
-    this.config = config;
+    this.registry = registry;
     this.userSpecified = userSpecified;
   }
 
@@ -216,15 +213,15 @@ public final class ChildShapeReport {
 
   /** What one alternative of the meta-schema says about a child, at the child's location. */
   private List<Located> validate(String definition, JsonNode child, String location) {
-    JsonSchema schema = ALTERNATIVE_SCHEMAS.computeIfAbsent(metaSchemaName + "#" + definition, key -> {
+    Schema schema = ALTERNATIVE_SCHEMAS.computeIfAbsent(metaSchemaName + "#" + definition, key -> {
       ObjectNode root = MAPPER.createObjectNode();
       root.set("$schema", metaSchema.get("$schema"));
       root.putArray("allOf").addObject().put("$ref", "#/definitions/" + definition);
       root.set("definitions", metaSchema.get("definitions"));
-      return factory.getSchema(root, config);
+      return registry.getSchema(Jackson3Trees.copySchema(root));
     });
     List<Located> located = new ArrayList<>();
-    for (ValidationMessage message : schema.validate(child)) {
+    for (Error message : schema.validate(Jackson3Trees.copy(child))) {
       for (ParsedProcessingMessage.ReportItem item : new ParsedProcessingMessage(message, metaSchemaName).getReportItems()) {
         String relative = item.getLocation();
         String absolute = location + (relative.equals("/") ? "" : relative);
@@ -232,7 +229,7 @@ public final class ChildShapeReport {
         String text = item.getMessage() == null ? null : item.getMessage().replaceFirst(
             "^" + java.util.regex.Pattern.quote(relative.equals("/") ? "" : relative) + ":",
             java.util.regex.Matcher.quoteReplacement(absolute) + ":");
-        located.add(new Located(absolute, message.getType(), text, item.getSchemaPointer()));
+        located.add(new Located(absolute, message.getKeyword(), text, item.getSchemaPointer()));
       }
     }
     return located;
