@@ -75,11 +75,24 @@ Below are some command-line examples validate templates, elements, fields, and i
     mvn exec:java@validate-element -Dexec.args="./src/test/resources/elements/many-fields-element.json"
     mvn exec:java@validate-field -Dexec.args="./src/test/resources/fields/text-field.json"
     mvn exec:java@validate-field -Dexec.args="./src/test/resources/fields/constrained-text-field.json"
+    mvn exec:java@validate-instance -Dexec.args="./src/test/resources/templates/many-fields-template.json ./src/test/resources/instances/many-fields-instance.jsonld"
+
+Each example reports its artifact as valid. An invalid artifact is reported with each error and its
+location, as here, where two annotations hold a value that is not a string:
+
     mvn exec:java@validate-instance -Dexec.args="./src/test/resources/templates/template-allowing-annotations.json ./src/test/resources/instances/instance-with-annotations.jsonld"
 
 ### Command Line Validation in Python
 
-Below are some examples to validate using Python <tt>jsonschema</tt> implementation (required Python 3.x).
+The scripts in `scripts` validate a template, element or field against its meta-schema with the
+Python `jsonschema` package. They need Python 3 with `jsonschema` installed, and `jq` for the field
+script. They run `python3`, or the interpreter `PYTHON` names. A script prints whether the artifact is
+valid, names the first error it finds, and exits non-zero when the artifact is invalid.
+
+The field script chooses the meta-schema as `CedarValidator` does. Both read the file as a standalone
+field, so both refuse the array a multiple-choice list takes inside a parent. A script checks only the
+meta-schema. `CedarValidator` also checks the `uri` and `date-time` formats and applies rules the
+meta-schemas cannot express, so it can refuse an artifact that a script accepts.
 
     cd scripts
     ./validate-template.sh ../src/test/resources/templates/empty-template.json

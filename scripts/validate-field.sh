@@ -27,5 +27,15 @@ RESOURCES_DIR=${PROJECT_BASE_DIR}/src/main/resources
 
 echo "Validating template field" ${template_field_file_path} "using Python validator"
 
-python ${SCRIPTS_DIR}/jsvalid.py -s ${RESOURCES_DIR}/field-schema.json -i ${template_field_file_path}
+# Choose the meta-schema as CedarValidator does: a static field by its type, a field with a typed array of
+# checkbox or attribute-value items as multi-instance, a link or external-authority field as IRI, and
+# every other field as literal.
+meta_schema=$(jq -r '
+  if ."@type" == "https://schema.metadatacenter.org/core/StaticTemplateField" then "static"
+  elif .type == "array" and ((.items._ui.inputType // "") | IN("checkbox", "attribute-value")) then "multi-instance"
+  elif (._ui.inputType // "") | IN("link", "ext-ror", "ext-orcid", "ext-pfas", "ext-rrid", "ext-pubmed",
+                                     "ext-nih-grant-id", "ext-doi") then "iri"
+  else "literal" end' ${template_field_file_path})
+
+"${PYTHON:-python3}" ${SCRIPTS_DIR}/jsvalid.py -s ${RESOURCES_DIR}/${meta_schema}-field-meta-schema.json -i ${template_field_file_path}
 
