@@ -10,6 +10,7 @@ import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.PathType;
 import com.networknt.schema.SchemaValidatorsConfig;
 import com.networknt.schema.ValidationMessage;
+import org.jspecify.annotations.Nullable;
 import org.metadatacenter.model.core.CedarConstants;
 import org.metadatacenter.model.validation.internal.FgeCompatFormats;
 import org.metadatacenter.model.core.CedarModelVocabulary;
@@ -58,7 +59,6 @@ public class CedarValidator implements ModelValidator {
   private static final String JSON_SCHEMA_ITEMS = "items";
   private static final String JSON_SCHEMA_MIN_ITEMS = "minItems";
 
-  private static final String JSON_SCHEMA_OBJECT = "object";
   private static final String JSON_SCHEMA_ARRAY = "array";
 
   private static final String JSON_LD_TYPE = "@type";
@@ -202,7 +202,7 @@ public class CedarValidator implements ModelValidator {
   }
 
   private static void doValidation(JsonNode schemaNode, JsonNode instanceNode, JsonPointer location,
-                                   String schemaResourceName) throws CedarModelValidationException {
+                                   @Nullable String schemaResourceName) throws CedarModelValidationException {
     JsonSchema schema = SCHEMA_FACTORY.getSchema(schemaNode, VALIDATOR_CONFIG);
     Set<ValidationMessage> messages = schema.validate(instanceNode);
     if (!messages.isEmpty()) {
@@ -357,11 +357,12 @@ public class CedarValidator implements ModelValidator {
           .report(artifact, startingLocation.toString().equals("/") ? "" : startingLocation.toString(), located);
     }
     for (ChildShapeReport.Located error : located) {
-      ErrorItem errorItem = createErrorItem(error.message(), error.location(), schemaResourceName, error.schemaPointer());
+      String messageText = error.message() != null ? error.message() : "";
+      ErrorItem errorItem = createErrorItem(messageText, error.location(), schemaResourceName, error.schemaPointer());
       String code = error.keyword().equals("childShape") ? "childShape"
           : error.keyword().equals("required") ? "missingProperty" : "valueShape";
       report.addFinding(new ValidationFinding(code, ValidationFinding.Category.STRUCTURAL, error.location(),
-          error.message()), errorItem);
+          messageText), errorItem);
     }
   }
 
@@ -389,8 +390,9 @@ public class CedarValidator implements ModelValidator {
               category = ValidationPolicy.category(code);
             }
           }
-          report.addFinding(new ValidationFinding(code, category, path, item.getMessage()),
-              createErrorItem(item.getMessage(), path, item.getSchemaResource(), item.getSchemaPointer()));
+          String messageText = item.getMessage() != null ? item.getMessage() : "";
+          report.addFinding(new ValidationFinding(code, category, path, messageText),
+              createErrorItem(messageText, path, item.getSchemaResource(), item.getSchemaPointer()));
         }
       }
     }
@@ -941,7 +943,7 @@ public class CedarValidator implements ModelValidator {
         path + "/" + escapePointer(entry.getKey()), report));
   }
 
-  private static JsonNode childDefinition(JsonNode declared) {
+  private static @Nullable JsonNode childDefinition(@Nullable JsonNode declared) {
     if (declared == null || !declared.isObject()) {
       return null;
     }
@@ -986,7 +988,8 @@ public class CedarValidator implements ModelValidator {
    * Private helper methods
    */
 
-  private ErrorItem createErrorItem(String message, String errorLocation, String schemaName, String schemaLocation) {
+  private ErrorItem createErrorItem(String message, String errorLocation,
+                                    @Nullable String schemaName, @Nullable String schemaLocation) {
     ErrorItem errorItem = new ErrorItem(message, errorLocation);
     errorItem.addAdditionalInfo("schemaPointer", schemaLocation);
     errorItem.addAdditionalInfo("schemaFile", schemaName);
@@ -1009,7 +1012,7 @@ public class CedarValidator implements ModelValidator {
   }
 
   private static CedarModelValidationException newCedarModelValidationException(
-      Set<ValidationMessage> messages, JsonPointer location, String schemaResourceName) {
+      Set<ValidationMessage> messages, JsonPointer location, @Nullable String schemaResourceName) {
     CedarModelValidationException exception = new CedarModelValidationException();
     exception.setSchemaResourceName(schemaResourceName);
     exception.addValidationMessages(messages, location);

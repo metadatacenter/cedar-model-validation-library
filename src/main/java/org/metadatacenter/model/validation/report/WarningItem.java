@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.google.common.collect.Maps;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 
@@ -14,14 +15,14 @@ import static com.google.common.base.Preconditions.checkNotNull;
 public class WarningItem {
 
   private final String message;
-  private final String location;
+  private final @Nullable String location;
   private final Map<String, Object> additionalInfo = Maps.newHashMap();
 
   public WarningItem(String message) {
     this(message, null);
   }
 
-  public WarningItem(String message, String location) {
+  public WarningItem(String message, @Nullable String location) {
     this.message = message;
     this.location = location;
   }
@@ -32,11 +33,11 @@ public class WarningItem {
   }
 
   @JsonProperty("location")
-  public String getLocation() {
+  public @Nullable String getLocation() {
     return location;
   }
 
-  public void addAdditionalInfo(String key, Object value) {
+  public void addAdditionalInfo(String key, @Nullable Object value) {
     additionalInfo.put(checkNotNull(key), value);
   }
 

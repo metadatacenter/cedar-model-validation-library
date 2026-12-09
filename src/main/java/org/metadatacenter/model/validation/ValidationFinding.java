@@ -2,11 +2,12 @@ package org.metadatacenter.model.validation;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonValue;
+import org.jspecify.annotations.Nullable;
 
 /** A validation fact. Save policy is supplied by the artifact's context, never by a host's code list. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ValidationFinding(String code, Category category, String path, String message,
-                                VerificationStatus verificationStatus) {
+                                @Nullable VerificationStatus verificationStatus) {
   public enum Category {
     STRUCTURAL("structural"), CONSTRAINT("constraint"), COMPLETENESS("completeness"), VERIFICATION("verification");
     private final String value;
