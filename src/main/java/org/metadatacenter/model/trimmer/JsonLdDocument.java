@@ -3,7 +3,7 @@ package org.metadatacenter.model.trimmer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.github.jsonldjava.core.JsonLdError;
+import org.metadatacenter.model.rdf.RdfConversionException;
 import org.metadatacenter.model.rdf.RdfConverter;
 
 
@@ -34,11 +34,11 @@ public class JsonLdDocument {
     return jsonDocument;
   }
 
-  public String asRdf() throws JsonLdError {
+  public String asRdf() throws RdfConversionException {
     try {
       return RdfConverter.toNQuads(rootNode);
     } catch (IllegalArgumentException error) {
-      throw new JsonLdError(JsonLdError.Error.INVALID_VALUE_OBJECT, error.getMessage());
+      throw new RdfConversionException(error.getMessage(), error);
     }
   }
 
