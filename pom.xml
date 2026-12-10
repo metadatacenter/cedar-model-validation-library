@@ -39,9 +39,16 @@
       <groupId>com.apicatalog</groupId>
       <artifactId>titanium-json-ld</artifactId>
     </dependency>
+    <!-- RdfConverter hands Titanium its documents through the JSON-P API, and Parsson implements
+         it. Titanium declares the API as provided, so neither arrives without these two. -->
     <dependency>
-      <groupId>org.glassfish</groupId>
-      <artifactId>jakarta.json</artifactId>
+      <groupId>jakarta.json</groupId>
+      <artifactId>jakarta.json-api</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.parsson</groupId>
+      <artifactId>parsson</artifactId>
+      <scope>runtime</scope>
     </dependency>
 
 
