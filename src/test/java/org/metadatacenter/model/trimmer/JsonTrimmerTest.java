@@ -591,7 +591,7 @@ public class JsonTrimmerTest {
         .collapse(at("p4"))
         .trim();
     // Assert
-    // {"p1":"v1","p2":["v3",["v4","v5"],{"p5":{"p6":"v6","p7":"v7"}}]}
+    // {"p1":"v1","p2":[{"p3":"v3"},["v4","v5"],{"p5":{"p6":"v6","p7":"v7"}}]}
     assertThat(output.get("p2").isArray(), is(true));
     assertThat(output.get("p2").get(1).isArray(), is(true));
     assertThat(output.get("p2").get(1).get(0), is(equalTo(v4)));
@@ -621,7 +621,7 @@ public class JsonTrimmerTest {
         .collapse(at("p5"))
         .trim();
     // Assert
-    // {"p1":"v1","p2":["v3",["v4","v5"],{"p6":"v6","p7":"v7"}]}
+    // {"p1":"v1","p2":[{"p3":"v3"},{"p4":["v4","v5"]},{"p6":"v6","p7":"v7"}]}
     assertThat(output.get("p2").isArray(), is(true));
     assertThat(output.get("p2").get(2).isObject(), is(true));
     assertThat(output.get("p2").get(2).get("p6"), is(equalTo(v6)));

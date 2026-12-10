@@ -7,7 +7,7 @@ import java.util.Set;
 public class JsonLdToken {
 
   /**
-   * Based on JSON 1.0 specification document:
+   * Based on JSON-LD 1.0 specification document:
    * https://www.w3.org/TR/2014/REC-json-ld-20140116/#syntax-tokens-and-keywords
    */
   public static final String JSON_LD_CONTEXT = "@context";
@@ -25,8 +25,8 @@ public class JsonLdToken {
   public static final String JSON_LD_GRAPH = "@graph";
 
   /**
-   * Additions based on JSON 1.1 specification document:
-   * https://www.w3.org/TR/2014/REC-json-ld-20140116/#syntax-tokens-and-keywords
+   * Additions based on JSON-LD 1.1 specification document:
+   * https://www.w3.org/TR/json-ld11/#syntax-tokens-and-keywords
    */
   public static final String NEST = "@nest";
 

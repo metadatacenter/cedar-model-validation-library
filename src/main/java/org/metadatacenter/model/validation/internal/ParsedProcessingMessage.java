@@ -21,7 +21,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  *
  * networknt reports one message per missing or disallowed property, so each adapted item names a
  * single property. For every other keyword the underlying networknt message is passed through, with
- * its doubled single-quote escaping normalised to single quotes, and preceded by the location it was
+ * double quotes normalised to single quotes, and preceded by the location it was
  * found at, as networknt worded it before its messages stopped naming one.
  */
 public class ParsedProcessingMessage {
