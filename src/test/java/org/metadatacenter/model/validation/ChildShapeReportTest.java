@@ -118,7 +118,7 @@ class ChildShapeReportTest {
     ObjectNode list = at(template, "/properties").putObject("About Study Form");
     list.put("type", "array").put("minItems", 0).set("items", staticField);
     ValidationReport report = validator.validateTemplate(template);
-    assertTrue(errors(report).stream().anyMatch(error -> error.getLocation().equals("/properties/About Study Form/items/@type")
+    assertTrue(errors(report).stream().anyMatch(error -> "/properties/About Study Form/items/@type".equals(error.getLocation())
         && error.getMessage().contains("a static field can not be repeated")), errors(report).toString());
     assertTrue(errors(report).size() <= 2, errors(report).toString());
   }
@@ -135,13 +135,13 @@ class ChildShapeReportTest {
     at(template, "/properties/Study Name/_ui").put("futureRule", true);
     ValidationReport report = validator.validateTemplate(template);
     assertTrue(errors(report).stream().anyMatch(error ->
-        error.getLocation().equals("/properties/Study Name/_ui/futureRule")
+        "/properties/Study Name/_ui/futureRule".equals(error.getLocation())
             && error.getMessage().contains("['futureRule']")), errors(report).toString());
     // A key holding a slash or a tilde is escaped, as in a JSON Pointer.
     ObjectNode keyed = resource("templates/single-field-template.json");
     at(keyed, "/_ui").put("a/b~c", true);
     assertTrue(errors(validator.validateTemplate(keyed)).stream()
-        .anyMatch(error -> error.getLocation().equals("/_ui/a~1b~0c")), errors(validator.validateTemplate(keyed)).toString());
+        .anyMatch(error -> "/_ui/a~1b~0c".equals(error.getLocation())), errors(validator.validateTemplate(keyed)).toString());
   }
 
   @Test void aSoundTemplateStillValidates() throws Exception {

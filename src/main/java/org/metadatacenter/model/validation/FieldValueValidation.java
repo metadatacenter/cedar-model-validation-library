@@ -1,5 +1,6 @@
 package org.metadatacenter.model.validation;
 
+import org.jspecify.annotations.Nullable;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.metadatacenter.model.validation.report.CedarValidationReport;
 import java.util.Set;
@@ -10,7 +11,7 @@ final class FieldValueValidation {
   private FieldValueValidation() {}
   private static final Set<String> STATIC = Set.of("page-break", "section-break", "richtext", "image", "youtube", "attribute-value");
 
-  static void validateSchema(JsonNode schema, String path, CedarValidationReport report) {
+  static void validateSchema(@Nullable JsonNode schema, String path, CedarValidationReport report) {
     if (schema == null || !schema.isObject()) return;
     if (schema.path("items").isObject()) {
       if (schema.path("minItems").isNumber() && schema.path("maxItems").isNumber()
@@ -46,7 +47,7 @@ final class FieldValueValidation {
     });
   }
 
-  static void validateInstance(JsonNode instance, JsonNode schema, String path, CedarValidationReport report) {
+  static void validateInstance(@Nullable JsonNode instance, @Nullable JsonNode schema, String path, CedarValidationReport report) {
     if (schema == null || !schema.isObject() || instance == null) return;
     if (schema.path("items").isObject()) {
       if (instance.isArray()) for (int i = 0; i < instance.size(); i++)
