@@ -1,6 +1,6 @@
 package org.metadatacenter.model.validation.internal;
 
-import com.networknt.schema.ValidationMessage;
+import com.networknt.schema.Error;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -9,7 +9,7 @@ import java.util.Collections;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
- * Adapts a single networknt {@link ValidationMessage} into the {@link ReportItem} shape the
+ * Adapts a single networknt {@link Error} into the {@link ReportItem} shape the
  * validator reports. It also reproduces, for the two keywords whose wording the public API has
  * historically exposed, the exact English strings the former FGE engine emitted:
  *
@@ -21,17 +21,18 @@ import static com.google.common.base.Preconditions.checkNotNull;
  *
  * networknt reports one message per missing or disallowed property, so each adapted item names a
  * single property. For every other keyword the underlying networknt message is passed through, with
- * its doubled single-quote escaping normalised to single quotes.
+ * double quotes normalised to single quotes, and preceded by the location it was
+ * found at, as networknt worded it before its messages stopped naming one.
  */
 public class ParsedProcessingMessage {
 
   private static final String KEYWORD_REQUIRED = "required";
   private static final String KEYWORD_ADDITIONAL_PROPERTIES = "additionalProperties";
 
-  private final ValidationMessage message;
+  private final Error message;
   private final @Nullable String schemaResourceName;
 
-  public ParsedProcessingMessage(ValidationMessage message, @Nullable String schemaResourceName) {
+  public ParsedProcessingMessage(Error message, @Nullable String schemaResourceName) {
     checkNotNull(message);
     this.message = message;
     this.schemaResourceName = schemaResourceName;
@@ -47,7 +48,7 @@ public class ParsedProcessingMessage {
   }
 
   private @Nullable String getMessage() {
-    String keyword = message.getType();
+    String keyword = message.getKeyword();
     if (KEYWORD_REQUIRED.equals(keyword)) {
       return String.format("object has missing required properties (['%s'])", getSubjectProperty());
     }
@@ -55,7 +56,7 @@ public class ParsedProcessingMessage {
       return String.format("object instance has properties which are not allowed by the schema: ['%s']",
           getSubjectProperty());
     }
-    return prettyText(message.getMessage());
+    return prettyText(message.getInstanceLocation() + ": " + message.getMessage());
   }
 
   /**
@@ -84,7 +85,7 @@ public class ParsedProcessingMessage {
    */
   private String getLocation() {
     String location = message.getInstanceLocation().toString();
-    if (KEYWORD_ADDITIONAL_PROPERTIES.equals(message.getType())) {
+    if (KEYWORD_ADDITIONAL_PROPERTIES.equals(message.getKeyword())) {
       String property = getSubjectProperty();
       if (property != null && !property.isEmpty()) {
         return location + "/" + property.replace("~", "~0").replace("/", "~1");

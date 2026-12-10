@@ -36,7 +36,7 @@ class NumericRangeValidationTest extends BaseValidationTest {
     var report = validator.validateTemplateInstance(instance, template);
     assertTrue(report.canSave());
     assertFalse(report.isValid());
-    assertTrue(report.getWarnings().stream().anyMatch(e -> e.getLocation().equals("/Study Name/@value")
+    assertTrue(report.getWarnings().stream().anyMatch(e -> "/Study Name/@value".equals(e.getLocation())
         && e.getMessage().equals("Below the minimum 20.")), report.toString());
     assertEquals(beforeTemplate, template);
     assertEquals(beforeInstance, instance);
@@ -73,7 +73,7 @@ class NumericRangeValidationTest extends BaseValidationTest {
     var report = CedarValidationReport.newEmptyReport();
     FieldValueValidation.validateInstance(instance, schema, "", report);
     assertEquals(valid, report.getErrors().isEmpty(), report.toString());
-    assertTrue(report.getErrors().stream().allMatch(e -> e.getLocation().equals("/@value")));
+    assertTrue(report.getErrors().stream().allMatch(e -> "/@value".equals(e.getLocation())));
   }
 
   @Test void incompleteAnswersRemainSaveableButMalformedLiteralShapesStillFail() throws Exception {
@@ -121,7 +121,7 @@ class NumericRangeValidationTest extends BaseValidationTest {
     assertTrue(report.getFindings().stream().anyMatch(f -> f.code().equals("minValue")
         && f.path().equals("/Participant/1/First Name/@value")));
     var element = validator.validateElementInstance(instance.at("/Participant/1"), template.at("/properties/Participant/items"));
-    assertTrue(element.getWarnings().stream().anyMatch(e -> e.getLocation().equals("/First Name/@value")));
+    assertTrue(element.getWarnings().stream().anyMatch(e -> "/First Name/@value".equals(e.getLocation())));
   }
 
   @Test void escapesPathsAndIgnoresOtherKindsAndUndeclaredContent() throws Exception {

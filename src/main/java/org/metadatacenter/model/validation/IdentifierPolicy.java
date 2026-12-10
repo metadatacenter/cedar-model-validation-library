@@ -1,5 +1,6 @@
 package org.metadatacenter.model.validation;
 
+import org.jspecify.annotations.Nullable;
 import java.net.URI;
 import java.net.URISyntaxException;
 
@@ -18,7 +19,7 @@ public final class IdentifierPolicy {
     return uri;
   }
 
-  public static boolean isValid(String value) {
+  public static boolean isValid(@Nullable String value) {
     if (value == null) return false;
     try { absolute(value); return true; }
     catch (URISyntaxException e) { return false; }

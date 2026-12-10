@@ -1,5 +1,7 @@
 package org.metadatacenter.model.validation;
 
+import org.jspecify.annotations.Nullable;
+import java.util.Objects;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -50,6 +52,10 @@ public class OntologyTermCountValidationTest extends BaseValidationTest {
 
   /** The first non-empty {@code ontologies[0]} entry anywhere in the template. */
   private ObjectNode firstOntologyEntry(JsonNode node) {
+    return Objects.requireNonNull(findOntologyEntry(node), "The template holds no ontologies[0] entry");
+  }
+
+  private @Nullable ObjectNode findOntologyEntry(JsonNode node) {
     if (node.isObject()) {
       JsonNode ontologies = node.get("ontologies");
       if (ontologies != null && ontologies.isArray() && ontologies.size() > 0 && ontologies.get(0).isObject()) {
@@ -57,7 +63,7 @@ public class OntologyTermCountValidationTest extends BaseValidationTest {
       }
     }
     for (JsonNode child : node) {
-      ObjectNode found = firstOntologyEntry(child);
+      ObjectNode found = findOntologyEntry(child);
       if (found != null) {
         return found;
       }

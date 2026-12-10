@@ -1,12 +1,20 @@
 package org.metadatacenter.model.validation.internal;
 
-import com.networknt.schema.JsonMetaSchema;
-import com.networknt.schema.JsonSchemaFactory;
-import com.networknt.schema.SpecVersion;
-import com.networknt.schema.format.AbstractFormat;
+import com.networknt.schema.ExecutionContext;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SchemaRegistryConfig;
+import com.networknt.schema.dialect.Dialect;
+import com.networknt.schema.dialect.Dialects;
+import com.networknt.schema.format.Format;
+import com.networknt.schema.i18n.DefaultMessageSource;
+import com.networknt.schema.i18n.MessageSource;
+import com.networknt.schema.path.PathType;
 
 import org.metadatacenter.model.validation.IriReference;
 import java.net.URISyntaxException;
+import java.text.MessageFormat;
+import java.util.Locale;
+import java.util.function.Supplier;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
@@ -33,10 +41,20 @@ public final class FgeCompatFormats {
   }
 
   /**
-   * A networknt {@link JsonSchemaFactory} for JSON Schema Draft-04 whose {@code uri} and
+   * Format assertion is enabled explicitly, so that the {@code uri} and {@code date-time} formats the
+   * meta-schemas declare are enforced, and locations are reported as JSON Pointers.
+   */
+  public static final SchemaRegistryConfig CONFIG = SchemaRegistryConfig.builder()
+      .pathType(PathType.JSON_POINTER)
+      .formatAssertionsEnabled(true)
+      .messageSource(new CedarMessages())
+      .build();
+
+  /**
+   * A networknt {@link SchemaRegistry} for JSON Schema Draft-04 whose {@code uri} and
    * {@code date-time} format checkers retain FGE compatibility and accept Unicode IRI references.
    */
-  public static final JsonSchemaFactory FACTORY = buildFactory();
+  public static final SchemaRegistry REGISTRY = buildRegistry();
 
   private static final DateTimeFormat DATE_TIME = new DateTimeFormat();
 
@@ -45,22 +63,46 @@ public final class FgeCompatFormats {
     return DATE_TIME.matches(value);
   }
 
-  private static JsonSchemaFactory buildFactory() {
-    JsonMetaSchema v4 = JsonMetaSchema.builder(JsonMetaSchema.getV4())
-        .addFormat(new UriFormat())
-        .addFormat(new DateTimeFormat())
+  private static SchemaRegistry buildRegistry() {
+    Dialect v4 = Dialect.builder(Dialects.getDraft4())
+        .format(new UriFormat())
+        .format(new DateTimeFormat())
         .build();
-    return JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V4, builder -> builder.metaSchema(v4));
+    return SchemaRegistry.withDefaultDialect(v4, builder -> builder.schemaRegistryConfig(CONFIG));
   }
 
-  private static final class UriFormat extends AbstractFormat {
+  /**
+   * The validator's own messages, except that a {@code uri} format failure keeps the wording CEDAR has
+   * always reported, which names IRIs as well as URIs.
+   */
+  private static final class CedarMessages implements MessageSource {
 
-    private UriFormat() {
-      super("uri", "must be a valid URI or IRI");
+    private static final String URI_KEY = "cedar.format.uri";
+    private static final String URI_MESSAGE = "does not match the {0} pattern must be a valid URI or IRI";
+
+    @Override
+    public String getMessage(String key, Supplier<String> defaultMessage, Locale locale, Object... arguments) {
+      if (URI_KEY.equals(key)) {
+        return new MessageFormat(URI_MESSAGE, locale).format(arguments);
+      }
+      return DefaultMessageSource.getInstance().getMessage(key, defaultMessage, locale, arguments);
+    }
+  }
+
+  private static final class UriFormat implements Format {
+
+    @Override
+    public String getName() {
+      return "uri";
     }
 
     @Override
-    public boolean matches(String value) {
+    public String getMessageKey() {
+      return CedarMessages.URI_KEY;
+    }
+
+    @Override
+    public boolean matches(ExecutionContext executionContext, String value) {
       if (value == null) {
         return true;
       }
@@ -73,7 +115,7 @@ public final class FgeCompatFormats {
     }
   }
 
-  private static final class DateTimeFormat extends AbstractFormat {
+  private static final class DateTimeFormat implements Format {
 
     // The base civil time, matching Joda's yyyy-MM-dd'T'HH:mm:ss with an optional fractional part.
     // The trailing offset is required, as in FGE's Joda patterns; the two accepted spellings — with
@@ -83,8 +125,14 @@ public final class FgeCompatFormats {
         buildFormatter("+HHMM")
     };
 
-    private DateTimeFormat() {
-      super("date-time", "must be a valid RFC 3339 date-time");
+    @Override
+    public String getName() {
+      return "date-time";
+    }
+
+    @Override
+    public String getMessageKey() {
+      return "format.date-time";
     }
 
     private static DateTimeFormatter buildFormatter(String offsetPattern) {
@@ -98,7 +146,11 @@ public final class FgeCompatFormats {
     }
 
     @Override
-    public boolean matches(String value) {
+    public boolean matches(ExecutionContext executionContext, String value) {
+      return matches(value);
+    }
+
+    boolean matches(String value) {
       if (value == null) {
         return true;
       }

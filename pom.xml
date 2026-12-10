@@ -5,12 +5,12 @@
   <parent>
     <groupId>org.metadatacenter</groupId>
     <artifactId>cedar-parent</artifactId>
-    <version>3.0.4</version>
+    <version>3.0.5</version>
   </parent>
 
   <groupId>org.metadatacenter</groupId>
   <artifactId>cedar-model-validation-library</artifactId>
-  <version>3.0.4</version>
+  <version>3.0.5</version>
   <packaging>jar</packaging>
 
   <name>CEDAR Model Validation Library</name>
@@ -39,9 +39,16 @@
       <groupId>com.apicatalog</groupId>
       <artifactId>titanium-json-ld</artifactId>
     </dependency>
+    <!-- RdfConverter hands Titanium its documents through the JSON-P API, and Parsson implements
+         it. Titanium declares the API as provided, so neither arrives without these two. -->
     <dependency>
-      <groupId>org.glassfish</groupId>
-      <artifactId>jakarta.json</artifactId>
+      <groupId>jakarta.json</groupId>
+      <artifactId>jakarta.json-api</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.parsson</groupId>
+      <artifactId>parsson</artifactId>
+      <scope>runtime</scope>
     </dependency>
 
 
@@ -67,25 +74,6 @@
     <dependency>
       <groupId>io.swagger.core.v3</groupId>
       <artifactId>swagger-annotations-jakarta</artifactId>
-    </dependency>
-
-    <dependency>
-      <groupId>com.github.jsonld-java</groupId>
-      <artifactId>jsonld-java</artifactId>
-    </dependency>
-
-    <!-- Supplies the HttpClient 4 classes jsonld-java reaches for when it fetches a remote JSON-LD
-         context. It used to get them from the httpclient-osgi bundle, which the parent now excludes
-         because that bundle duplicates the copy the OpenSearch client brings. httpclient-cache is
-         separate from httpclient and carries the CachingHttpClientBuilder that JsonUtils builds. -->
-    <dependency>
-      <groupId>org.apache.httpcomponents</groupId>
-      <artifactId>httpclient</artifactId>
-    </dependency>
-
-    <dependency>
-      <groupId>org.apache.httpcomponents</groupId>
-      <artifactId>httpclient-cache</artifactId>
     </dependency>
 
     <dependency>

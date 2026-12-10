@@ -27,4 +27,4 @@ RESOURCES_DIR=${PROJECT_BASE_DIR}/src/main/resources
 
 echo "Validating template element" ${template_element_file_path} "using Python validator"
 
-python ${SCRIPTS_DIR}/jsvalid.py -s ${RESOURCES_DIR}/element-schema.json -i ${template_element_file_path}
+"${PYTHON:-python3}" ${SCRIPTS_DIR}/jsvalid.py -s ${RESOURCES_DIR}/element-meta-schema.json -i ${template_element_file_path}

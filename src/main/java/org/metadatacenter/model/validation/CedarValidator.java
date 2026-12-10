@@ -5,14 +5,13 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.common.collect.Multimap;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
-import com.networknt.schema.PathType;
-import com.networknt.schema.SchemaValidatorsConfig;
-import com.networknt.schema.ValidationMessage;
+import com.networknt.schema.Error;
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaRegistry;
 import org.jspecify.annotations.Nullable;
 import org.metadatacenter.model.core.CedarConstants;
 import org.metadatacenter.model.validation.internal.FgeCompatFormats;
+import org.metadatacenter.model.validation.internal.Jackson3Trees;
 import org.metadatacenter.model.core.CedarModelVocabulary;
 import org.metadatacenter.model.validation.internal.ChildShapeReport;
 import org.metadatacenter.model.validation.internal.ParsedProcessingMessage;
@@ -45,14 +44,9 @@ public class CedarValidator implements ModelValidator {
 
   // CEDAR meta-schemas and template-derived instance schemas are JSON Schema Draft-04. Format
   // assertion is enabled explicitly so that the `uri` and `date-time` formats the meta-schemas
-  // declare are enforced; the factory supplies FGE-compatible checkers for those two formats so
+  // declare are enforced; the registry supplies FGE-compatible checkers for those two formats so
   // that assertion accepts exactly what the former engine accepted.
-  private static final JsonSchemaFactory SCHEMA_FACTORY = FgeCompatFormats.FACTORY;
-
-  private static final SchemaValidatorsConfig VALIDATOR_CONFIG = SchemaValidatorsConfig.builder()
-      .pathType(PathType.JSON_POINTER)
-      .formatAssertionsEnabled(true)
-      .build();
+  private static final SchemaRegistry SCHEMA_REGISTRY = FgeCompatFormats.REGISTRY;
 
   private static final String JSON_SCHEMA_PROPERTIES = "properties";
   private static final String JSON_SCHEMA_TYPE = "type";
@@ -203,8 +197,8 @@ public class CedarValidator implements ModelValidator {
 
   private static void doValidation(JsonNode schemaNode, JsonNode instanceNode, JsonPointer location,
                                    @Nullable String schemaResourceName) throws CedarModelValidationException {
-    JsonSchema schema = SCHEMA_FACTORY.getSchema(schemaNode, VALIDATOR_CONFIG);
-    Set<ValidationMessage> messages = schema.validate(instanceNode);
+    Schema schema = SCHEMA_REGISTRY.getSchema(Jackson3Trees.copySchema(schemaNode));
+    List<Error> messages = schema.validate(Jackson3Trees.copy(instanceNode));
     if (!messages.isEmpty()) {
       throw newCedarModelValidationException(messages, location, schemaResourceName);
     }
@@ -339,21 +333,21 @@ public class CedarValidator implements ModelValidator {
    */
   private void collectErrorMessages(CedarModelValidationException exception, JsonNode artifact,
                                     final CedarValidationReport report) throws IOException {
-    Multimap<JsonPointer, ValidationMessage> errorDetails = exception.getDetails();
+    Multimap<JsonPointer, Error> errorDetails = exception.getDetails();
     String schemaResourceName = exception.getSchemaResourceName();
     List<ChildShapeReport.Located> located = new ArrayList<>();
     for (JsonPointer errorLocation : errorDetails.keySet()) {
-      for (ValidationMessage validationMessage : errorDetails.get(errorLocation)) {
+      for (Error validationMessage : errorDetails.get(errorLocation)) {
         ParsedProcessingMessage parsedMessage = new ParsedProcessingMessage(validationMessage, schemaResourceName);
         for (ParsedProcessingMessage.ReportItem reportItem : parsedMessage.getReportItems()) {
           located.add(new ChildShapeReport.Located(createLocation(errorLocation.toString(), reportItem.getLocation()),
-              validationMessage.getType(), reportItem.getMessage(), reportItem.getSchemaPointer()));
+              validationMessage.getKeyword(), reportItem.getMessage(), reportItem.getSchemaPointer()));
         }
       }
     }
     if (schemaResourceName != null && artifact != null) {
-      located = new ChildShapeReport(loadSchemaFromFile(schemaResourceName), schemaResourceName, SCHEMA_FACTORY,
-          VALIDATOR_CONFIG, CedarValidator::isUserSpecifiedField)
+      located = new ChildShapeReport(loadSchemaFromFile(schemaResourceName), schemaResourceName, SCHEMA_REGISTRY,
+          CedarValidator::isUserSpecifiedField)
           .report(artifact, startingLocation.toString().equals("/") ? "" : startingLocation.toString(), located);
     }
     for (ChildShapeReport.Located error : located) {
@@ -369,10 +363,10 @@ public class CedarValidator implements ModelValidator {
   private void collectInstanceErrors(CedarModelValidationException exception, JsonNode schema,
                                       CedarValidationReport report) {
     for (JsonPointer base : exception.getDetails().keySet()) {
-      for (ValidationMessage message : exception.getDetails().get(base)) {
+      for (Error message : exception.getDetails().get(base)) {
         for (var item : new ParsedProcessingMessage(message, exception.getSchemaResourceName()).getReportItems()) {
           String path = createLocation(base.toString(), item.getLocation());
-          String keyword = message.getType();
+          String keyword = message.getKeyword();
           JsonNode position = schemaAtInstancePath(schema, message.getInstanceLocation().toString());
           var category = ValidationFinding.Category.STRUCTURAL;
           String code = keyword.equals("required") ? "missingProperty" : "valueShape";
@@ -1012,7 +1006,7 @@ public class CedarValidator implements ModelValidator {
   }
 
   private static CedarModelValidationException newCedarModelValidationException(
-      Set<ValidationMessage> messages, JsonPointer location, @Nullable String schemaResourceName) {
+      List<Error> messages, JsonPointer location, @Nullable String schemaResourceName) {
     CedarModelValidationException exception = new CedarModelValidationException();
     exception.setSchemaResourceName(schemaResourceName);
     exception.addValidationMessages(messages, location);

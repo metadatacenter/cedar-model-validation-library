@@ -1,5 +1,6 @@
 package org.metadatacenter.model.validation;
 
+import org.jspecify.annotations.Nullable;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.Set;
@@ -13,7 +14,7 @@ public final class TemporalDefaultPolicy {
   private static final String MINUTE = "[0-5][0-9]";
   private static final String FULL_DATE = "[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])";
 
-  public static boolean isValid(String value, String type, String granularity) {
+  public static boolean isValid(@Nullable String value, String type, @Nullable String granularity) {
     if (value == null || value.isEmpty()) return true;
     if (granularity == null) granularity = "";
     boolean compatible = granularity.isEmpty() || switch (type) {

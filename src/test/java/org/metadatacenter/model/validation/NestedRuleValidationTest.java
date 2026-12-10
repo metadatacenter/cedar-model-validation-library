@@ -40,7 +40,7 @@ public class NestedRuleValidationTest extends BaseValidationTest {
   }
 
   private static List<ErrorItem> errorsAt(ValidationReport report, String location) {
-    return report.getErrors().stream().filter(error -> error.getLocation().equals(location)).toList();
+    return report.getErrors().stream().filter(error -> location.equals(error.getLocation())).toList();
   }
 
   /**

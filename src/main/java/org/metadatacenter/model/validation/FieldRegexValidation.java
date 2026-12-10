@@ -91,7 +91,7 @@ final class FieldRegexValidation {
     }
   }
 
-  /** Rhino 1.9.1 interprets property escapes without the u flag; ECMAScript treats p/P as literals. */
+  /** Rhino interprets property escapes without the u flag; ECMAScript treats p/P as literals. */
   private static String browserPattern(String pattern) {
     var result = new StringBuilder(pattern.length());
     for (int i = 0; i < pattern.length(); i++) {

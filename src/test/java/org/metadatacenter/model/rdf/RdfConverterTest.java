@@ -40,7 +40,7 @@ class RdfConverterTest {
     var invalidSource = MAPPER.readTree("""
         {"@context":{"A":"https://example.org/a"}, "A":{"@id":"relative"}}
         """);
-    assertThrows(com.github.jsonldjava.core.JsonLdError.class, () -> new JsonLdDocument(invalidSource).asRdf());
+    assertThrows(RdfConversionException.class, () -> new JsonLdDocument(invalidSource).asRdf());
     var source = MAPPER.readTree("""
         {"@context":{"A":"https://example.org/a"}, "A":{"@value":"120","@type":"http://www.w3.org/2001/XMLSchema#double"}}
         """);

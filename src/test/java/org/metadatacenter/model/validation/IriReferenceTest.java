@@ -1,10 +1,10 @@
 package org.metadatacenter.model.validation;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.networknt.schema.SchemaValidatorsConfig;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.metadatacenter.model.validation.internal.FgeCompatFormats;
+import org.metadatacenter.model.validation.internal.Jackson3Trees;
 import static org.junit.jupiter.api.Assertions.*;
 
 class IriReferenceTest {
@@ -14,10 +14,9 @@ class IriReferenceTest {
       "https://example.org/?q=\ue000", "urn:example:Niger\u00a0NER", "tmp-123", ""})
   void legacyUriFormatAcceptsIriCharactersWithoutRewriting(String value) throws Exception {
     assertNotNull(IriReference.toUri(value));
-    var config = SchemaValidatorsConfig.builder().formatAssertionsEnabled(true).build();
-    var schema = FgeCompatFormats.FACTORY.getSchema("{\"type\":\"string\",\"format\":\"uri\"}", config);
+    var schema = FgeCompatFormats.REGISTRY.getSchema("{\"type\":\"string\",\"format\":\"uri\"}");
     var node = new ObjectMapper().getNodeFactory().textNode(value);
-    assertTrue(schema.validate(node).isEmpty());
+    assertTrue(schema.validate(Jackson3Trees.copy(node)).isEmpty());
     assertEquals(value, node.asText());
   }
 
@@ -27,8 +26,7 @@ class IriReferenceTest {
       "https://example.org/\uffff", "https://example.org/\ue000", "https://example.org/#\ue000"})
   void rejectsMalformedIri(String value) throws Exception {
     assertThrows(java.net.URISyntaxException.class, () -> IriReference.toUri(value));
-    var config = SchemaValidatorsConfig.builder().formatAssertionsEnabled(true).build();
-    var schema = FgeCompatFormats.FACTORY.getSchema("{\"type\":\"string\",\"format\":\"uri\"}", config);
-    assertFalse(schema.validate(new ObjectMapper().getNodeFactory().textNode(value)).isEmpty());
+    var schema = FgeCompatFormats.REGISTRY.getSchema("{\"type\":\"string\",\"format\":\"uri\"}");
+    assertFalse(schema.validate(Jackson3Trees.copy(new ObjectMapper().getNodeFactory().textNode(value))).isEmpty());
   }
 }

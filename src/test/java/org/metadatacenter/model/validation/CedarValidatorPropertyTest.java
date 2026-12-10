@@ -171,7 +171,8 @@ class CedarValidatorPropertyTest {
       IriReference.toUri("https://example.org/path/\uE000");
       fail("Private-use code point in path must be rejected");
     } catch (URISyntaxException expected) {
-      assertFalse(expected.getMessage().isEmpty());
+      String message = expected.getMessage();
+      assertTrue(message != null && !message.isEmpty());
     }
     try {
       URI queryUri = IriReference.toUri("https://example.org/path?q=\uE000");

@@ -142,7 +142,7 @@ class FieldRegexValidationTest extends BaseValidationTest {
         && f.path().equals("/Participant/1/First Name/@value")));
     var elementReport = validator.validateElementInstance(instance.at("/Participant/1"),
         template.at("/properties/Participant/items"));
-    assertTrue(elementReport.getWarnings().stream().anyMatch(e -> e.getLocation().equals("/First Name/@value")));
+    assertTrue(elementReport.getWarnings().stream().anyMatch(e -> "/First Name/@value".equals(e.getLocation())));
   }
 
   @Test void escapesPathsAndIgnoresUndeclaredData() throws Exception {
@@ -186,7 +186,7 @@ class FieldRegexValidationTest extends BaseValidationTest {
     assertTrue(report.getFindings().stream().anyMatch(f -> f.code().equals("regexEvaluation")
         && f.verificationStatus() == ValidationFinding.VerificationStatus.UNAVAILABLE));
     assertTrue(report.getWarnings().stream().anyMatch(e -> e.getMessage().contains("validation work limit")
-        && e.getLocation().equals("/Study Name/@value")), report.toString());
+        && "/Study Name/@value".equals(e.getLocation())), report.toString());
     ((ObjectNode) instance.get("Study Name")).put("@value", "aaa");
     assertValidationStatus(validator.validateTemplateInstance(instance, template), "true");
   }
