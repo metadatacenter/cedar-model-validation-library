@@ -3,6 +3,7 @@ package org.metadatacenter.model.validation;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -11,6 +12,36 @@ import static org.metadatacenter.model.validation.ValueConstraintValidatorTest.*
 
 class TemporalRulesTest {
   private final CedarValidator validator = new CedarValidator();
+
+  @Test void malformedMigratedFieldsIdentifyTheOffendingProperty() {
+    var field = inlineTextField();
+    var ui = field.putObject("_ui").put("inputType", "textfield");
+    var rules = field.putObject("_valueConstraints").put("temporalType", "xsd:time")
+        .put("temporalGranularity", "minute").put("timezoneEnabled", false);
+    var findings = new ArrayList<ValidationFinding>();
+    TemporalRules.validate(field, "/collection", findings);
+    assertEquals(1, findings.size());
+    assertEquals("/collection/_valueConstraints", findings.get(0).path());
+    assertTrue(findings.get(0).message().contains("temporal field"));
+
+    ui.put("inputType", "temporal");
+    rules.put("defaultValue", 12);
+    findings.clear();
+    TemporalRules.validate(field, "/collection", findings);
+    assertEquals(1, findings.size());
+    assertEquals("/collection/_valueConstraints/defaultValue", findings.get(0).path());
+    assertEquals(ValidationFinding.Category.STRUCTURAL, findings.get(0).category());
+
+    rules.put("defaultValue", "14:35:00").remove("timezoneEnabled");
+    findings.clear();
+    TemporalRules.validate(field, "/collection", findings);
+    assertEquals(1, findings.size());
+    assertTrue(findings.get(0).message().contains("timezoneEnabled"));
+    ui.put("timezoneEnabled", false);
+    findings.clear();
+    TemporalRules.validate(field, "/collection", findings);
+    assertTrue(findings.isEmpty());
+  }
 
   @Test void sharedRulesAreCheckedIndependentlyOfClockDisplay() throws Exception {
     for (String datatype : List.of("xsd:date", "xsd:dateTime", "xsd:time")) {
