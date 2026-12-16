@@ -1,0 +1,55 @@
+{
+  "description": "A controlled-term ontology branch entry.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "branch"
+      ]
+    },
+    "sourceAcronym": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceIri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "sourceSystem": {
+      "type": "string",
+      "minLength": 1
+    },
+    "termBaseIri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "termBaseLabel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "termMaxDepth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "links": {
+      "$ref": "file:valueConstraintsLinksFieldContent.json"
+    },
+    "version": {
+      "$ref": "file:valueConstraintTerminologyVersion.json"
+    }
+  },
+  "required": [
+    "type",
+    "sourceAcronym",
+    "sourceName",
+    "termBaseIri",
+    "termBaseLabel",
+    "termMaxDepth"
+  ],
+  "additionalProperties": false
+}

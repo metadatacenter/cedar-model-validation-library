@@ -59,3 +59,4 @@ definitions:
   - valueConstraintsOntologiesExclusionsFieldContent.json
   - nestFieldContent.json
   - valueConstraintsValueSetsExclusionsFieldContent.json
+  - valueConstraintRefContent.json

@@ -160,7 +160,15 @@ public final class FieldValuePolicy {
     }
   }
 
-  private static boolean fitsDatatype(BigDecimal number, String type) {
+  static boolean isSupportedNumericDatatype(String type) {
+    return INTEGRAL.containsKey(type) || FRACTIONAL.contains(type);
+  }
+
+  static boolean isIntegralNumericDatatype(String type) {
+    return INTEGRAL.containsKey(type);
+  }
+
+  static boolean fitsDatatype(BigDecimal number, String type) {
     String[] bounds = INTEGRAL.get(type);
     if (bounds != null) return number.stripTrailingZeros().scale() <= 0
         && number.compareTo(new BigDecimal(bounds[0])) >= 0 && number.compareTo(new BigDecimal(bounds[1])) <= 0;

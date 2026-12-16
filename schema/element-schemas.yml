@@ -82,3 +82,4 @@ definitions:
   - uriOnlyAdditionalProperties.json
   - defaultObjectSchemaAdditionalProperties.json
   - nestFieldContent.json
+  - valueConstraintRefContent.json

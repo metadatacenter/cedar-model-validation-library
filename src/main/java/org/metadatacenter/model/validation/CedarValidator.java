@@ -111,6 +111,7 @@ public class CedarValidator implements ModelValidator {
     collectSchemaIdentifierErrors(templateNode, "", true, report);
     collectVersionErrors(templateNode, "", report);
     FieldValueValidation.validateSchema(templateNode, "", report);
+    ValueConstraintValidation.validateSchemaBindingsAndVersions(templateNode, "", report);
     collectTimestampErrors(templateNode, "", report);
     collectAnnotationErrors(templateNode, "", report);
     return report;
@@ -131,6 +132,7 @@ public class CedarValidator implements ModelValidator {
     collectSchemaIdentifierErrors(elementNode, "", true, report);
     collectVersionErrors(elementNode, "", report);
     FieldValueValidation.validateSchema(elementNode, "", report);
+    ValueConstraintValidation.validateSchemaBindingsAndVersions(elementNode, "", report);
     collectTimestampErrors(elementNode, "", report);
     collectAnnotationErrors(elementNode, "", report);
     return report;
@@ -149,8 +151,26 @@ public class CedarValidator implements ModelValidator {
     collectSchemaIdentifierErrors(fieldNode, "", true, report);
     collectVersionErrors(fieldNode, "", report);
     FieldValueValidation.validateSchema(fieldNode, "", report);
+    ValueConstraintValidation.validateSchemaBindingsAndVersions(fieldNode, "", report);
     collectTimestampErrors(fieldNode, "", report);
     collectAnnotationErrors(fieldNode, "", report);
+    return report;
+  }
+
+  @Override
+  public ValidationReport validateValueConstraint(JsonNode valueConstraintNode) throws IOException {
+    CedarValidationReport report = CedarValidationReport.newEmptyReport();
+    try {
+      doValueConstraintValidation(valueConstraintNode, startingLocation);
+    } catch (CedarModelValidationException thrownException) {
+      collectErrorMessages(thrownException, valueConstraintNode, report);
+    }
+    collectDerivedFromErrors(valueConstraintNode, "", report);
+    collectSchemaIdentifierErrors(valueConstraintNode, "", true, report);
+    collectVersionErrors(valueConstraintNode, "", report);
+    collectTimestampErrors(valueConstraintNode, "", report);
+    collectAnnotationErrors(valueConstraintNode, "", report);
+    ValueConstraintValidation.validateDefinition(valueConstraintNode, "", report);
     return report;
   }
 
@@ -219,6 +239,11 @@ public class CedarValidator implements ModelValidator {
   private void doFieldValidation(JsonNode fieldNode, JsonPointer location)
       throws CedarModelValidationException, IOException {
     validateNodeStructureAgainstFieldSchema(fieldNode, location);
+  }
+
+  private void doValueConstraintValidation(JsonNode valueConstraintNode, JsonPointer location)
+      throws CedarModelValidationException, IOException {
+    validateResource(SchemaResources.VALUE_CONSTRAINT_META_SCHEMA, valueConstraintNode, location);
   }
 
   private void doInstanceValidation(JsonNode instanceDocument, JsonNode instanceSchema, JsonPointer location)
@@ -963,7 +988,7 @@ public class CedarValidator implements ModelValidator {
    * An identifier: an absolute RFC 3987 IRI that java.net.URI can hold as spelled, which refuses a
    * no-break space and the other space separators RFC 3987 allows.
    */
-  private static boolean isIdentifierIri(String value) {
+  static boolean isIdentifierIri(String value) {
     return isIri(value) && isAbsoluteIri(value);
   }
 

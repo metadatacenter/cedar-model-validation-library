@@ -35,4 +35,7 @@ echo -n "Generating the static field meta-schema... "
 echo -n "Generating the multi-instance field meta-schema... "
 ./merge-schema.sh ${SCHEMA_DIR} ${SCHEMA_DIR}/multi-instance-field-schemas.yml ${RESOURCES_DIR}/multi-instance-field-meta-schema.json
 
-echo""
+echo -n "Generating the value-constraint meta-schema... "
+./merge-schema.sh ${SCHEMA_DIR} ${SCHEMA_DIR}/value-constraint-schemas.yml ${RESOURCES_DIR}/value-constraint-meta-schema.json
+
+echo

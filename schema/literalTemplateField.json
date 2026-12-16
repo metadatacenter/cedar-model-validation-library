@@ -56,6 +56,9 @@
     "_valueConstraints": {
       "$ref": "#/definitions/literalFieldValueConstraintsContent"
     },
+    "_valueConstraintRef": {
+      "$ref": "file:valueConstraintRefContent.json"
+    },
     "@context": {
       "$ref": "#/definitions/templateFieldJSONLDContextFieldContent"
     },
@@ -131,7 +134,7 @@
     },
     "schema:schemaVersion": {
       "type": "string",
-      "enum": [ "1.6.0" ]
+      "enum": [ "1.6.0", "1.7.0" ]
     }
   },
   "required": [

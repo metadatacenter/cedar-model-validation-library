@@ -1,0 +1,52 @@
+{
+  "description": "A whole-ontology controlled-term entry.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "ontology"
+      ]
+    },
+    "sourceAcronym": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceUri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "sourceIri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "sourceSystem": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exclusions": {
+      "$ref": "file:valueConstraintsOntologiesExclusionsFieldContent.json"
+    },
+    "links": {
+      "$ref": "file:valueConstraintsLinksFieldContent.json"
+    },
+    "version": {
+      "$ref": "file:valueConstraintTerminologyVersion.json"
+    },
+    "termCount": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "type",
+    "sourceAcronym",
+    "sourceUri",
+    "sourceName"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,26 @@
+base: valueConstraint.json
+definitions:
+  - valueConstraintContent.json
+  - stringValueConstraintContent.json
+  - numericValueConstraintContent.json
+  - codedValueConstraintContent.json
+  - codedValueConstraintItem.json
+  - codedClassConstraintItem.json
+  - codedBranchConstraintItem.json
+  - codedOntologyConstraintItem.json
+  - codedValueSetConstraintItem.json
+  - valueConstraintTerminologyVersion.json
+  - valueConstraintsLinksFieldContent.json
+  - valueConstraintsOntologiesExclusionsFieldContent.json
+  - valueConstraintsValueSetsExclusionsFieldContent.json
+  - valueConstraintJSONLDContextFieldContent.json
+  - schemaNameContextFieldContent.json
+  - schemaDescriptionContextFieldContent.json
+  - skosPrefLabelContextFieldContent.json
+  - skosAltLabelContextFieldContent.json
+  - pavCreatedOnContextFieldContent.json
+  - pavCreatedByContextFieldContent.json
+  - pavLastUpdatedOnContextFieldContent.json
+  - oslcModifiedByContextFieldContent.json
+  - annotationsContent.json
+  - nestFieldContent.json

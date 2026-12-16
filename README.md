@@ -24,11 +24,12 @@ element occurrence identifiers still apply.
 
 ### Generate Validation Schemas
 
-`CedarValidator` validates each schema artifact against one of six meta-schemas in `src/main/resources`.
+`CedarValidator` validates each schema artifact against one of seven meta-schemas in `src/main/resources`.
 They are `template-meta-schema.json`, `element-meta-schema.json`, `literal-field-meta-schema.json`,
-`iri-field-meta-schema.json`, `static-field-meta-schema.json` and `multi-instance-field-meta-schema.json`.
+`iri-field-meta-schema.json`, `static-field-meta-schema.json`, `multi-instance-field-meta-schema.json` and
+`value-constraint-meta-schema.json`.
 Each meta-schema is self-contained, so a definition that several of them need, such as a field's value
-constraints, is repeated in each. The repeated definitions stay identical because all six meta-schemas
+constraints, is repeated in each. The repeated definitions stay identical because all seven meta-schemas
 are generated from one set of JSON Schema fragments in the `schema` directory.
 
 The generated meta-schemas must never be edited by hand. A change made only to a meta-schema is lost at

@@ -77,7 +77,7 @@
           ]
         },
         "schema:schemaVersion": {
-            "type": "string", "enum": [ "1.6.0" ]
+            "type": "string", "enum": [ "1.6.0", "1.7.0" ]
         },
         "bibo:status": {
             "type": "string", "enum": [ "bibo:published", "bibo:draft" ]

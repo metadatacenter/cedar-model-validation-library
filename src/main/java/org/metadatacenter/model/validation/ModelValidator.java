@@ -11,6 +11,10 @@ public interface ModelValidator {
 
   ValidationReport validateTemplateField(JsonNode fieldNode) throws Exception;
 
+  default ValidationReport validateValueConstraint(JsonNode valueConstraintNode) throws Exception {
+    throw new UnsupportedOperationException("validateValueConstraint is not implemented");
+  }
+
   ValidationReport validateTemplateInstance(JsonNode instanceNode, JsonNode instanceSchema) throws Exception;
 
   /**
