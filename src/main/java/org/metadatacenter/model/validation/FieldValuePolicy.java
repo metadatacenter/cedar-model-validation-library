@@ -31,15 +31,20 @@ public final class FieldValuePolicy {
 
   public static List<ValidationFinding> validate(String value, JsonNode field, String path, boolean defaultValue) {
     List<ValidationFinding> out = new ArrayList<>();
-    if (value == null || value.isEmpty()) return out;
     JsonNode c = field.path("_valueConstraints");
     String input = field.path("_ui").path("inputType").asText();
+    if (value == null) return out;
+    if (input.equals("duration")) return DurationPolicy.validate(value, c, path);
+    if (value.isEmpty()) return out;
     if (input.equals("numeric")) numeric(value, c, path, defaultValue, out);
     else if (input.equals("temporal")) {
       if (defaultValue) {
-        if (OFFSET.matcher(value).find() && !field.path("_ui").path("timezoneEnabled").asBoolean())
+        if (OFFSET.matcher(value).find() && !TemporalRules.effective(field, "timezoneEnabled").asBoolean())
           add(out, "timezone", CONSTRAINT, path, "Carries a timezone offset but none is enabled.");
-        if (!TemporalDefaultPolicy.isValid(value, c.path("temporalType").asText(), field.path("_ui").path("temporalGranularity").asText()))
+        String precision = TemporalRules.effective(field, "temporalGranularity").asText();
+        String type = c.path("temporalType").asText();
+        if (!TemporalDefaultPolicy.isValid(value, type, precision)
+            && !(TemporalRules.migrated(c) && TemporalDefaultPolicy.isPaddedClock(value, type, precision)))
           add(out, "temporalType", STRUCTURAL, path, "Not a valid " + c.path("temporalType").asText() + " default.");
       } else temporal(value, field, path, out);
     }
@@ -77,6 +82,24 @@ public final class FieldValuePolicy {
   public static List<ValidationFinding> validateConfiguration(JsonNode field, String path) {
     List<ValidationFinding> out = new ArrayList<>();
     JsonNode c = field.path("_valueConstraints");
+    JsonNode ui = field.path("_ui");
+    String here = path + "/_valueConstraints";
+    if (TemporalRules.migrated(c)) TemporalRules.validate(field, path, out);
+    if ("duration".equals(ui.path("inputType").asText())) {
+      JsonNode properties = field.path("properties");
+      if (properties.isObject() && (!properties.has("@value") || properties.has("@id")))
+        add(out, "templateConstraint", STRUCTURAL, path + "/properties", "Duration requires literal properties.");
+      if (!DurationPolicy.isDatatype(c.path("durationType").asText()))
+        add(out, "templateConstraint", STRUCTURAL, here + "/durationType", "Expected xsd:duration.");
+      if (ui.has("timezoneEnabled") || ui.has("temporalGranularity") || ui.has("inputTimeFormat") || ui.has("dateType"))
+        add(out, "templateConstraint", STRUCTURAL, path + "/_ui", "Duration does not support date or clock settings.");
+      if (c.has("defaultValue") && !c.path("defaultValue").isTextual())
+        add(out, "templateConstraint", STRUCTURAL, here + "/defaultValue", "Expected a duration string.");
+      DurationPolicy.validateRules(c).ifPresent(message -> add(out, "templateConstraint", STRUCTURAL, here, message));
+      return out;
+    }
+    if (c.has("durationType") || c.has("coarsestGranularity") || c.has("finestGranularity"))
+      add(out, "templateConstraint", STRUCTURAL, here, "Duration rules require a duration field.");
     for (String key : List.of("minLength", "maxLength", "decimalPlace")) {
       if (c.has(key) && (!c.get(key).isIntegralNumber() || !c.get(key).canConvertToInt() || c.get(key).intValue() < 0))
         add(out, "templateConstraint", STRUCTURAL, path + "/_valueConstraints/" + key,
@@ -183,7 +206,7 @@ public final class FieldValuePolicy {
 
   private static void temporal(String value, JsonNode field, String path, List<ValidationFinding> out) {
     String type = field.path("_valueConstraints").path("temporalType").asText();
-    String granularity = field.path("_ui").path("temporalGranularity").asText();
+    String granularity = TemporalRules.effective(field, "temporalGranularity").asText();
     String rest = value;
     var offset = OFFSET.matcher(rest);
     if (offset.find()) {
@@ -194,7 +217,7 @@ public final class FieldValuePolicy {
         if (h > 14 || m > 59 || h == 14 && m != 0)
           add(out, "timezoneOffset", STRUCTURAL, path, "Not a valid xsd timezone offset.");
       }
-      if (!field.path("_ui").path("timezoneEnabled").asBoolean())
+      if (!TemporalRules.effective(field, "timezoneEnabled").asBoolean())
         add(out, "timezone", CONSTRAINT, path, "Carries a timezone offset but none is enabled.");
     }
     String[] parts = rest.split("T", -1);

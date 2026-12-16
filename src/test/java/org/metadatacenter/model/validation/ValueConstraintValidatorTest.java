@@ -53,11 +53,15 @@ class ValueConstraintValidatorTest {
   void temporalDefinitionDoesNotGuessDatatypeOrAdoptFieldDisplayOptions() throws Exception {
     ObjectNode definition = validTextDefinition();
     ObjectNode rules = definition.putObject("_valueConstraints");
-    for (String unsupported : Set.of("xsd:datetime", "date", "xsd:duration", "xsd:gYear")) {
+    for (String unsupported : Set.of("xsd:datetime", "date", "xsd:Duration", "xsd:gYear")) {
       rules.put("datatype", unsupported);
       assertInvalid(validator.validateValueConstraint(definition));
     }
+    rules.put("datatype", "xsd:duration");
+    assertValid(validator.validateValueConstraint(definition));
     rules.put("datatype", "xsd:date").put("granularity", "day");
+    assertValid(validator.validateValueConstraint(definition));
+    rules.put("granularity", "hour");
     assertInvalid(validator.validateValueConstraint(definition));
   }
 
@@ -661,7 +665,7 @@ class ValueConstraintValidatorTest {
     return field;
   }
 
-  private static ObjectNode elementWithChild(String schemaVersion, String childKey, ObjectNode childSchema) {
+  static ObjectNode elementWithChild(String schemaVersion, String childKey, ObjectNode childSchema) {
     ObjectNode element = MAPPER.createObjectNode();
     element.put("$schema", "http://json-schema.org/draft-04/schema#");
     element.put("@id", "https://repo.metadatacenter.org/template-elements/40000000-0000-4000-8000-000000000001");
@@ -777,7 +781,7 @@ class ValueConstraintValidatorTest {
     atType.putArray("enum").add(typeEnum);
   }
 
-  private static ObjectNode validTemplateInstance(String specimenId, String viability) {
+  static ObjectNode validTemplateInstance(String specimenId, String viability) {
     ObjectNode instance = MAPPER.createObjectNode();
     ObjectNode ctx = instance.putObject("@context");
     ctx.put("rdfs", "http://www.w3.org/2000/01/rdf-schema#");

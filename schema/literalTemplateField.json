@@ -54,7 +54,10 @@
       "$ref": "#/definitions/literalFieldUIContent"
     },
     "_valueConstraints": {
-      "$ref": "#/definitions/literalFieldValueConstraintsContent"
+      "oneOf": [
+        { "$ref": "#/definitions/literalFieldValueConstraintsContent" },
+        { "$ref": "#/definitions/durationFieldValueConstraintsContent" }
+      ]
     },
     "_valueConstraintRef": {
       "$ref": "file:valueConstraintRefContent.json"

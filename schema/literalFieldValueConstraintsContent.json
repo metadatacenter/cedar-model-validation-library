@@ -22,6 +22,8 @@
           "type": "string",
           "enum": [ "xsd:decimal", "xsd:long", "xsd:int", "xsd:double", "xsd:float", "xsd:byte", "xsd:short" ]
         },
+        "temporalGranularity": { "type": "string", "enum": [ "year", "month", "day", "hour", "minute", "second", "decimalSecond" ] },
+        "timezoneEnabled": { "type": "boolean" },
         "temporalType": {
           "type": "string",
           "enum": [ "xsd:dateTime", "xsd:date", "xsd:time" ]

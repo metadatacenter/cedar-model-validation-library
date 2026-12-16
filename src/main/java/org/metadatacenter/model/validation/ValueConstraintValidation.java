@@ -86,14 +86,23 @@ final class ValueConstraintValidation {
 
     String datatype = datatypeNode.asText();
     String constraintsPath = path + "/" + VALUE_CONSTRAINTS;
-    if ("xsd:string".equals(datatype)) {
+    boolean duration = DurationPolicy.isDatatype(datatype);
+    boolean temporal = TEMPORAL_DATATYPES.contains(datatype);
+    boolean sharedPrecision = temporal && (constraints.has("granularity") || constraints.has("timezoneEnabled"));
+    if (duration) {
+      DurationPolicy.validateRules(constraints).ifPresent(message ->
+          report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, constraintsPath, message)));
+    } else if (sharedPrecision) {
+      TemporalRules.check(datatype, constraints.path("granularity").asText(), constraints.path("timezoneEnabled"))
+          .ifPresent(message -> report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL,
+              constraintsPath, message)));
+    } else if ("xsd:string".equals(datatype)) {
       validateStringDefinition(definition, constraints, path, constraintsPath, report);
     } else if (FieldValuePolicy.isSupportedNumericDatatype(datatype)) {
       validateNumericDefinition(datatype, constraints, constraintsPath, report);
     } else if ("iri".equals(datatype)) {
       validateCodedDefinition(constraints, constraintsPath, report);
-    } else if (!TEMPORAL_DATATYPES.contains(datatype)) {
-      // The temporal definition has no rules beyond its datatype.
+    } else if (!temporal) {
       report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, constraintsPath + "/datatype",
           "Unsupported value-constraint datatype '" + datatype + "'."));
     }
@@ -382,6 +391,11 @@ final class ValueConstraintValidation {
             "A bound numeric field snapshot requires a supported numberType."));
       }
       rejectForbiddenKeys(constraints, constraintsPath, NUMERIC_FORBIDDEN_BOUND_KEYS, "numeric", report);
+    } else if ("duration".equals(inputType)) {
+      if (!properties.has("@value") || properties.has("@id")
+          || !DurationPolicy.isDatatype(constraints.path("durationType").asText()))
+        report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, constraintsPath,
+            "A bound duration requires literal properties and an xsd:duration snapshot."));
     } else if ("temporal".equals(inputType)) {
       if (!properties.has("@value") || properties.has("@id")) {
         report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, path + "/properties",

@@ -110,6 +110,12 @@ public final class ValueConstraintBindingValidator {
     ObjectNode expectedRules = projectDefinitionRules(sourceConstraints);
     ObjectNode actualRules = extractFieldRuleProjection(actualConstraints);
     compareRuleSnapshots(expectedRules, actualRules, constraintsPath, out);
+    if (DurationPolicy.isDatatype(datatype) || TemporalRules.migrated(expectedRules)) {
+      out.addAll(FieldValuePolicy.validateConfiguration(boundField, basePath));
+      if (actualConstraints.has("defaultValue"))
+        out.addAll(FieldValuePolicy.validate(actualConstraints.path("defaultValue").asText(), boundField,
+            constraintsPath + "/defaultValue", true));
+    }
     return out;
   }
 
@@ -243,6 +249,11 @@ public final class ValueConstraintBindingValidator {
       copyIfPresent(sourceConstraints, projected, "decimalPlaces", "decimalPlace");
     } else if (ValueConstraintValidation.TEMPORAL_DATATYPES.contains(datatype)) {
       projected.put("temporalType", datatype);
+      copyIfPresent(sourceConstraints, projected, "granularity", "temporalGranularity");
+      copyIfPresent(sourceConstraints, projected, "timezoneEnabled", "timezoneEnabled");
+    } else if (DurationPolicy.isDatatype(datatype)) {
+      projected.put("durationType", "xsd:duration");
+      for (String key : DurationPolicy.RULES) copyIfPresent(sourceConstraints, projected, key, key);
     } else if ("iri".equals(datatype)) {
       ArrayNode ontologies = projected.putArray("ontologies");
       ArrayNode classes = projected.putArray("classes");
@@ -329,6 +340,7 @@ public final class ValueConstraintBindingValidator {
         rules.set(entry.getKey(), entry.getValue().deepCopy());
       }
     }
+    if (DurationPolicy.isDatatype(rules.path("durationType").asText())) rules.put("durationType", "xsd:duration");
     return rules;
   }
 
@@ -396,6 +408,8 @@ public final class ValueConstraintBindingValidator {
     if (FieldValuePolicy.isSupportedNumericDatatype(datatype)) {
       return "numeric".equals(inputType) && properties.has("@value") && !properties.has("@id");
     }
+    if (DurationPolicy.isDatatype(datatype))
+      return "duration".equals(inputType) && properties.has("@value") && !properties.has("@id");
     if (ValueConstraintValidation.TEMPORAL_DATATYPES.contains(datatype)) {
       return "temporal".equals(inputType) && properties.has("@value") && !properties.has("@id");
     }

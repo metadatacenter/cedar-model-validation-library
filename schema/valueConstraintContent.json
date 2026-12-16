@@ -1,6 +1,7 @@
 {
   "description": "Typed value-constraint rules for a standalone definition. Field-local settings such as requiredValue, recommendedValue, multipleChoice, defaultValue and display actions are excluded.",
   "oneOf": [
+    { "$ref": "file:durationValueConstraintContent.json" },
     {
       "$ref": "file:stringValueConstraintContent.json"
     },

@@ -2,6 +2,7 @@ base: multiInstanceTemplateField.json
 definitions:
   - attributeValueTemplateField.json
   - literalFieldValueConstraintsContent.json
+  - durationFieldValueConstraintsContent.json
   - templateFieldJSONLDContextFieldContent.json
   - literalTemplateField.json
   - literalFieldPropertiesContent.json

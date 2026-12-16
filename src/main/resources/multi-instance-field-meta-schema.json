@@ -233,6 +233,21 @@
             "xsd:short"
           ]
         },
+        "temporalGranularity": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second",
+            "decimalSecond"
+          ]
+        },
+        "timezoneEnabled": {
+          "type": "boolean"
+        },
         "temporalType": {
           "type": "string",
           "enum": [
@@ -261,6 +276,64 @@
         }
       },
       "required": [
+        "requiredValue"
+      ],
+      "additionalProperties": false
+    },
+    "durationFieldValueConstraintsContent": {
+      "type": "object",
+      "properties": {
+        "durationType": {
+          "enum": [
+            "xsd:duration",
+            "http://www.w3.org/2001/XMLSchema#duration"
+          ]
+        },
+        "minValue": {
+          "type": "string"
+        },
+        "maxValue": {
+          "type": "string"
+        },
+        "coarsestGranularity": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second",
+            "decimalSecond"
+          ]
+        },
+        "finestGranularity": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second",
+            "decimalSecond"
+          ]
+        },
+        "defaultValue": {
+          "type": "string"
+        },
+        "requiredValue": {
+          "type": "boolean"
+        },
+        "recommendedValue": {
+          "type": "boolean"
+        },
+        "multipleChoice": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "durationType",
         "requiredValue"
       ],
       "additionalProperties": false
@@ -422,7 +495,14 @@
           "$ref": "#/definitions/literalFieldUIContent"
         },
         "_valueConstraints": {
-          "$ref": "#/definitions/literalFieldValueConstraintsContent"
+          "oneOf": [
+            {
+              "$ref": "#/definitions/literalFieldValueConstraintsContent"
+            },
+            {
+              "$ref": "#/definitions/durationFieldValueConstraintsContent"
+            }
+          ]
         },
         "_valueConstraintRef": {
           "$ref": "#/definitions/valueConstraintRefContent"
@@ -588,6 +668,7 @@
             "radio",
             "checkbox",
             "temporal",
+            "duration",
             "email",
             "list",
             "numeric",

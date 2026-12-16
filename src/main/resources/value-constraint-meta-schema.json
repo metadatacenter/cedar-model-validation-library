@@ -128,6 +128,9 @@
       "description": "Typed value-constraint rules for a standalone definition. Field-local settings such as requiredValue, recommendedValue, multipleChoice, defaultValue and display actions are excluded.",
       "oneOf": [
         {
+          "$ref": "#/definitions/durationValueConstraintContent"
+        },
+        {
           "$ref": "#/definitions/stringValueConstraintContent"
         },
         {
@@ -204,15 +207,75 @@
       "additionalProperties": false
     },
     "temporalValueConstraintContent": {
-      "description": "Temporal value domain. Defaults, precision and display options belong to the field.",
+      "description": "Temporal value domain. Legacy definitions specify only the datatype.",
       "type": "object",
       "properties": {
+        "granularity": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second",
+            "decimalSecond"
+          ]
+        },
+        "timezoneEnabled": {
+          "type": "boolean"
+        },
         "datatype": {
           "type": "string",
           "enum": [
             "xsd:date",
             "xsd:time",
             "xsd:dateTime"
+          ]
+        }
+      },
+      "required": [
+        "datatype"
+      ],
+      "additionalProperties": false
+    },
+    "durationValueConstraintContent": {
+      "type": "object",
+      "properties": {
+        "datatype": {
+          "enum": [
+            "xsd:duration",
+            "http://www.w3.org/2001/XMLSchema#duration"
+          ]
+        },
+        "minValue": {
+          "type": "string"
+        },
+        "maxValue": {
+          "type": "string"
+        },
+        "coarsestGranularity": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second",
+            "decimalSecond"
+          ]
+        },
+        "finestGranularity": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second",
+            "decimalSecond"
           ]
         }
       },

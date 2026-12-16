@@ -4,6 +4,7 @@ definitions:
   - stringValueConstraintContent.json
   - numericValueConstraintContent.json
   - temporalValueConstraintContent.json
+  - durationValueConstraintContent.json
   - codedValueConstraintContent.json
   - codedValueConstraintItem.json
   - codedClassConstraintItem.json

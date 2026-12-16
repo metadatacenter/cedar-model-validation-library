@@ -14,16 +14,19 @@ public final class TemporalDefaultPolicy {
   private static final String MINUTE = "[0-5][0-9]";
   private static final String FULL_DATE = "[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])";
 
-  public static boolean isValid(@Nullable String value, String type, @Nullable String granularity) {
-    if (value == null || value.isEmpty()) return true;
-    if (granularity == null) granularity = "";
-    boolean compatible = granularity.isEmpty() || switch (type) {
+  static boolean compatible(String type, String granularity) {
+    return switch (type) {
       case "xsd:date" -> Set.of("year", "month", "day").contains(granularity);
       case "xsd:time" -> Set.of("hour", "minute", "second", "decimalSecond").contains(granularity);
       case "xsd:dateTime" -> Set.of("day", "hour", "minute", "second", "decimalSecond").contains(granularity);
       default -> false;
     };
-    if (!compatible) return false;
+  }
+
+  public static boolean isValid(@Nullable String value, String type, @Nullable String granularity) {
+    if (value == null || value.isEmpty()) return true;
+    if (granularity == null) granularity = "";
+    if (!granularity.isEmpty() && !compatible(type, granularity)) return false;
     String pattern = switch (type) {
       case "xsd:date" -> switch (granularity) {
         case "year" -> "[0-9]{4}";
@@ -44,6 +47,15 @@ public final class TemporalDefaultPolicy {
     }
     return true;
   }
+
+  // A rebind to coarser clock precision can retain a complete, zero-padded default unchanged.
+  static boolean isPaddedClock(String value, String type, String granularity) {
+    if (!granularity.equals("hour") && !granularity.equals("minute")) return false;
+    if (!isValid(value, type, "second")) return false;
+    String suffix = granularity.equals("hour") ? ":00:00" : ":00";
+    return value.replaceFirst(ZONE + "$", "").endsWith(suffix);
+  }
+
   private static String time(String granularity) {
     return switch (granularity) {
       case "hour" -> HOUR + ZONE;

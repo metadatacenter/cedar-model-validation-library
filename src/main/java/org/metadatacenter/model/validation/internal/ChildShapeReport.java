@@ -57,6 +57,21 @@ public final class ChildShapeReport {
 
   /** The errors about {@code node}, at {@code location}, with each defective child's reported on its own terms. */
   public List<Located> report(JsonNode node, String location, List<Located> errors) {
+    // Literal fields declare their rule family through inputType. Report errors from that
+    // alternative alone, retaining the original diagnostics if it cannot explain the failure.
+    String rulesPath = location + "/_valueConstraints";
+    if (node.has("_valueConstraints") && !definition("durationFieldValueConstraintsContent").isMissingNode()
+        && errors.stream().anyMatch(e -> e.location().equals(rulesPath) && e.keyword().equals("oneOf"))) {
+      String family = "duration".equals(node.path("_ui").path("inputType").asText())
+          ? "durationFieldValueConstraintsContent" : "literalFieldValueConstraintsContent";
+      List<Located> own = validate(family, node.path("_valueConstraints"), rulesPath);
+      if (!own.isEmpty()) {
+        List<Located> result = new ArrayList<>(errors);
+        result.removeIf(e -> isAtOrUnder(e.location(), rulesPath));
+        result.addAll(own);
+        return result;
+      }
+    }
     if (!metaSchema.path("definitions").has(USER_SPECIFIED) && !itemAlternatives().has("oneOf")) {
       return errors;
     }

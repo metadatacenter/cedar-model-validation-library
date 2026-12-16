@@ -2,6 +2,7 @@ base: literalTemplateField.json
 definitions:
   - literalFieldUIContent.json
   - literalFieldValueConstraintsContent.json
+  - durationFieldValueConstraintsContent.json
   - literalFieldPropertiesContent.json
   - templateFieldJSONLDContextFieldContent.json
   - stringArray.json

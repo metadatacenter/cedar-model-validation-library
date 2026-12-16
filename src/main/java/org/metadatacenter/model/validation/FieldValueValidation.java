@@ -82,6 +82,13 @@ final class FieldValueValidation {
         FieldValuePolicy.validate(value.textValue(), schema, path + "/" + key, false).forEach(report::addFinding);
         notChecked(schema, path + "/" + key, report);
       }
+      if (input.equals("duration")) {
+        if (!value.isNull() && (!value.isTextual() || value.asText().isEmpty()))
+          report.addFinding(new ValidationFinding("durationType", STRUCTURAL, path + "/@value",
+              "Expected a nonempty xsd:duration string or null."));
+        if ((!value.isNull() || instance.has("@type")) && !DurationPolicy.isDatatype(instance.path("@type").asText()))
+          report.addFinding(new ValidationFinding("valueType", STRUCTURAL, path + "/@type", "Expected xsd:duration."));
+      }
       if ((input.equals("numeric") || input.equals("temporal")) && !empty) {
         String expected = schema.path("_valueConstraints").path(input.equals("numeric") ? "numberType" : "temporalType").asText();
         String actual = instance.path("@type").asText();
