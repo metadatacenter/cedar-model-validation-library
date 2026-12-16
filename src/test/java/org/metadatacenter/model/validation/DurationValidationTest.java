@@ -98,6 +98,41 @@ class DurationValidationTest {
     assertFalse(validator.validateValueConstraint(definition).canSave());
   }
 
+  @Test void expandedAndCompactDurationNamesAreInterchangeableWithoutRewritingTheSnapshot() {
+    ObjectNode definition = validTextDefinition();
+    definition.putObject("_valueConstraints").put("datatype", "xsd:duration");
+    ObjectNode original = field(true);
+    ObjectNode expanded = original.deepCopy();
+    ((ObjectNode) expanded.get("_valueConstraints")).put("durationType", EXPANDED);
+    assertTrue(verifyBindingAgainstSource(expanded, definition, "").isEmpty());
+    assertTrue(ValueConstraintBindingValidator.verifyRetainedBindings(original, expanded, "").isEmpty());
+    assertEquals(EXPANDED, expanded.at("/_valueConstraints/durationType").asText());
+
+    ((ObjectNode) expanded.get("_ui")).put("timezoneEnabled", false);
+    assertTrue(verifyBindingAgainstSource(expanded, definition, "").stream()
+        .anyMatch(f -> f.code().equals("templateConstraint")));
+  }
+
+  @Test void aDurationAndAClockCannotUseEachOthersDefinitionsOrCodedAnswers() {
+    ObjectNode definition = validTextDefinition();
+    String path = "/properties/Interval";
+    for (String type : List.of("xsd:duration", "xsd:time")) {
+      boolean duration = type.equals("xsd:duration");
+      definition.putObject("_valueConstraints").put("datatype", type);
+      ObjectNode wrongKind = field(true);
+      if (duration) wrongKind.putObject("_ui").put("inputType", "temporal");
+      ObjectNode coded = field(true);
+      if (!duration) coded.putObject("_ui").put("inputType", "temporal");
+      coded.putObject("properties").putObject("@id");
+      for (ObjectNode incompatible : List.of(wrongKind, coded)) {
+        var findings = verifyBindingAgainstSource(incompatible, definition, path);
+        assertEquals(1, findings.size());
+        assertEquals("bindingDatatypeMismatch", findings.get(0).code());
+        assertEquals(path + "/_valueConstraintRef", findings.get(0).path());
+      }
+    }
+  }
+
   @Test void invalidDefaultsBlockBothProfilesAndRebinding() throws Exception {
     for (boolean bound : List.of(false, true)) {
       ObjectNode field = field(bound);
