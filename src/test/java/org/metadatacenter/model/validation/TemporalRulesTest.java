@@ -8,6 +8,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.metadatacenter.model.validation.ValueConstraintBindingValidator.verifyBindingAgainstSource;
+import static org.metadatacenter.model.validation.ValueConstraintBindingValidator.verifyRetainedBindings;
 import static org.metadatacenter.model.validation.ValueConstraintValidatorTest.*;
 
 class TemporalRulesTest {
@@ -99,6 +100,38 @@ class TemporalRulesTest {
     assertFalse(validator.validateTemplateField(field).canSave());
     rules.put("defaultValue", "14:35").put("temporalGranularity", "minute").remove("timezoneEnabled");
     assertTrue(validator.validateTemplateField(field).canSave());
+  }
+
+  @Test void splitSnapshotPreservesBothSharedRulesOnFirstAndRetainedWrites() throws Exception {
+    var definition = validTextDefinition();
+    definition.putObject("_valueConstraints").put("datatype", "xsd:time")
+        .put("granularity", "minute").put("timezoneEnabled", false);
+    var field = boundTextField();
+    var ui = field.putObject("_ui").put("inputType", "temporal");
+    var rules = field.putObject("_valueConstraints").put("temporalType", "xsd:time")
+        .put("temporalGranularity", "minute").put("timezoneEnabled", false);
+    var canonical = field.deepCopy();
+    for (String key : List.of("temporalGranularity", "timezoneEnabled")) {
+      ui.set(key, rules.remove(key));
+      var split = field.deepCopy();
+      assertTrue(verifyBindingAgainstSource(field, definition, "").isEmpty());
+      assertTrue(verifyRetainedBindings(canonical, field, "").isEmpty());
+      assertTrue(verifyRetainedBindings(field, canonical, "").isEmpty());
+      assertEquals(split, field);
+      if (key.equals("timezoneEnabled")) ui.put(key, true);
+      else ui.put(key, "second");
+      assertFalse(verifyBindingAgainstSource(field, definition, "").isEmpty());
+      assertFalse(verifyRetainedBindings(split, field, "").isEmpty());
+      rules.set(key, canonical.at("/_valueConstraints/" + key));
+      assertFalse(verifyRetainedBindings(split, field, "").isEmpty());
+      ui.remove(key);
+    }
+    ui.set("temporalGranularity", rules.remove("temporalGranularity"));
+    ui.set("timezoneEnabled", rules.remove("timezoneEnabled"));
+    assertFalse(verifyRetainedBindings(canonical, field, "").isEmpty());
+    var legacy = field.deepCopy();
+    ui.put("timezoneEnabled", true);
+    assertTrue(verifyRetainedBindings(legacy, field, "").isEmpty());
   }
 
   @Test void rebindChecksDefaultAndLeavesOtherLegacyFieldAlone() throws Exception {

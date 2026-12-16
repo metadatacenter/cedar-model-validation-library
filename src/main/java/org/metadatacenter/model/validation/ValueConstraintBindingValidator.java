@@ -108,7 +108,7 @@ public final class ValueConstraintBindingValidator {
     JsonNode actualConstraints = boundField.path(ValueConstraintValidation.VALUE_CONSTRAINTS);
     String constraintsPath = basePath + "/" + ValueConstraintValidation.VALUE_CONSTRAINTS;
     ObjectNode expectedRules = projectDefinitionRules(sourceConstraints);
-    ObjectNode actualRules = extractFieldRuleProjection(actualConstraints);
+    ObjectNode actualRules = extractFieldRuleProjection(boundField);
     compareRuleSnapshots(expectedRules, actualRules, constraintsPath, out);
     if (DurationPolicy.isDatatype(datatype) || TemporalRules.migrated(expectedRules)) {
       out.addAll(FieldValuePolicy.validateConfiguration(boundField, basePath));
@@ -151,9 +151,11 @@ public final class ValueConstraintBindingValidator {
           "Cannot silently detach _valueConstraintRef from an existing bound field."));
     } else if (before.equals(after)) {
       // The stored projection is trusted even when the caller no longer has access to its definition.
-      compareRuleSnapshots(extractFieldRuleProjection(prior.path(ValueConstraintValidation.VALUE_CONSTRAINTS)),
-          extractFieldRuleProjection(submitted.path(ValueConstraintValidation.VALUE_CONSTRAINTS)),
+      ObjectNode retained = extractFieldRuleProjection(submitted);
+      compareRuleSnapshots(extractFieldRuleProjection(prior), retained,
           path + "/" + ValueConstraintValidation.VALUE_CONSTRAINTS, out);
+      if (retained.has("temporalType") && TemporalRules.migrated(retained))
+        TemporalRules.validate(submitted, path, out);
     }
     // A changed reference is a new use. The caller must resolve and authorize it separately.
   }
@@ -329,7 +331,8 @@ public final class ValueConstraintBindingValidator {
     return projected;
   }
 
-  private static ObjectNode extractFieldRuleProjection(JsonNode actualConstraints) {
+  private static ObjectNode extractFieldRuleProjection(JsonNode field) {
+    JsonNode actualConstraints = field.path(ValueConstraintValidation.VALUE_CONSTRAINTS);
     ObjectNode rules = MAPPER.createObjectNode();
     if (!actualConstraints.isObject()) {
       return rules;
@@ -338,6 +341,13 @@ public final class ValueConstraintBindingValidator {
       Map.Entry<String, JsonNode> entry = it.next();
       if (!FIELD_LOCAL_KEYS.contains(entry.getKey())) {
         rules.set(entry.getKey(), entry.getValue().deepCopy());
+      }
+    }
+    // A split snapshot owns both applicable settings. In an entirely legacy field they are
+    // field-local, so never let moving the last owned setting to _ui detach a shared rule.
+    if (rules.has("temporalType") && TemporalRules.migrated(rules)) {
+      for (String key : List.of("temporalGranularity", "timezoneEnabled")) {
+        if (!rules.has(key)) copyIfPresent(field.path("_ui"), rules, key, key);
       }
     }
     if (DurationPolicy.isDatatype(rules.path("durationType").asText())) rules.put("durationType", "xsd:duration");
