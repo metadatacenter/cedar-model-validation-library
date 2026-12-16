@@ -59,11 +59,20 @@ public final class ChildShapeReport {
   public List<Located> report(JsonNode node, String location, List<Located> errors) {
     // Literal fields declare their rule family through inputType. Report errors from that
     // alternative alone, retaining the original diagnostics if it cannot explain the failure.
+    String input = node.path("_ui").path("inputType").asText();
+    if (!errors.isEmpty() && location.isEmpty() && metaSchema.has("anyOf")
+        && !definition("booleanFieldValueConstraintsContent").isMissingNode()) {
+      List<Located> own = validate("literalTemplateField", node, location);
+      if (!own.isEmpty()) errors = own;
+    }
     String rulesPath = location + "/_valueConstraints";
     if (node.has("_valueConstraints") && !definition("durationFieldValueConstraintsContent").isMissingNode()
         && errors.stream().anyMatch(e -> e.location().equals(rulesPath) && e.keyword().equals("oneOf"))) {
-      String family = "duration".equals(node.path("_ui").path("inputType").asText())
-          ? "durationFieldValueConstraintsContent" : "literalFieldValueConstraintsContent";
+      String family = switch (input) {
+        case "duration" -> "durationFieldValueConstraintsContent";
+        case "boolean" -> "booleanFieldValueConstraintsContent";
+        default -> "literalFieldValueConstraintsContent";
+      };
       List<Located> own = validate(family, node.path("_valueConstraints"), rulesPath);
       if (!own.isEmpty()) {
         List<Located> result = new ArrayList<>(errors);
@@ -228,10 +237,22 @@ public final class ChildShapeReport {
 
   /** What one alternative of the meta-schema says about a child, at the child's location. */
   private List<Located> validate(String definition, JsonNode child, String location) {
-    Schema schema = ALTERNATIVE_SCHEMAS.computeIfAbsent(metaSchemaName + "#" + definition, key -> {
+    boolean literal = definition.equals("literalTemplateField");
+    // literalTemplateField.anyOf has the ordinary literal branch first and the Boolean branch second.
+    int branch = literal && "boolean".equals(child.path("_ui").path("inputType").asText()) ? 1 : 0;
+    Schema schema = ALTERNATIVE_SCHEMAS.computeIfAbsent(metaSchemaName + "#" + definition + ":" + branch, key -> {
       ObjectNode root = MAPPER.createObjectNode();
       root.set("$schema", metaSchema.get("$schema"));
-      root.putArray("allOf").addObject().put("$ref", "#/definitions/" + definition);
+      if (literal) {
+        // Recheck the common field shape and just the branch selected by inputType.
+        JsonNode field = definition(definition);
+        root = (field.isMissingNode() ? metaSchema : field).deepCopy();
+        JsonNode selected = root.path("anyOf").path(branch);
+        root.remove("anyOf");
+        root.putArray("allOf").add(selected);
+      } else {
+        root.putArray("allOf").addObject().put("$ref", "#/definitions/" + definition);
+      }
       root.set("definitions", metaSchema.get("definitions"));
       return registry.getSchema(Jackson3Trees.copySchema(root));
     });
@@ -239,12 +260,18 @@ public final class ChildShapeReport {
     for (Error message : schema.validate(Jackson3Trees.copy(child))) {
       for (ParsedProcessingMessage.ReportItem item : new ParsedProcessingMessage(message, metaSchemaName).getReportItems()) {
         String relative = item.getLocation();
-        String absolute = location + (relative.equals("/") ? "" : relative);
+        String absolute = location.isEmpty() ? relative : location + (relative.equals("/") ? "" : relative);
         // networknt begins a message with the location it was found at, which here is the child's.
         String text = item.getMessage() == null ? null : item.getMessage().replaceFirst(
             "^" + java.util.regex.Pattern.quote(relative.equals("/") ? "" : relative) + ":",
             java.util.regex.Matcher.quoteReplacement(absolute) + ":");
-        located.add(new Located(absolute, message.getKeyword(), text, item.getSchemaPointer()));
+        String pointer = item.getSchemaPointer();
+        if (literal && pointer != null && pointer.startsWith("#/") && !pointer.startsWith("#/definitions/")) {
+          // Link diagnostics back to the original schema, not the single-branch copy.
+          String prefix = definition(definition).isMissingNode() ? "#" : "#/definitions/" + definition;
+          pointer = prefix + pointer.substring(1).replaceFirst("^/allOf/0/", "/anyOf/" + branch + "/");
+        }
+        located.add(new Located(absolute, message.getKeyword(), text, pointer));
       }
     }
     return located;

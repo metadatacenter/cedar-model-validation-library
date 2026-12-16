@@ -110,7 +110,11 @@ public final class ValueConstraintBindingValidator {
     ObjectNode expectedRules = projectDefinitionRules(sourceConstraints);
     ObjectNode actualRules = extractFieldRuleProjection(boundField);
     compareRuleSnapshots(expectedRules, actualRules, constraintsPath, out);
-    if (DurationPolicy.isDatatype(datatype) || TemporalRules.migrated(expectedRules)) {
+    if (FieldValuePolicy.isBooleanDatatype(datatype)) {
+      if (sourceConstraints.size() != 1)
+        out.add(new ValidationFinding("templateConstraint", STRUCTURAL, refPath, "Expected a datatype-only Boolean definition."));
+      out.addAll(FieldValuePolicy.validateConfiguration(boundField, basePath));
+    } else if (DurationPolicy.isDatatype(datatype) || TemporalRules.migrated(expectedRules)) {
       out.addAll(FieldValuePolicy.validateConfiguration(boundField, basePath));
       if (actualConstraints.has("defaultValue"))
         out.addAll(FieldValuePolicy.validate(actualConstraints.path("defaultValue").asText(), boundField,
@@ -154,6 +158,8 @@ public final class ValueConstraintBindingValidator {
       ObjectNode retained = extractFieldRuleProjection(submitted);
       compareRuleSnapshots(extractFieldRuleProjection(prior), retained,
           path + "/" + ValueConstraintValidation.VALUE_CONSTRAINTS, out);
+      if (retained.has("booleanType"))
+        out.addAll(FieldValuePolicy.validateConfiguration(submitted, path));
       if (retained.has("temporalType") && TemporalRules.migrated(retained))
         TemporalRules.validate(submitted, path, out);
     }
@@ -253,6 +259,8 @@ public final class ValueConstraintBindingValidator {
       projected.put("temporalType", datatype);
       copyIfPresent(sourceConstraints, projected, "granularity", "temporalGranularity");
       copyIfPresent(sourceConstraints, projected, "timezoneEnabled", "timezoneEnabled");
+    } else if (FieldValuePolicy.isBooleanDatatype(datatype)) {
+      projected.put("booleanType", "xsd:boolean");
     } else if (DurationPolicy.isDatatype(datatype)) {
       projected.put("durationType", "xsd:duration");
       for (String key : DurationPolicy.RULES) copyIfPresent(sourceConstraints, projected, key, key);
@@ -350,6 +358,7 @@ public final class ValueConstraintBindingValidator {
         if (!rules.has(key)) copyIfPresent(field.path("_ui"), rules, key, key);
       }
     }
+    if (FieldValuePolicy.isBooleanDatatype(rules.path("booleanType").asText())) rules.put("booleanType", "xsd:boolean");
     if (DurationPolicy.isDatatype(rules.path("durationType").asText())) rules.put("durationType", "xsd:duration");
     return rules;
   }
@@ -418,6 +427,8 @@ public final class ValueConstraintBindingValidator {
     if (FieldValuePolicy.isSupportedNumericDatatype(datatype)) {
       return "numeric".equals(inputType) && properties.has("@value") && !properties.has("@id");
     }
+    if (FieldValuePolicy.isBooleanDatatype(datatype))
+      return "boolean".equals(inputType) && properties.has("@value") && !properties.has("@id");
     if (DurationPolicy.isDatatype(datatype))
       return "duration".equals(inputType) && properties.has("@value") && !properties.has("@id");
     if (ValueConstraintValidation.TEMPORAL_DATATYPES.contains(datatype)) {

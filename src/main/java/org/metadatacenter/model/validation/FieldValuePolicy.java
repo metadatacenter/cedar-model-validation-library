@@ -15,6 +15,13 @@ import static org.metadatacenter.model.validation.ValidationFinding.Category.*;
 /** Pure field-value rules shared by model validation and artifact builders. Never changes a value. */
 public final class FieldValuePolicy {
   private FieldValuePolicy() {}
+  private static final Set<String> BOOLEAN_KEYS = Set.of(
+      "booleanType", "requiredValue", "recommendedValue", "defaultValue");
+
+  static boolean isBooleanDatatype(String datatype) {
+    return "xsd:boolean".equals(datatype) || "http://www.w3.org/2001/XMLSchema#boolean".equals(datatype);
+  }
+
   private static final Map<String, String[]> INTEGRAL = Map.of(
       "xsd:byte", new String[]{"-128", "127"}, "xsd:short", new String[]{"-32768", "32767"},
       "xsd:int", new String[]{"-2147483648", "2147483647"},
@@ -34,6 +41,8 @@ public final class FieldValuePolicy {
     JsonNode c = field.path("_valueConstraints");
     String input = field.path("_ui").path("inputType").asText();
     if (value == null) return out;
+    if (input.equals("boolean"))
+      return List.of(new ValidationFinding("booleanType", STRUCTURAL, path, "Expected a native Boolean."));
     if (input.equals("duration")) return DurationPolicy.validate(value, c, path);
     if (value.isEmpty()) return out;
     if (input.equals("numeric")) numeric(value, c, path, defaultValue, out);
@@ -84,11 +93,29 @@ public final class FieldValuePolicy {
     JsonNode c = field.path("_valueConstraints");
     JsonNode ui = field.path("_ui");
     String here = path + "/_valueConstraints";
+    if ("boolean".equals(ui.path("inputType").asText())) {
+      if (!isBooleanDatatype(c.path("booleanType").asText()))
+        add(out, "templateConstraint", STRUCTURAL, here + "/booleanType", "Expected xsd:boolean.");
+      if (c.has("defaultValue") && !c.path("defaultValue").isBoolean())
+        add(out, "templateConstraint", STRUCTURAL, here + "/defaultValue", "Expected a native Boolean default.");
+      if (ui.has("timezoneEnabled") || ui.has("temporalGranularity") || ui.has("inputTimeFormat") || ui.has("dateType"))
+        add(out, "templateConstraint", STRUCTURAL, path + "/_ui", "Boolean fields do not support clock settings.");
+      c.fieldNames().forEachRemaining(key -> {
+        if (!BOOLEAN_KEYS.contains(key))
+          add(out, "templateConstraint", STRUCTURAL, here + "/" + FieldValueValidation.escape(key),
+              "Unsupported Boolean rule.");
+      });
+      return out;
+    }
+    if (c.has("booleanType"))
+      add(out, "templateConstraint", STRUCTURAL, here + "/booleanType", "Boolean rules require a Boolean field.");
     if (TemporalRules.migrated(c)) TemporalRules.validate(field, path, out);
     if ("duration".equals(ui.path("inputType").asText())) {
       JsonNode properties = field.path("properties");
       if (properties.isObject() && (!properties.has("@value") || properties.has("@id")))
         add(out, "templateConstraint", STRUCTURAL, path + "/properties", "Duration requires literal properties.");
+      if (c.has("multipleChoice"))
+        add(out, "templateConstraint", STRUCTURAL, here + "/multipleChoice", "Duration is not a choice field.");
       if (!DurationPolicy.isDatatype(c.path("durationType").asText()))
         add(out, "templateConstraint", STRUCTURAL, here + "/durationType", "Expected xsd:duration.");
       if (ui.has("timezoneEnabled") || ui.has("temporalGranularity") || ui.has("inputTimeFormat") || ui.has("dateType"))

@@ -125,6 +125,9 @@
       "description": "Typed value-constraint rules for a standalone definition. Field-local settings such as requiredValue, recommendedValue, multipleChoice, defaultValue and display actions are excluded.",
       "oneOf": [
         {
+          "$ref": "#/definitions/booleanValueConstraintContent"
+        },
+        {
           "$ref": "#/definitions/durationValueConstraintContent"
         },
         {
@@ -273,6 +276,21 @@
             "minute",
             "second",
             "decimalSecond"
+          ]
+        }
+      },
+      "required": [
+        "datatype"
+      ],
+      "additionalProperties": false
+    },
+    "booleanValueConstraintContent": {
+      "type": "object",
+      "properties": {
+        "datatype": {
+          "enum": [
+            "xsd:boolean",
+            "http://www.w3.org/2001/XMLSchema#boolean"
           ]
         }
       },

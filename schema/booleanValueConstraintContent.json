@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "datatype": { "enum": ["xsd:boolean", "http://www.w3.org/2001/XMLSchema#boolean"] }
+  },
+  "required": ["datatype"],
+  "additionalProperties": false
+}

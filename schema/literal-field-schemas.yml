@@ -3,6 +3,7 @@ definitions:
   - literalFieldUIContent.json
   - literalFieldValueConstraintsContent.json
   - durationFieldValueConstraintsContent.json
+  - booleanFieldValueConstraintsContent.json
   - literalFieldPropertiesContent.json
   - templateFieldJSONLDContextFieldContent.json
   - stringArray.json

@@ -102,7 +102,7 @@ final class ValueConstraintValidation {
       validateNumericDefinition(datatype, constraints, constraintsPath, report);
     } else if ("iri".equals(datatype)) {
       validateCodedDefinition(constraints, constraintsPath, report);
-    } else if (!temporal) {
+    } else if (!temporal && !FieldValuePolicy.isBooleanDatatype(datatype)) {
       report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, constraintsPath + "/datatype",
           "Unsupported value-constraint datatype '" + datatype + "'."));
     }
@@ -391,6 +391,11 @@ final class ValueConstraintValidation {
             "A bound numeric field snapshot requires a supported numberType."));
       }
       rejectForbiddenKeys(constraints, constraintsPath, NUMERIC_FORBIDDEN_BOUND_KEYS, "numeric", report);
+    } else if ("boolean".equals(inputType)) {
+      if (!properties.has("@value") || properties.has("@id")
+          || !FieldValuePolicy.isBooleanDatatype(constraints.path("booleanType").asText()))
+        report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, constraintsPath,
+            "A bound Boolean requires literal properties and an xsd:boolean snapshot."));
     } else if ("duration".equals(inputType)) {
       if (!properties.has("@value") || properties.has("@id")
           || !DurationPolicy.isDatatype(constraints.path("durationType").asText()))

@@ -2214,16 +2214,6 @@
         "_ui": {
           "$ref": "#/definitions/literalFieldUIContent"
         },
-        "_valueConstraints": {
-          "oneOf": [
-            {
-              "$ref": "#/definitions/literalFieldValueConstraintsContent"
-            },
-            {
-              "$ref": "#/definitions/durationFieldValueConstraintsContent"
-            }
-          ]
-        },
         "_valueConstraintRef": {
           "$ref": "#/definitions/valueConstraintRefContent"
         },
@@ -2243,9 +2233,6 @@
           "enum": [
             "https://schema.metadatacenter.org/core/TemplateField"
           ]
-        },
-        "properties": {
-          "$ref": "#/definitions/literalFieldPropertiesContent"
         },
         "required": {
           "$ref": "#/definitions/stringArray"
@@ -2315,6 +2302,107 @@
           ]
         }
       },
+      "anyOf": [
+        {
+          "properties": {
+            "_ui": {
+              "properties": {
+                "inputType": {
+                  "not": {
+                    "enum": [
+                      "boolean"
+                    ]
+                  }
+                }
+              }
+            },
+            "_valueConstraints": {
+              "oneOf": [
+                {
+                  "$ref": "#/definitions/literalFieldValueConstraintsContent"
+                },
+                {
+                  "$ref": "#/definitions/durationFieldValueConstraintsContent"
+                }
+              ]
+            },
+            "properties": {
+              "$ref": "#/definitions/literalFieldPropertiesContent"
+            }
+          }
+        },
+        {
+          "required": [
+            "required"
+          ],
+          "properties": {
+            "_ui": {
+              "properties": {
+                "inputType": {
+                  "enum": [
+                    "boolean"
+                  ]
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "dateType"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "inputTimeFormat"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "timezoneEnabled"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "temporalGranularity"
+                    ]
+                  }
+                ]
+              }
+            },
+            "_valueConstraints": {
+              "$ref": "#/definitions/booleanFieldValueConstraintsContent"
+            },
+            "properties": {
+              "enum": [
+                {
+                  "@type": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "@value": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              ]
+            },
+            "required": {
+              "enum": [
+                [
+                  "@value",
+                  "@type"
+                ],
+                [
+                  "@type",
+                  "@value"
+                ]
+              ]
+            }
+          }
+        }
+      ],
       "required": [
         "$schema",
         "type",
@@ -2349,6 +2437,7 @@
             "checkbox",
             "temporal",
             "duration",
+            "boolean",
             "email",
             "list",
             "numeric",
@@ -2543,20 +2632,43 @@
           ]
         },
         "defaultValue": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "requiredValue": {
           "type": "boolean"
         },
         "recommendedValue": {
           "type": "boolean"
-        },
-        "multipleChoice": {
-          "type": "boolean"
         }
       },
       "required": [
         "durationType",
+        "requiredValue"
+      ],
+      "additionalProperties": false
+    },
+    "booleanFieldValueConstraintsContent": {
+      "type": "object",
+      "properties": {
+        "booleanType": {
+          "enum": [
+            "xsd:boolean",
+            "http://www.w3.org/2001/XMLSchema#boolean"
+          ]
+        },
+        "defaultValue": {
+          "type": "boolean"
+        },
+        "requiredValue": {
+          "type": "boolean"
+        },
+        "recommendedValue": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "booleanType",
         "requiredValue"
       ],
       "additionalProperties": false

@@ -53,12 +53,6 @@
     "_ui": {
       "$ref": "#/definitions/literalFieldUIContent"
     },
-    "_valueConstraints": {
-      "oneOf": [
-        { "$ref": "#/definitions/literalFieldValueConstraintsContent" },
-        { "$ref": "#/definitions/durationFieldValueConstraintsContent" }
-      ]
-    },
     "_valueConstraintRef": {
       "$ref": "file:valueConstraintRefContent.json"
     },
@@ -78,9 +72,6 @@
       "enum": [
         "https://schema.metadatacenter.org/core/TemplateField"
       ]
-    },
-    "properties": {
-      "$ref": "#/definitions/literalFieldPropertiesContent"
     },
     "required": {
       "$ref": "#/definitions/stringArray"
@@ -140,6 +131,40 @@
       "enum": [ "1.6.0", "1.7.0" ]
     }
   },
+  "anyOf": [
+    {
+      "properties": {
+        "_ui": { "properties": { "inputType": { "not": { "enum": ["boolean"] } } } },
+        "_valueConstraints": {
+          "oneOf": [
+            { "$ref": "#/definitions/literalFieldValueConstraintsContent" },
+            { "$ref": "#/definitions/durationFieldValueConstraintsContent" }
+          ]
+        },
+        "properties": { "$ref": "#/definitions/literalFieldPropertiesContent" }
+      }
+    },
+    {
+      "required": ["required"],
+      "properties": {
+        "_ui": {
+          "properties": { "inputType": { "enum": ["boolean"] } },
+          "not": { "anyOf": [
+            { "required": ["dateType"] }, { "required": ["inputTimeFormat"] },
+            { "required": ["timezoneEnabled"] }, { "required": ["temporalGranularity"] }
+          ] }
+        },
+        "_valueConstraints": { "$ref": "#/definitions/booleanFieldValueConstraintsContent" },
+        "properties": {
+          "enum": [{
+            "@type": { "type": "string", "format": "uri" },
+            "@value": { "type": ["boolean", "null"] }
+          }]
+        },
+        "required": { "enum": [["@value", "@type"], ["@type", "@value"]] }
+      }
+    }
+  ],
   "required": [
     "$schema",
     "type",

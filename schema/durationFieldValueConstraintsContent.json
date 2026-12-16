@@ -6,10 +6,9 @@
     "maxValue": { "type": "string" },
     "coarsestGranularity": { "type": "string", "enum": [ "year", "month", "day", "hour", "minute", "second", "decimalSecond" ] },
     "finestGranularity": { "type": "string", "enum": [ "year", "month", "day", "hour", "minute", "second", "decimalSecond" ] },
-    "defaultValue": { "type": "string" },
+    "defaultValue": { "type": "string", "minLength": 1 },
     "requiredValue": { "type": "boolean" },
-    "recommendedValue": { "type": "boolean" },
-    "multipleChoice": { "type": "boolean" }
+    "recommendedValue": { "type": "boolean" }
   },
   "required": ["durationType", "requiredValue"],
   "additionalProperties": false

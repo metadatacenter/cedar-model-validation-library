@@ -3,6 +3,7 @@ definitions:
   - attributeValueTemplateField.json
   - literalFieldValueConstraintsContent.json
   - durationFieldValueConstraintsContent.json
+  - booleanFieldValueConstraintsContent.json
   - templateFieldJSONLDContextFieldContent.json
   - literalTemplateField.json
   - literalFieldPropertiesContent.json

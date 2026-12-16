@@ -133,6 +133,19 @@ class DurationValidationTest {
     }
   }
 
+  @Test void durationDoesNotTakeAChoiceFlag() throws Exception {
+    for (boolean bound : List.of(false, true)) {
+      ObjectNode f = field(bound);
+      ObjectNode rules = (ObjectNode) f.get("_valueConstraints");
+      assertTrue(validator.validateTemplateField(f).canSave());
+      for (boolean flag : List.of(false, true)) {
+        rules.put("multipleChoice", flag);
+        assertFalse(validator.validateTemplateField(f).canSave());
+        assertFalse(FieldValuePolicy.validateConfiguration(f, "").isEmpty());
+      }
+    }
+  }
+
   @Test void invalidDefaultsBlockBothProfilesAndRebinding() throws Exception {
     for (boolean bound : List.of(false, true)) {
       ObjectNode field = field(bound);

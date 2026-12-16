@@ -58,6 +58,7 @@ definitions:
   - literalFieldUIContent.json
   - literalFieldValueConstraintsContent.json
   - durationFieldValueConstraintsContent.json
+  - booleanFieldValueConstraintsContent.json
   - literalFieldPropertiesContent.json
   - iriTemplateField.json
   - iriFieldUIContent.json
