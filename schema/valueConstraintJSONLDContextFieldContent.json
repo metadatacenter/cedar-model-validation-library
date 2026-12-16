@@ -68,6 +68,9 @@
     "oslc:modifiedBy": {
       "$ref": "file:oslcModifiedByContextFieldContent.json"
     },
+    "@language": {
+      "type": "string"
+    },
     "_annotations": {
       "type": "string",
       "enum": [
@@ -76,9 +79,10 @@
     }
   },
   "patternProperties": {
-    "^(?!(schema|xsd|pav|oslc|skos|_annotations|\\$))[^.]+$": {
+    "^(?!(?:xsd|pav|bibo|oslc|schema|skos|rdfs|_annotations)$)[A-Za-z_][A-Za-z0-9_-]*$": {
       "type": "string",
-      "format": "uri"
+      "format": "uri",
+      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:"
     }
   },
   "additionalProperties": false,

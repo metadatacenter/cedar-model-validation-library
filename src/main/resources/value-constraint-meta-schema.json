@@ -104,9 +104,6 @@
     },
     "_annotations": {
       "$ref": "#/definitions/annotationsContent"
-    },
-    "@nest": {
-      "$ref": "#/definitions/nestFieldContent"
     }
   },
   "required": [
@@ -678,6 +675,9 @@
         "oslc:modifiedBy": {
           "$ref": "#/definitions/oslcModifiedByContextFieldContent"
         },
+        "@language": {
+          "type": "string"
+        },
         "_annotations": {
           "type": "string",
           "enum": [
@@ -686,9 +686,10 @@
         }
       },
       "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|skos|_annotations|\\$))[^.]+$": {
+        "^(?!(?:xsd|pav|bibo|oslc|schema|skos|rdfs|_annotations)$)[A-Za-z_][A-Za-z0-9_-]*$": {
           "type": "string",
-          "format": "uri"
+          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:"
         }
       },
       "additionalProperties": false,
@@ -865,9 +866,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "nestFieldContent": {
-      "type": "object"
     }
   }
 }

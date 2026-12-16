@@ -23,6 +23,22 @@ class ValueConstraintValidatorTest {
   private final CedarValidator validator = new CedarValidator();
 
   @Test
+  void standaloneDefinitionsAcceptAbsoluteExtensionPrefixesAndRejectTopLevelNest() throws Exception {
+    ObjectNode definition = validTextDefinition();
+    ObjectNode context = (ObjectNode) definition.get("@context");
+    context.put("sample", "https://example.org/sample/").put("@language", "en").put("_annotations", "@nest");
+    assertTrue(validator.validateValueConstraint(definition).canSave());
+
+    definition.putObject("@nest");
+    assertInvalid(validator.validateValueConstraint(definition));
+    definition.remove("@nest");
+    context.put("sample", "relative");
+    assertInvalid(validator.validateValueConstraint(definition));
+    context.put("sample", "https://example.org/").put("schema", "https://example.org/shadow/");
+    assertInvalid(validator.validateValueConstraint(definition));
+  }
+
+  @Test
   void temporalDefinitionsProjectOnlyTheExactDatatype() throws Exception {
     for (String datatype : Set.of("xsd:date", "xsd:time", "xsd:dateTime")) {
       ObjectNode definition = validTextDefinition();

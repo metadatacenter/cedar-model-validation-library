@@ -104,9 +104,6 @@
     },
     "_annotations": {
       "$ref": "file:annotationsContent.json"
-    },
-    "@nest": {
-      "$ref": "file:nestFieldContent.json"
     }
   },
   "required": [
