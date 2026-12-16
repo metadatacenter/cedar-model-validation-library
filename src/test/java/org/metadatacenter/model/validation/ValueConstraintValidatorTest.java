@@ -22,6 +22,45 @@ class ValueConstraintValidatorTest {
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private final CedarValidator validator = new CedarValidator();
 
+  @Test
+  void temporalDefinitionsProjectOnlyTheExactDatatype() throws Exception {
+    for (String datatype : Set.of("xsd:date", "xsd:time", "xsd:dateTime")) {
+      ObjectNode definition = validTextDefinition();
+      definition.putObject("_valueConstraints").put("datatype", datatype);
+      assertTrue(validator.validateValueConstraint(definition).canSave(), datatype);
+
+      ObjectNode field = boundTextField();
+      ((ObjectNode) field.get("_ui")).put("inputType", "temporal")
+          .put("temporalGranularity", datatype.equals("xsd:date") ? "day" : "second");
+      ObjectNode snapshot = field.putObject("_valueConstraints").put("temporalType", datatype).put("requiredValue", true);
+      ValidationReport valid = validator.validateTemplateField(field);
+      assertTrue(valid.canSave(), () -> valid.getErrors().toString());
+      assertTrue(ValueConstraintBindingValidator.verifyBindingAgainstSource(field, definition, "").isEmpty());
+      assertFalse(ValueConstraintBindingValidator.verifyBindingAgainstSource(boundTextField(), definition, "").isEmpty());
+
+      snapshot.put("temporalType", datatype.equals("xsd:time") ? "xsd:date" : "xsd:time");
+      assertFalse(ValueConstraintBindingValidator.verifyBindingAgainstSource(field, definition, "").isEmpty());
+      snapshot.remove("temporalType");
+      assertInvalid(validator.validateTemplateField(field));
+      snapshot.put("temporalType", datatype).put("minValue", 0);
+      assertInvalid(validator.validateTemplateField(field));
+      ((ObjectNode) definition.get("_valueConstraints")).put("defaultValue", "2024-02-29");
+      assertInvalid(validator.validateValueConstraint(definition));
+    }
+  }
+
+  @Test
+  void temporalDefinitionDoesNotGuessDatatypeOrAdoptFieldDisplayOptions() throws Exception {
+    ObjectNode definition = validTextDefinition();
+    ObjectNode rules = definition.putObject("_valueConstraints");
+    for (String unsupported : Set.of("xsd:datetime", "date", "xsd:duration", "xsd:gYear")) {
+      rules.put("datatype", unsupported);
+      assertInvalid(validator.validateValueConstraint(definition));
+    }
+    rules.put("datatype", "xsd:date").put("granularity", "day");
+    assertInvalid(validator.validateValueConstraint(definition));
+  }
+
   // ---- Standalone definitions: valid shapes ----
 
   @Test
@@ -337,7 +376,7 @@ class ValueConstraintValidatorTest {
         .put("id", "https://repo.metadatacenter.org/template-fields/30000000-0000-4000-8000-000000000001");
     assertInvalid(validator.validateTemplateField(wrongKind));
 
-    // unsupported field kind (temporal)
+    // A temporal field must not retain text constraints.
     ObjectNode temporalBound = boundTextField();
     ((ObjectNode) temporalBound.get("_ui")).put("inputType", "temporal");
     ((ObjectNode) temporalBound.get("_valueConstraints")).put("temporalType", "xsd:date");

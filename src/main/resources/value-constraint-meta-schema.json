@@ -134,6 +134,9 @@
           "$ref": "#/definitions/numericValueConstraintContent"
         },
         {
+          "$ref": "#/definitions/temporalValueConstraintContent"
+        },
+        {
           "$ref": "#/definitions/codedValueConstraintContent"
         }
       ]
@@ -193,6 +196,24 @@
         "decimalPlaces": {
           "type": "integer",
           "minimum": 0
+        }
+      },
+      "required": [
+        "datatype"
+      ],
+      "additionalProperties": false
+    },
+    "temporalValueConstraintContent": {
+      "description": "Temporal value domain. Defaults, precision and display options belong to the field.",
+      "type": "object",
+      "properties": {
+        "datatype": {
+          "type": "string",
+          "enum": [
+            "xsd:date",
+            "xsd:time",
+            "xsd:dateTime"
+          ]
         }
       },
       "required": [

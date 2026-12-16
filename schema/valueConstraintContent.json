@@ -8,6 +8,9 @@
       "$ref": "file:numericValueConstraintContent.json"
     },
     {
+      "$ref": "file:temporalValueConstraintContent.json"
+    },
+    {
       "$ref": "file:codedValueConstraintContent.json"
     }
   ]

@@ -241,6 +241,8 @@ public final class ValueConstraintBindingValidator {
       copyIfPresent(sourceConstraints, projected, "maxValue", "maxValue");
       copyIfPresent(sourceConstraints, projected, "unit", "unitOfMeasure");
       copyIfPresent(sourceConstraints, projected, "decimalPlaces", "decimalPlace");
+    } else if (ValueConstraintValidation.TEMPORAL_DATATYPES.contains(datatype)) {
+      projected.put("temporalType", datatype);
     } else if ("iri".equals(datatype)) {
       ArrayNode ontologies = projected.putArray("ontologies");
       ArrayNode classes = projected.putArray("classes");
@@ -393,6 +395,9 @@ public final class ValueConstraintBindingValidator {
     }
     if (FieldValuePolicy.isSupportedNumericDatatype(datatype)) {
       return "numeric".equals(inputType) && properties.has("@value") && !properties.has("@id");
+    }
+    if (ValueConstraintValidation.TEMPORAL_DATATYPES.contains(datatype)) {
+      return "temporal".equals(inputType) && properties.has("@value") && !properties.has("@id");
     }
     if ("iri".equals(datatype)) {
       return "textfield".equals(inputType) && properties.has("@id") && !properties.has("@value");

@@ -36,6 +36,7 @@ final class ValueConstraintValidation {
   private static final Pattern SEMVER = Pattern.compile("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$");
   private static final Pattern VALUE_CONSTRAINT_PATH = Pattern.compile("^.*/value-constraints/[^/\\s]+$");
 
+  static final Set<String> TEMPORAL_DATATYPES = Set.of("xsd:date", "xsd:time", "xsd:dateTime");
   private static final Set<String> FLAT_CODED_OPERATORS = Set.of("class", "branch", "ontology", "valueSet");
   private static final Set<String> COMPOSITION_OPERATORS = Set.of("intersection", "reference");
 
@@ -45,6 +46,9 @@ final class ValueConstraintValidation {
   private static final Set<String> NUMERIC_FORBIDDEN_BOUND_KEYS = Set.of(
       "minLength", "maxLength", "regex", "temporalType",
       "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude");
+  private static final Set<String> TEMPORAL_FORBIDDEN_BOUND_KEYS = Set.of(
+      "minLength", "maxLength", "regex", "numberType", "minValue", "maxValue", "decimalPlace",
+      "unitOfMeasure", "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude");
   private static final Set<String> CODED_FORBIDDEN_BOUND_KEYS = Set.of(
       "minLength", "maxLength", "regex", "numberType", "minValue", "maxValue", "decimalPlace",
       "unitOfMeasure", "temporalType", "literals", "actions", "values", "exclude");
@@ -88,7 +92,8 @@ final class ValueConstraintValidation {
       validateNumericDefinition(datatype, constraints, constraintsPath, report);
     } else if ("iri".equals(datatype)) {
       validateCodedDefinition(constraints, constraintsPath, report);
-    } else {
+    } else if (!TEMPORAL_DATATYPES.contains(datatype)) {
+      // The temporal definition has no rules beyond its datatype.
       report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, constraintsPath + "/datatype",
           "Unsupported value-constraint datatype '" + datatype + "'."));
     }
@@ -377,6 +382,16 @@ final class ValueConstraintValidation {
             "A bound numeric field snapshot requires a supported numberType."));
       }
       rejectForbiddenKeys(constraints, constraintsPath, NUMERIC_FORBIDDEN_BOUND_KEYS, "numeric", report);
+    } else if ("temporal".equals(inputType)) {
+      if (!properties.has("@value") || properties.has("@id")) {
+        report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, path + "/properties",
+            "A bound temporal field must declare literal @value properties."));
+      }
+      if (!TEMPORAL_DATATYPES.contains(constraints.path("temporalType").asText(""))) {
+        report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, constraintsPath + "/temporalType",
+            "A bound temporal field snapshot requires a supported temporalType."));
+      }
+      rejectForbiddenKeys(constraints, constraintsPath, TEMPORAL_FORBIDDEN_BOUND_KEYS, "temporal", report);
     } else if ("textfield".equals(inputType)) {
       boolean hasId = properties.has("@id");
       boolean hasValue = properties.has("@value");

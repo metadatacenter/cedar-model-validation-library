@@ -3,6 +3,7 @@ definitions:
   - valueConstraintContent.json
   - stringValueConstraintContent.json
   - numericValueConstraintContent.json
+  - temporalValueConstraintContent.json
   - codedValueConstraintContent.json
   - codedValueConstraintItem.json
   - codedClassConstraintItem.json

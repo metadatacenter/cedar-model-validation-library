@@ -1,0 +1,12 @@
+{
+  "description": "Temporal value domain. Defaults, precision and display options belong to the field.",
+  "type": "object",
+  "properties": {
+    "datatype": {
+      "type": "string",
+      "enum": [ "xsd:date", "xsd:time", "xsd:dateTime" ]
+    }
+  },
+  "required": [ "datatype" ],
+  "additionalProperties": false
+}
