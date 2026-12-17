@@ -128,15 +128,21 @@ class ValueConstraintValidatorTest {
     ObjectNode links = onto.putObject("links");
     links.put("landingPage", "https://bioportal.bioontology.org/ontologies/CL");
 
+    ValidationReport mixedReport = validator.validateValueConstraint(mixedDef);
+    assertEquals("true", mixedReport.getValidationStatus(), () -> mixedReport.getErrors().toString());
+  }
+
+  @Test
+  void rejectsValueSetOperandOnStandaloneCodedDefinition() throws Exception {
+    ObjectNode def = validBranchDefinition();
+    ArrayNode values = (ArrayNode) def.path("_valueConstraints").path("values");
     ObjectNode vs = values.addObject();
     vs.put("type", "valueSet");
     vs.put("termBaseLabel", "Sample Value Set");
     vs.put("termBaseIri", "https://data.bioontology.org/ontologies/SAMPLEVS/classes/root");
     vs.put("sourceAcronym", "SAMPLEVS");
-    vs.putArray("exclusions").add("http://example.org/terms/excluded");
 
-    ValidationReport mixedReport = validator.validateValueConstraint(mixedDef);
-    assertEquals("true", mixedReport.getValidationStatus(), () -> mixedReport.getErrors().toString());
+    assertInvalid(validator.validateValueConstraint(def));
   }
 
   // ---- Standalone definitions: rejected shapes (negative.json + strict checks) ----

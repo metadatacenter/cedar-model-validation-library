@@ -61,12 +61,6 @@ class ValueConstraintBindingValidatorTest {
     onto.put("termCount", 2500);
     onto.putArray("exclusions").add("http://purl.obolibrary.org/obo/CL_0000000");
 
-    ObjectNode vs = values.addObject();
-    vs.put("type", "valueSet");
-    vs.put("termBaseIri", "https://data.bioontology.org/ontologies/SAMPLEVS/classes/root");
-    vs.put("termBaseLabel", "Sample Value Set");
-    vs.put("sourceAcronym", "SAMPLEVS");
-
     ObjectNode field = ValueConstraintValidatorTest.boundBranchField();
     ObjectNode vc = (ObjectNode) field.get("_valueConstraints");
     ObjectNode fieldClass = ((ArrayNode) vc.get("classes")).addObject();
@@ -82,11 +76,6 @@ class ValueConstraintBindingValidatorTest {
     fieldOnto.put("name", "Cell Ontology");
     fieldOnto.put("numTerms", 2500);
     fieldOnto.putArray("exclusions").add("http://purl.obolibrary.org/obo/CL_0000000");
-
-    ObjectNode fieldVs = ((ArrayNode) vc.get("valueSets")).addObject();
-    fieldVs.put("uri", "https://data.bioontology.org/ontologies/SAMPLEVS/classes/root");
-    fieldVs.put("name", "Sample Value Set");
-    fieldVs.put("vsCollection", "SAMPLEVS");
 
     assertTrue(ValueConstraintBindingValidator.verifyBindingAgainstSource(field, def, "").isEmpty());
   }

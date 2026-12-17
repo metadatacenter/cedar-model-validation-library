@@ -37,7 +37,7 @@ final class ValueConstraintValidation {
   private static final Pattern VALUE_CONSTRAINT_PATH = Pattern.compile("^.*/value-constraints/[^/\\s]+$");
 
   static final Set<String> TEMPORAL_DATATYPES = Set.of("xsd:date", "xsd:time", "xsd:dateTime");
-  private static final Set<String> FLAT_CODED_OPERATORS = Set.of("class", "branch", "ontology", "valueSet");
+  private static final Set<String> FLAT_CODED_OPERATORS = Set.of("class", "branch", "ontology");
   private static final Set<String> COMPOSITION_OPERATORS = Set.of("intersection", "reference");
 
   private static final Set<String> TEXT_FORBIDDEN_BOUND_KEYS = Set.of(
@@ -236,11 +236,6 @@ final class ValueConstraintValidation {
       }
       case "ontology" -> {
         requireAbsoluteIri(item.get("sourceUri"), itemPath + "/sourceUri", "sourceUri", report);
-        requireAbsoluteIri(item.get("sourceIri"), itemPath + "/sourceIri", "sourceIri", report);
-        validateExclusionIris(item.get("exclusions"), itemPath + "/exclusions", report);
-      }
-      case "valueSet" -> {
-        requireAbsoluteIri(item.get("termBaseIri"), itemPath + "/termBaseIri", "termBaseIri", report);
         requireAbsoluteIri(item.get("sourceIri"), itemPath + "/sourceIri", "sourceIri", report);
         validateExclusionIris(item.get("exclusions"), itemPath + "/exclusions", report);
       }

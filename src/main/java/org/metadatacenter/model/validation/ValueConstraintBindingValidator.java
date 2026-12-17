@@ -269,7 +269,7 @@ public final class ValueConstraintBindingValidator {
       ArrayNode ontologies = projected.putArray("ontologies");
       ArrayNode classes = projected.putArray("classes");
       ArrayNode branches = projected.putArray("branches");
-      ArrayNode valueSets = projected.putArray("valueSets");
+      projected.putArray("valueSets");
       JsonNode values = sourceConstraints.path("values");
       if (values.isArray()) {
         for (JsonNode entry : values) {
@@ -316,19 +316,6 @@ public final class ValueConstraintBindingValidator {
               copyIfPresent(entry, o, "links", "links");
               copyIfPresent(entry, o, "version", "version");
               ontologies.add(o);
-            }
-            case "valueSet" -> {
-              ObjectNode vs = MAPPER.createObjectNode();
-              copyIfPresent(entry, vs, "termBaseIri", "uri");
-              copyIfPresent(entry, vs, "termBaseLabel", "name");
-              copyIfPresent(entry, vs, "sourceAcronym", "vsCollection");
-              copyIfPresent(entry, vs, "termCount", "numTerms");
-              copyIfPresent(entry, vs, "sourceIri", "iri");
-              copyIfPresent(entry, vs, "sourceSystem", "sourceSystem");
-              copyIfPresent(entry, vs, "exclusions", "exclusions");
-              copyIfPresent(entry, vs, "links", "links");
-              copyIfPresent(entry, vs, "version", "version");
-              valueSets.add(vs);
             }
             default -> {
               // Unsupported operators are refused by structural validation.

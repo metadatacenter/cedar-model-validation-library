@@ -325,7 +325,7 @@
       "additionalProperties": false
     },
     "codedValueConstraintItem": {
-      "description": "A flat coded value-constraint operand: class, branch, ontology or valueSet.",
+      "description": "A flat coded value-constraint operand: class, branch or ontology.",
       "oneOf": [
         {
           "$ref": "#/definitions/codedClassConstraintItem"
@@ -335,9 +335,6 @@
         },
         {
           "$ref": "#/definitions/codedOntologyConstraintItem"
-        },
-        {
-          "$ref": "#/definitions/codedValueSetConstraintItem"
         }
       ]
     },
@@ -505,58 +502,6 @@
       ],
       "additionalProperties": false
     },
-    "codedValueSetConstraintItem": {
-      "description": "An external value-set collection entry.",
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "valueSet"
-          ]
-        },
-        "sourceIri": {
-          "type": "string",
-          "format": "uri"
-        },
-        "sourceSystem": {
-          "type": "string",
-          "minLength": 1
-        },
-        "exclusions": {
-          "$ref": "#/definitions/valueConstraintsValueSetsExclusionsFieldContent"
-        },
-        "links": {
-          "$ref": "#/definitions/valueConstraintsLinksFieldContent"
-        },
-        "version": {
-          "$ref": "#/definitions/valueConstraintTerminologyVersion"
-        },
-        "termCount": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "termBaseLabel": {
-          "type": "string",
-          "minLength": 1
-        },
-        "termBaseIri": {
-          "type": "string",
-          "format": "uri"
-        },
-        "sourceAcronym": {
-          "type": "string",
-          "minLength": 1
-        }
-      },
-      "required": [
-        "type",
-        "sourceAcronym",
-        "termBaseIri",
-        "termBaseLabel"
-      ],
-      "additionalProperties": false
-    },
     "valueConstraintTerminologyVersion": {
       "description": "Version pin for a coded value-constraint entry: the string \"latest\" or a version triple {id, effectiveDate, declaredVersion}. Absent means latest.",
       "oneOf": [
@@ -607,15 +552,6 @@
     },
     "valueConstraintsOntologiesExclusionsFieldContent": {
       "description": "Schema that describes the 'ontologies.exclusions' field in a '_valueConstraints' field",
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "format": "uri"
-      }
-    },
-    "valueConstraintsValueSetsExclusionsFieldContent": {
-      "description": "Schema that describes a 'valueSets.exclusions' field in a '_valueConstraints' field",
       "type": "array",
       "uniqueItems": true,
       "items": {
