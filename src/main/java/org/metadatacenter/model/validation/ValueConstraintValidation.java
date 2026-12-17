@@ -42,16 +42,23 @@ final class ValueConstraintValidation {
 
   private static final Set<String> TEXT_FORBIDDEN_BOUND_KEYS = Set.of(
       "numberType", "minValue", "maxValue", "decimalPlace", "unitOfMeasure", "temporalType",
+      "temporalGranularity", "timezoneEnabled", "booleanType", "durationType",
+      "coarsestGranularity", "finestGranularity",
       "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude");
   private static final Set<String> NUMERIC_FORBIDDEN_BOUND_KEYS = Set.of(
       "minLength", "maxLength", "regex", "temporalType",
+      "temporalGranularity", "timezoneEnabled", "booleanType", "durationType",
+      "coarsestGranularity", "finestGranularity",
       "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude");
   private static final Set<String> TEMPORAL_FORBIDDEN_BOUND_KEYS = Set.of(
       "minLength", "maxLength", "regex", "numberType", "minValue", "maxValue", "decimalPlace",
-      "unitOfMeasure", "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude");
+      "unitOfMeasure", "booleanType", "durationType", "coarsestGranularity", "finestGranularity",
+      "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude");
   private static final Set<String> CODED_FORBIDDEN_BOUND_KEYS = Set.of(
       "minLength", "maxLength", "regex", "numberType", "minValue", "maxValue", "decimalPlace",
-      "unitOfMeasure", "temporalType", "literals", "actions", "values", "exclude");
+      "unitOfMeasure", "temporalType", "temporalGranularity", "timezoneEnabled",
+      "booleanType", "durationType", "coarsestGranularity", "finestGranularity",
+      "literals", "actions", "values", "exclude");
 
   /**
    * Validates semantic rules on a standalone {@code ValueConstraint} artifact beyond what its

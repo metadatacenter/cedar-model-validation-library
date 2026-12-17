@@ -116,8 +116,9 @@ public final class ValueConstraintBindingValidator {
       out.addAll(FieldValuePolicy.validateConfiguration(boundField, basePath));
     } else if (DurationPolicy.isDatatype(datatype) || TemporalRules.migrated(expectedRules)) {
       out.addAll(FieldValuePolicy.validateConfiguration(boundField, basePath));
-      if (actualConstraints.has("defaultValue"))
-        out.addAll(FieldValuePolicy.validate(actualConstraints.path("defaultValue").asText(), boundField,
+      JsonNode defaultValue = actualConstraints.get("defaultValue");
+      if (defaultValue != null && defaultValue.isTextual())
+        out.addAll(FieldValuePolicy.validate(defaultValue.asText(), boundField,
             constraintsPath + "/defaultValue", true));
     }
     return out;

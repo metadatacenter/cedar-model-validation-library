@@ -17,6 +17,9 @@ public final class FieldValuePolicy {
   private FieldValuePolicy() {}
   private static final Set<String> BOOLEAN_KEYS = Set.of(
       "booleanType", "requiredValue", "recommendedValue", "defaultValue");
+  private static final Set<String> DURATION_KEYS = Set.of(
+      "durationType", "requiredValue", "recommendedValue", "defaultValue",
+      "minValue", "maxValue", "coarsestGranularity", "finestGranularity");
 
   static boolean isBooleanDatatype(String datatype) {
     return "xsd:boolean".equals(datatype) || "http://www.w3.org/2001/XMLSchema#boolean".equals(datatype);
@@ -122,6 +125,11 @@ public final class FieldValuePolicy {
         add(out, "templateConstraint", STRUCTURAL, path + "/_ui", "Duration does not support date or clock settings.");
       if (c.has("defaultValue") && !c.path("defaultValue").isTextual())
         add(out, "templateConstraint", STRUCTURAL, here + "/defaultValue", "Expected a duration string.");
+      c.fieldNames().forEachRemaining(key -> {
+        if (!DURATION_KEYS.contains(key))
+          add(out, "templateConstraint", STRUCTURAL, here + "/" + FieldValueValidation.escape(key),
+              "Unsupported duration rule.");
+      });
       DurationPolicy.validateRules(c).ifPresent(message -> add(out, "templateConstraint", STRUCTURAL, here, message));
       return out;
     }

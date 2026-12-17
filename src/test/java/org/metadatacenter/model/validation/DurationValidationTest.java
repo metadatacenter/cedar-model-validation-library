@@ -188,4 +188,26 @@ class DurationValidationTest {
       assertEquals("/assay/intervals/1/@value", report.getFindings().iterator().next().path());
     }
   }
+
+  @Test void rejectsNullDefaultAndStrayRuleKeyOnBoundDuration() throws Exception {
+    ObjectNode nullDefault = field(true);
+    ObjectNode source = nullDefault.objectNode();
+    source.put("@id", "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000001");
+    source.put("@type", "https://schema.metadatacenter.org/core/ValueConstraint");
+    source.put("pav:version", "1.0.0");
+    source.put("bibo:status", "bibo:published");
+    source.putObject("_valueConstraints").put("datatype", "xsd:duration");
+
+    ((ObjectNode) nullDefault.get("_valueConstraints")).putNull("defaultValue");
+    var nullFindings = ValueConstraintBindingValidator.verifyBindingAgainstSource(nullDefault, source, "");
+    assertTrue(nullFindings.stream().anyMatch(f -> "templateConstraint".equals(f.code())
+        && "/_valueConstraints/defaultValue".equals(f.path())));
+    assertTrue(nullFindings.stream().noneMatch(f -> "durationType".equals(f.code())));
+
+    ObjectNode strayKey = field(true);
+    ((ObjectNode) strayKey.get("_valueConstraints")).put("regex", ".*");
+    var strayFindings = FieldValuePolicy.validateConfiguration(strayKey, "");
+    assertTrue(strayFindings.stream().anyMatch(f -> "templateConstraint".equals(f.code())
+        && "/_valueConstraints/regex".equals(f.path())));
+  }
 }
