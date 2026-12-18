@@ -1,5 +1,5 @@
 {
-  "description": "A flat coded value-constraint operand: class, branch, ontology or valueSet.",
+  "description": "A flat coded value-constraint operand: class, branch or ontology.",
   "oneOf": [
     {
       "$ref": "file:codedClassConstraintItem.json"
@@ -9,9 +9,6 @@
     },
     {
       "$ref": "file:codedOntologyConstraintItem.json"
-    },
-    {
-      "$ref": "file:codedValueSetConstraintItem.json"
     }
   ]
 }
