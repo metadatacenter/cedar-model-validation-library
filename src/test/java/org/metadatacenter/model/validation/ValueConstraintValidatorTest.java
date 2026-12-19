@@ -132,6 +132,24 @@ class ValueConstraintValidatorTest {
   }
 
   @Test
+  void acceptsStandaloneOntologyOperandWithOrWithoutServiceAddress() throws Exception {
+    ObjectNode def = validBranchDefinition();
+    ObjectNode onto = ((ArrayNode) def.path("_valueConstraints").path("values")).addObject();
+    onto.put("type", "ontology");
+    onto.put("sourceAcronym", "CL");
+    onto.put("sourceName", "Cell Ontology");
+    onto.put("sourceIri", "http://purl.obolibrary.org/obo/cl");
+    onto.put("sourceSystem", "bioportal");
+    assertValid(validator.validateValueConstraint(def));
+
+    onto.put("sourceUri", "https://data.bioontology.org/ontologies/CL");
+    assertValid(validator.validateValueConstraint(def));
+
+    onto.put("sourceUri", "ontologies/CL");
+    assertInvalid(validator.validateValueConstraint(def));
+  }
+
+  @Test
   void rejectsValueSetOperandOnStandaloneCodedDefinition() throws Exception {
     ObjectNode def = validBranchDefinition();
     ArrayNode values = (ArrayNode) def.path("_valueConstraints").path("values");

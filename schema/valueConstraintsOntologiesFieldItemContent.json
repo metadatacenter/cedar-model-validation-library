@@ -13,6 +13,9 @@
         "exclusions": { "$ref": "file:valueConstraintsOntologiesExclusionsFieldContent.json" },
         "selectedByDefault": { "type": "boolean" }
     },
-    "required": [ "uri" ],
+    "anyOf": [
+        { "required": [ "acronym" ] },
+        { "required": [ "uri" ] }
+    ],
     "additionalProperties": false
 }

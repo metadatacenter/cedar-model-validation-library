@@ -1937,8 +1937,17 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "uri"
+      "anyOf": [
+        {
+          "required": [
+            "acronym"
+          ]
+        },
+        {
+          "required": [
+            "uri"
+          ]
+        }
       ],
       "additionalProperties": false
     },
@@ -2554,7 +2563,6 @@
       "required": [
         "type",
         "sourceAcronym",
-        "sourceUri",
         "sourceName"
       ],
       "additionalProperties": false

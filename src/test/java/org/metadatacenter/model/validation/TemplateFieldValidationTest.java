@@ -319,6 +319,49 @@ public class TemplateFieldValidationTest extends BaseValidationTest {
     assertValidationStatus(validationReport, "true");
   }
 
+  // An ontology entry names its ontology by acronym and, optionally, its canonical IRI. The service
+  // address in uri is optional: newly written entries leave it out, and stored entries that carry it
+  // stay valid.
+  @Test
+  public void shouldPassOntologyEntryWithoutServiceAddress() throws Exception {
+    ObjectNode field = controlledFieldWithOntology();
+    ValidationReport validationReport = modelValidator.validateTemplateField(field);
+    assertValidationStatus(validationReport, "true");
+  }
+
+  @Test
+  public void shouldPassLegacyOntologyEntryWithServiceAddress() throws Exception {
+    ObjectNode field = controlledFieldWithOntology();
+    ObjectNode ontology = (ObjectNode) field.path("_valueConstraints").path("ontologies").get(0);
+    ontology.put("uri", "https://data.bioontology.org/ontologies/DOID");
+    assertValidationStatus(modelValidator.validateTemplateField(field), "true");
+
+    ontology.remove("acronym");
+    ontology.put("uri", "http://purl.obolibrary.org/obo/doid.owl");
+    assertValidationStatus(modelValidator.validateTemplateField(field), "true");
+  }
+
+  @Test
+  public void shouldRejectOntologyEntryWithNeitherAcronymNorServiceAddress() throws Exception {
+    ObjectNode field = controlledFieldWithOntology();
+    ((ObjectNode) field.path("_valueConstraints").path("ontologies").get(0)).remove("acronym");
+    assertValidationStatus(modelValidator.validateTemplateField(field), "false");
+  }
+
+  private static ObjectNode controlledFieldWithOntology() throws Exception {
+    ObjectNode field = (ObjectNode) jsonObjectMapper.readTree(
+        TestResourcesUtils.getStringContent("fields/controlled-text-field.json"));
+    ObjectNode constraints = (ObjectNode) field.path("_valueConstraints");
+    constraints.putArray("branches");
+    constraints.putArray("ontologies").addObject()
+        .put("acronym", "DOID")
+        .put("name", "Human Disease Ontology")
+        .put("numTerms", 11000)
+        .put("iri", "http://purl.obolibrary.org/obo/doid")
+        .put("sourceSystem", "bioportal");
+    return field;
+  }
+
   @Test
   public void shouldPassControlledTextFieldWithDefaultValueConstraint() {
     // Arrange

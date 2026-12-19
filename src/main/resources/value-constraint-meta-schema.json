@@ -519,7 +519,6 @@
       "required": [
         "type",
         "sourceAcronym",
-        "sourceUri",
         "sourceName"
       ],
       "additionalProperties": false
