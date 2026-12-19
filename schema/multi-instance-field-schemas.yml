@@ -62,3 +62,12 @@ definitions:
   - nestFieldContent.json
   - valueConstraintsValueSetsExclusionsFieldContent.json
   - valueConstraintRefContent.json
+  - codedSnapshotConstraintItem.json
+  - codedSnapshotAtomicConstraintItem.json
+  - codedSnapshotReferenceConstraintItem.json
+  - codedSnapshotIntersectionConstraintItem.json
+  - codedSnapshotRulesContent.json
+  - codedClassConstraintItem.json
+  - codedBranchConstraintItem.json
+  - codedOntologyConstraintItem.json
+  - valueConstraintTerminologyVersion.json

@@ -8,7 +8,10 @@ import org.jspecify.annotations.Nullable;
 import org.metadatacenter.model.core.CedarModelVocabulary;
 
 import java.math.BigDecimal;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -26,7 +29,9 @@ import static org.metadatacenter.model.validation.ValidationFinding.Category.STR
  * <ul>
  *   <li><b>Source verification</b> ({@link #verifyBindingAgainstSource}): comparing a bound field's
  *       {@code _valueConstraintRef} and {@code _valueConstraints} snapshot against an already-supplied
- *       published standalone definition, with zero network I/O.</li>
+ *       published standalone definition, with zero network I/O. A composed snapshot also carries the
+ *       rules of every revision its source references, and each of those is compared with the
+ *       revision a supplied {@link DefinitionSource} returns.</li>
  *   <li><b>History / update retention</b> ({@link #verifyRetainedBindings}): detecting silent
  *       detachment of a binding relative to a prior persisted schema.</li>
  *   <li><b>Service permissions and terminology membership</b>: owned by the resource and terminology
@@ -37,18 +42,58 @@ public final class ValueConstraintBindingValidator {
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final Set<String> FIELD_LOCAL_KEYS = Set.of(
       "requiredValue", "recommendedValue", "multipleChoice", "defaultValue");
+  /** The most distinct referenced revisions one verification looks up. */
+  static final int MAX_DEPENDENCIES = 256;
 
   private ValueConstraintBindingValidator() {}
+
+  /**
+   * Supplies the published value-constraint revisions a composed snapshot references, by exact IRI
+   * and version, from definitions the caller already holds. A {@code null} result means the
+   * revision is unavailable; a missing revision and one hidden from the caller look the same.
+   */
+  @FunctionalInterface
+  public interface DefinitionSource {
+    @Nullable JsonNode find(String id, String version);
+
+    /** A source that holds nothing, under which every referenced revision is unavailable. */
+    static DefinitionSource none() {
+      return (id, version) -> null;
+    }
+  }
 
   /**
    * Verifies that {@code boundField}'s {@code _valueConstraintRef} and effective rule snapshot in
    * {@code _valueConstraints} agree with an already-resolved {@code sourceDefinition}.
    *
-   * <p>Performs no network fetch, permission check, or terminology membership check.
+   * <p>No referenced revision is supplied, so a composed snapshot holding a reference is refused with
+   * {@code bindingSourceMissing}. Performs no network fetch, permission check, or terminology
+   * membership check.
    */
   public static List<ValidationFinding> verifyBindingAgainstSource(@Nullable JsonNode boundField,
                                                                    @Nullable JsonNode sourceDefinition,
                                                                    String path) {
+    return verifyBindingAgainstSource(boundField, sourceDefinition, DefinitionSource.none(), path);
+  }
+
+  /**
+   * Verifies that {@code boundField}'s {@code _valueConstraintRef} and effective rule snapshot in
+   * {@code _valueConstraints} agree with an already-resolved {@code sourceDefinition}, and that the
+   * resolved rules of every reference in a composed snapshot agree with the revision
+   * {@code dependencies} supplies, at any depth.
+   *
+   * <p>Each referenced revision must be published, of datatype {@code iri}, and the exact revision
+   * the reference identifies. A chain of references that returns to a revision already being
+   * verified is refused with {@code bindingDependencyCycle}. A chain deeper than
+   * {@value ValueConstraintValidation#MAX_REFERENCE_DEPTH} or more than {@value #MAX_DEPENDENCIES}
+   * distinct revisions is refused with {@code bindingDependencyLimit}. Performs no network fetch,
+   * permission check, or terminology membership check.
+   */
+  public static List<ValidationFinding> verifyBindingAgainstSource(@Nullable JsonNode boundField,
+                                                                   @Nullable JsonNode sourceDefinition,
+                                                                   DefinitionSource dependencies,
+                                                                   String path) {
+    java.util.Objects.requireNonNull(dependencies, "dependencies");
     List<ValidationFinding> out = new ArrayList<>();
     String basePath = path == null ? "" : path;
     if (boundField == null || !boundField.isObject()) {
@@ -109,6 +154,16 @@ public final class ValueConstraintBindingValidator {
     String constraintsPath = basePath + "/" + ValueConstraintValidation.VALUE_CONSTRAINTS;
     ObjectNode expectedRules = projectDefinitionRules(sourceConstraints);
     ObjectNode actualRules = extractFieldRuleProjection(boundField);
+    if (isComposedDefinition(sourceConstraints)) {
+      int before = out.size();
+      compareRuleSnapshots(stripResolved(expectedRules), stripResolved(actualRules), constraintsPath, out);
+      if (out.size() == before) {
+        Deque<String> stack = new ArrayDeque<>();
+        stack.push(revisionKey(sourceId, sourceVersion));
+        new ReferenceVerification(dependencies, out).verifyOperands(actualConstraints, constraintsPath, stack);
+      }
+      return out;
+    }
     compareRuleSnapshots(expectedRules, actualRules, constraintsPath, out);
     if (FieldValuePolicy.isBooleanDatatype(datatype)) {
       if (sourceConstraints.size() != 1)
@@ -265,6 +320,8 @@ public final class ValueConstraintBindingValidator {
     } else if (DurationPolicy.isDatatype(datatype)) {
       projected.put("durationType", "xsd:duration");
       for (String key : DurationPolicy.RULES) copyIfPresent(sourceConstraints, projected, key, key);
+    } else if ("iri".equals(datatype) && isComposedDefinition(sourceConstraints)) {
+      return projectComposedRules(sourceConstraints);
     } else if ("iri".equals(datatype)) {
       ArrayNode ontologies = projected.putArray("ontologies");
       ArrayNode classes = projected.putArray("classes");
@@ -330,6 +387,203 @@ public final class ValueConstraintBindingValidator {
     return projected;
   }
 
+  /**
+   * Whether a coded definition is composed: it states {@code exclude}, or one of its {@code values}
+   * is a reference or an intersection. A composed definition projects into a bound field's
+   * {@code values} and {@code exclude}. Any other projects into the legacy grouped arrays.
+   */
+  static boolean isComposedDefinition(JsonNode sourceConstraints) {
+    if (sourceConstraints.has(ValueConstraintValidation.EXCLUDE)) {
+      return true;
+    }
+    for (JsonNode entry : sourceConstraints.path(ValueConstraintValidation.VALUES)) {
+      String type = entry.path("type").asText("");
+      if (ValueConstraintValidation.REFERENCE.equals(type) || ValueConstraintValidation.INTERSECTION.equals(type)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** A composed definition's rules as a snapshot states them, before any reference is resolved. */
+  static ObjectNode projectComposedRules(JsonNode sourceConstraints) {
+    ObjectNode projected = MAPPER.createObjectNode();
+    copyIfPresent(sourceConstraints, projected, ValueConstraintValidation.VALUES, ValueConstraintValidation.VALUES);
+    copyIfPresent(sourceConstraints, projected, ValueConstraintValidation.EXCLUDE, ValueConstraintValidation.EXCLUDE);
+    copyIncludeInactive(sourceConstraints, projected);
+    return projected;
+  }
+
+  /** Verifies the resolved rules of every reference in a composed snapshot against its revision. */
+  private static final class ReferenceVerification {
+    private final DefinitionSource dependencies;
+    private final List<ValidationFinding> out;
+    private final Map<String, JsonNode> looked = new HashMap<>();
+    private final Set<String> unavailable = new LinkedHashSet<>();
+
+    ReferenceVerification(DefinitionSource dependencies, List<ValidationFinding> out) {
+      this.dependencies = dependencies;
+      this.out = out;
+    }
+
+    void verifyOperands(JsonNode block, String blockPath, Deque<String> stack) {
+      for (String key : List.of(ValueConstraintValidation.VALUES, ValueConstraintValidation.EXCLUDE)) {
+        JsonNode operands = block.get(key);
+        if (operands == null || !operands.isArray()) {
+          continue;
+        }
+        for (int i = 0; i < operands.size(); i++) {
+          JsonNode operand = operands.get(i);
+          String operandPath = blockPath + "/" + key + "/" + i;
+          if (ValueConstraintValidation.INTERSECTION.equals(operand.path("type").asText(""))) {
+            JsonNode of = operand.path(ValueConstraintValidation.OF);
+            for (int j = 0; j < of.size(); j++) {
+              verifyOperand(of.get(j), operandPath + "/" + ValueConstraintValidation.OF + "/" + j, stack);
+            }
+          } else {
+            verifyOperand(operand, operandPath, stack);
+          }
+        }
+      }
+    }
+
+    private void verifyOperand(JsonNode operand, String operandPath, Deque<String> stack) {
+      if (!ValueConstraintValidation.REFERENCE.equals(operand.path("type").asText(""))) {
+        return;
+      }
+      String id = operand.path("id").asText("");
+      String version = operand.path("version").asText("");
+      String key = revisionKey(id, version);
+      if (stack.contains(key)) {
+        out.add(new ValidationFinding("bindingDependencyCycle", STRUCTURAL, operandPath,
+            "The reference to " + key + " returns to a revision it depends on."));
+        return;
+      }
+      if (stack.size() > ValueConstraintValidation.MAX_REFERENCE_DEPTH) {
+        out.add(new ValidationFinding("bindingDependencyLimit", STRUCTURAL, operandPath,
+            "References nest deeper than " + ValueConstraintValidation.MAX_REFERENCE_DEPTH + "."));
+        return;
+      }
+      String resolvedPath = operandPath + "/" + ValueConstraintValidation.RESOLVED;
+      JsonNode resolved = operand.get(ValueConstraintValidation.RESOLVED);
+      if (resolved == null || !resolved.isObject()) {
+        out.add(new ValidationFinding("bindingSnapshotMismatch", STRUCTURAL, resolvedPath,
+            "The snapshot does not hold the rules of " + key + "."));
+        return;
+      }
+      JsonNode dependency = looked.get(key);
+      if (dependency == null && !unavailable.contains(key)) {
+        if (looked.size() + unavailable.size() >= MAX_DEPENDENCIES) {
+          out.add(new ValidationFinding("bindingDependencyLimit", STRUCTURAL, operandPath,
+              "The snapshot references more than " + MAX_DEPENDENCIES + " distinct value constraints."));
+          return;
+        }
+        dependency = dependencies.find(id, version);
+        if (dependency != null && dependency.isObject()) {
+          looked.put(key, dependency);
+        } else {
+          unavailable.add(key);
+        }
+      }
+      if (dependency == null || !dependency.isObject()) {
+        out.add(new ValidationFinding("bindingSourceMissing", STRUCTURAL, resolvedPath,
+            "The referenced value constraint " + key + " was not supplied for verification."));
+        return;
+      }
+      if (!ValueConstraintValidation.VALUE_CONSTRAINT_TYPE_URI.equals(dependency.path("@type").asText(""))
+          || !id.equals(dependency.path("@id").asText(""))) {
+        out.add(new ValidationFinding("bindingIdentityMismatch", STRUCTURAL, operandPath + "/id",
+            "The supplied revision is not the value constraint " + id + "."));
+        return;
+      }
+      if (!version.equals(dependency.path("pav:version").asText(""))) {
+        out.add(new ValidationFinding("bindingVersionMismatch", STRUCTURAL, operandPath + "/version",
+            "The reference names version '" + version + "' but the supplied revision is '"
+                + dependency.path("pav:version").asText("") + "'."));
+        return;
+      }
+      if (!"bibo:published".equals(dependency.path("bibo:status").asText(""))) {
+        out.add(new ValidationFinding("bindingSourceNotPublished", STRUCTURAL, operandPath,
+            "A reference must identify a published value-constraint revision."));
+        return;
+      }
+      JsonNode dependencyConstraints = dependency.path(ValueConstraintValidation.VALUE_CONSTRAINTS);
+      if (!"iri".equals(dependencyConstraints.path("datatype").asText(""))) {
+        out.add(new ValidationFinding("bindingDatatypeMismatch", STRUCTURAL, operandPath,
+            "A coded value constraint can reference only a coded (iri) value constraint."));
+        return;
+      }
+      int before = out.size();
+      compareRuleSnapshots(stripResolved(projectComposedRules(dependencyConstraints)),
+          stripResolved(normalizeComposedRules(resolved)), resolvedPath, out);
+      if (out.size() == before) {
+        stack.push(key);
+        verifyOperands(resolved, resolvedPath, stack);
+        stack.pop();
+      }
+    }
+  }
+
+  private static String revisionKey(String id, String version) {
+    return id + "@" + version;
+  }
+
+  /**
+   * A copy of composed rules without the {@code resolved} member of any reference, at the top level
+   * or inside an intersection, so that a snapshot compares with the definition it was projected from.
+   */
+  static ObjectNode stripResolved(ObjectNode rules) {
+    ObjectNode copy = rules.deepCopy();
+    for (String key : List.of(ValueConstraintValidation.VALUES, ValueConstraintValidation.EXCLUDE)) {
+      JsonNode operands = copy.get(key);
+      if (operands == null || !operands.isArray()) {
+        continue;
+      }
+      for (JsonNode operand : operands) {
+        if (operand instanceof ObjectNode object) {
+          object.remove(ValueConstraintValidation.RESOLVED);
+          for (JsonNode atomic : object.path(ValueConstraintValidation.OF)) {
+            if (atomic instanceof ObjectNode atomicObject) {
+              atomicObject.remove(ValueConstraintValidation.RESOLVED);
+            }
+          }
+        }
+      }
+    }
+    return copy;
+  }
+
+  /**
+   * A copy of composed rules in which an explicit {@code includeInactive: false}, the default, is
+   * absent, in the rules themselves and in every nested {@code resolved} block.
+   */
+  private static ObjectNode normalizeComposedRules(JsonNode rules) {
+    ObjectNode copy = rules.deepCopy();
+    normalizeInPlace(copy);
+    return copy;
+  }
+
+  private static void normalizeInPlace(ObjectNode rules) {
+    JsonNode flag = rules.get(ValueConstraintValidation.INCLUDE_INACTIVE);
+    if (flag != null && flag.isBoolean() && !flag.booleanValue()) {
+      rules.remove(ValueConstraintValidation.INCLUDE_INACTIVE);
+    }
+    for (String key : List.of(ValueConstraintValidation.VALUES, ValueConstraintValidation.EXCLUDE)) {
+      for (JsonNode operand : rules.path(key)) {
+        normalizeResolved(operand);
+        for (JsonNode atomic : operand.path(ValueConstraintValidation.OF)) {
+          normalizeResolved(atomic);
+        }
+      }
+    }
+  }
+
+  private static void normalizeResolved(JsonNode operand) {
+    if (operand.get(ValueConstraintValidation.RESOLVED) instanceof ObjectNode resolved) {
+      normalizeInPlace(resolved);
+    }
+  }
+
   private static ObjectNode extractFieldRuleProjection(JsonNode field) {
     JsonNode actualConstraints = field.path(ValueConstraintValidation.VALUE_CONSTRAINTS);
     ObjectNode rules = MAPPER.createObjectNode();
@@ -349,10 +603,18 @@ public final class ValueConstraintBindingValidator {
         if (!rules.has(key)) copyIfPresent(field.path("_ui"), rules, key, key);
       }
     }
-    // An explicit false is the default, so it agrees with an absent flag on the other side.
-    JsonNode includeInactive = rules.get(ValueConstraintValidation.INCLUDE_INACTIVE);
-    if (includeInactive != null && includeInactive.isBoolean() && !includeInactive.booleanValue())
-      rules.remove(ValueConstraintValidation.INCLUDE_INACTIVE);
+    // An explicit false is the default, so it agrees with an absent flag on the other side, here and
+    // in every resolved block of a composed snapshot.
+    normalizeInPlace(rules);
+    // A composed snapshot may carry empty grouped arrays beside values. They state no rule.
+    if (rules.has(ValueConstraintValidation.VALUES) || rules.has(ValueConstraintValidation.EXCLUDE)) {
+      for (String key : ValueConstraintValidation.GROUPED_CODED_KEYS) {
+        JsonNode grouped = rules.get(key);
+        if (grouped != null && grouped.isArray() && grouped.isEmpty()) {
+          rules.remove(key);
+        }
+      }
+    }
     if (FieldValuePolicy.isBooleanDatatype(rules.path("booleanType").asText())) rules.put("booleanType", "xsd:boolean");
     if (DurationPolicy.isDatatype(rules.path("durationType").asText())) rules.put("durationType", "xsd:duration");
     return rules;

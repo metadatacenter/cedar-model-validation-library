@@ -28,9 +28,6 @@
       "type": "string",
       "minLength": 1
     },
-    "exclusions": {
-      "$ref": "file:valueConstraintsOntologiesExclusionsFieldContent.json"
-    },
     "links": {
       "$ref": "file:valueConstraintsLinksFieldContent.json"
     },

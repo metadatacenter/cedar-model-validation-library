@@ -38,7 +38,17 @@ final class ValueConstraintValidation {
 
   static final Set<String> TEMPORAL_DATATYPES = Set.of("xsd:date", "xsd:time", "xsd:dateTime");
   private static final Set<String> FLAT_CODED_OPERATORS = Set.of("class", "branch", "ontology");
-  private static final Set<String> COMPOSITION_OPERATORS = Set.of("intersection", "reference");
+  static final String VALUES = "values";
+  static final String EXCLUDE = "exclude";
+  static final String REFERENCE = "reference";
+  static final String INTERSECTION = "intersection";
+  static final String OF = "of";
+  static final String RESOLVED = "resolved";
+  static final String EXCLUSIONS = "exclusions";
+  static final Set<String> GROUPED_CODED_KEYS = Set.of("ontologies", "branches", "classes", "valueSets");
+  private static final Set<String> RESOLVED_KEYS = Set.of(VALUES, EXCLUDE, "includeInactive");
+  /** The deepest chain of resolved references a bound field's snapshot may hold. */
+  static final int MAX_REFERENCE_DEPTH = 32;
   static final String INCLUDE_INACTIVE = "includeInactive";
   static final String BRANCH_OPERATOR = "operator";
   static final Set<String> BRANCH_OPERATORS = Set.of("is-a", "descendant-of", "descendant-leaf");
@@ -63,12 +73,19 @@ final class ValueConstraintValidation {
   // Boolean and duration snapshots hold only their datatype and, for a duration, its rules. Their
   // meta-schemas refuse every other key, and this set names the coded keys for a clear finding.
   private static final Set<String> CODED_ONLY_BOUND_KEYS = Set.of(
-      "ontologies", "branches", "classes", "valueSets", INCLUDE_INACTIVE);
+      "ontologies", "branches", "classes", "valueSets", "values", "exclude", INCLUDE_INACTIVE);
   private static final Set<String> CODED_FORBIDDEN_BOUND_KEYS = Set.of(
       "minLength", "maxLength", "regex", "numberType", "minValue", "maxValue", "decimalPlace",
       "unitOfMeasure", "temporalType", "temporalGranularity", "timezoneEnabled",
       "booleanType", "durationType", "coarsestGranularity", "finestGranularity",
-      "literals", "actions", "values", "exclude");
+      "literals", "actions");
+
+  /**
+   * Where a coded operand appears. A standalone definition names each reference by its IRI and
+   * version. A bound field's snapshot also carries each referenced revision's rules under
+   * {@code resolved}, so that the field is evaluated without looking the reference up.
+   */
+  private enum OperandSite { DEFINITION, SNAPSHOT }
 
   /**
    * Validates semantic rules on a standalone {@code ValueConstraint} artifact beyond what its
@@ -106,6 +123,14 @@ final class ValueConstraintValidation {
     if (constraints.has(INCLUDE_INACTIVE) && !"iri".equals(datatype)) {
       report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, constraintsPath + "/" + INCLUDE_INACTIVE,
           "includeInactive applies only to a coded (iri) value constraint."));
+    }
+    if (!"iri".equals(datatype)) {
+      for (String key : List.of(VALUES, EXCLUDE)) {
+        if (constraints.has(key)) {
+          report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, constraintsPath + "/" + key,
+              key + " applies only to a coded (iri) value constraint."));
+        }
+      }
     }
     boolean duration = DurationPolicy.isDatatype(datatype);
     boolean temporal = TEMPORAL_DATATYPES.contains(datatype);
@@ -200,36 +225,148 @@ final class ValueConstraintValidation {
   private static void validateCodedDefinition(JsonNode constraints, String constraintsPath,
                                               CedarValidationReport report) {
     validateIncludeInactive(constraints, constraintsPath, report);
-    if (constraints.has("exclude")) {
-      report.addFinding(new ValidationFinding("unsupportedOperator", STRUCTURAL, constraintsPath + "/exclude",
-          "Composition exclusions are not supported in this increment."));
-    }
-    JsonNode values = constraints.get("values");
+    JsonNode values = constraints.get(VALUES);
     if (values == null || !values.isArray() || values.isEmpty()) {
       report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, constraintsPath + "/values",
           "A coded value constraint requires at least one entry in values."));
+    } else {
+      validateOperands(values, constraintsPath + "/" + VALUES, OperandSite.DEFINITION, 0, report);
+    }
+    JsonNode exclude = constraints.get(EXCLUDE);
+    if (exclude != null) {
+      if (!exclude.isArray() || exclude.isEmpty()) {
+        report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, constraintsPath + "/" + EXCLUDE,
+            "exclude must be a non-empty list of operands; omit it to exclude nothing."));
+      } else {
+        validateOperands(exclude, constraintsPath + "/" + EXCLUDE, OperandSite.DEFINITION, 0, report);
+      }
+    }
+  }
+
+  private static void validateOperands(JsonNode operands, String path, OperandSite site, int depth,
+                                       CedarValidationReport report) {
+    for (int i = 0; i < operands.size(); i++) {
+      validateOperand(operands.get(i), path + "/" + i, site, true, depth, report);
+    }
+  }
+
+  /**
+   * Validates one operand of {@code values}, {@code exclude} or an intersection's {@code of}. Only a
+   * top-level operand may be an intersection, and an intersection lists at least two atomic operands.
+   */
+  private static void validateOperand(@Nullable JsonNode item, String itemPath, OperandSite site, boolean topLevel,
+                                      int depth, CedarValidationReport report) {
+    if (item == null || !item.isObject()) {
       return;
     }
-
-    for (int i = 0; i < values.size(); i++) {
-      JsonNode item = values.get(i);
-      String itemPath = constraintsPath + "/values/" + i;
-      if (item == null || !item.isObject()) {
-        continue;
-      }
-      String opType = item.path("type").asText("");
-      if (COMPOSITION_OPERATORS.contains(opType)) {
+    String structuralCode = site == OperandSite.DEFINITION ? "templateConstraint" : "valueConstraintBinding";
+    String opType = item.path("type").asText("");
+    if (INTERSECTION.equals(opType)) {
+      if (!topLevel) {
         report.addFinding(new ValidationFinding("unsupportedOperator", STRUCTURAL, itemPath + "/type",
-            "Composition operator '" + opType + "' is not supported in this increment."));
-        continue;
+            "An intersection lists atomic operands; a nested intersection is not supported."));
+        return;
       }
-      if (!FLAT_CODED_OPERATORS.contains(opType)) {
-        report.addFinding(new ValidationFinding("unsupportedOperator", STRUCTURAL, itemPath + "/type",
-            "Unsupported coded value-constraint operator '" + opType + "'."));
-        continue;
+      JsonNode of = item.get(OF);
+      if (of == null || !of.isArray() || of.size() < 2) {
+        report.addFinding(new ValidationFinding(structuralCode, STRUCTURAL, itemPath + "/" + OF,
+            "An intersection lists at least two atomic operands under of."));
       }
+      if (of != null && of.isArray()) {
+        for (int j = 0; j < of.size(); j++) {
+          validateOperand(of.get(j), itemPath + "/" + OF + "/" + j, site, false, depth, report);
+        }
+      }
+      return;
+    }
+    if (REFERENCE.equals(opType)) {
+      validateReferenceOperand(item, itemPath, site, depth, report);
+      return;
+    }
+    if (!FLAT_CODED_OPERATORS.contains(opType)) {
+      report.addFinding(new ValidationFinding("unsupportedOperator", STRUCTURAL, itemPath + "/type",
+          "Unsupported coded value-constraint operator '" + opType + "'."));
+      return;
+    }
+    if ("ontology".equals(opType) && item.has(EXCLUSIONS)) {
+      report.addFinding(new ValidationFinding(structuralCode, STRUCTURAL, itemPath + "/" + EXCLUSIONS,
+          "A standalone value constraint removes terms with exclude, not with exclusions on an ontology entry."));
+    }
+    validateCodedEntryIrisAndRules(opType, item, itemPath, report);
+  }
 
-      validateCodedEntryIrisAndRules(opType, item, itemPath, report);
+  /**
+   * A reference names one exact published value-constraint revision. In a definition it states only
+   * its type, IRI and version. In a bound field's snapshot it also carries the revision's rules.
+   */
+  private static void validateReferenceOperand(JsonNode item, String itemPath, OperandSite site, int depth,
+                                               CedarValidationReport report) {
+    String code = site == OperandSite.DEFINITION ? "valueShape" : "valueConstraintBinding";
+    JsonNode id = item.get("id");
+    if (id == null || !id.isTextual() || !isValueConstraintId(id.asText())) {
+      report.addFinding(new ValidationFinding(code, STRUCTURAL, itemPath + "/id",
+          "A reference identifies a revision by its absolute value-constraints IRI."));
+    }
+    JsonNode version = item.get("version");
+    if (version == null || !version.isTextual() || !isValidArtifactVersion(version.asText())) {
+      report.addFinding(new ValidationFinding(code, STRUCTURAL, itemPath + "/version",
+          "A reference names one exact version, such as 1.2.2."));
+    }
+    JsonNode resolved = item.get(RESOLVED);
+    if (site == OperandSite.DEFINITION) {
+      if (resolved != null) {
+        report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, itemPath + "/" + RESOLVED,
+            "A standalone value constraint names a reference only. A bound field's snapshot holds its rules."));
+      }
+    } else if (resolved == null || !resolved.isObject()) {
+      report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, itemPath + "/" + RESOLVED,
+          "A reference in a bound field's snapshot holds the referenced revision's rules under resolved."));
+    } else {
+      validateSnapshotRules(resolved, itemPath + "/" + RESOLVED, depth + 1, true, report);
+    }
+  }
+
+  /**
+   * Validates a snapshot's composed rules: the bound field's own {@code values} and {@code exclude},
+   * or the {@code resolved} rules of a reference, which hold nothing else but {@code includeInactive}.
+   */
+  private static void validateSnapshotRules(JsonNode block, String blockPath, int depth, boolean resolvedBlock,
+                                            CedarValidationReport report) {
+    if (depth > MAX_REFERENCE_DEPTH) {
+      report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, blockPath,
+          "The snapshot nests resolved references deeper than " + MAX_REFERENCE_DEPTH + "."));
+      return;
+    }
+    if (resolvedBlock) {
+      for (Iterator<String> keys = block.fieldNames(); keys.hasNext(); ) {
+        String key = keys.next();
+        if (!RESOLVED_KEYS.contains(key)) {
+          report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, blockPath + "/" + escapePointer(key),
+              "Resolved rules hold only values, exclude and includeInactive, not '" + key + "'."));
+        }
+      }
+      // A snapshot states each referenced revision's includeInactive, false included, so that it reads alone.
+      JsonNode flag = block.get(INCLUDE_INACTIVE);
+      if (flag == null || !flag.isBoolean()) {
+        report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, blockPath + "/" + INCLUDE_INACTIVE,
+            "Resolved rules state includeInactive as a boolean."));
+      }
+    }
+    JsonNode values = block.get(VALUES);
+    if (values == null || !values.isArray() || values.isEmpty()) {
+      report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, blockPath + "/" + VALUES,
+          "Composed snapshot rules require at least one entry in values."));
+    } else {
+      validateOperands(values, blockPath + "/" + VALUES, OperandSite.SNAPSHOT, depth, report);
+    }
+    JsonNode exclude = block.get(EXCLUDE);
+    if (exclude != null) {
+      if (!exclude.isArray() || exclude.isEmpty()) {
+        report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, blockPath + "/" + EXCLUDE,
+            "exclude must be a non-empty list of operands; omit it to exclude nothing."));
+      } else {
+        validateOperands(exclude, blockPath + "/" + EXCLUDE, OperandSite.SNAPSHOT, depth, report);
+      }
     }
   }
 
@@ -253,7 +390,6 @@ final class ValueConstraintValidation {
       case "ontology" -> {
         requireAbsoluteIri(item.get("sourceUri"), itemPath + "/sourceUri", "sourceUri", report);
         requireAbsoluteIri(item.get("sourceIri"), itemPath + "/sourceIri", "sourceIri", report);
-        validateExclusionIris(item.get("exclusions"), itemPath + "/exclusions", report);
       }
       default -> {
         // Already checked above.
@@ -302,15 +438,6 @@ final class ValueConstraintValidation {
     }
   }
 
-  private static void validateExclusionIris(@Nullable JsonNode exclusions, String path, CedarValidationReport report) {
-    if (exclusions == null || !exclusions.isArray()) {
-      return;
-    }
-    for (int i = 0; i < exclusions.size(); i++) {
-      requireAbsoluteIri(exclusions.get(i), path + "/" + i, "An exclusion entry", report);
-    }
-  }
-
   /**
    * Validates 1.7.0 feature-version propagation and bound-field structural rules across a template,
    * template element, or template field (including repeated {@code items} and nested elements).
@@ -351,16 +478,13 @@ final class ValueConstraintValidation {
 
     boolean hasBinding = schemaNode.has(VALUE_CONSTRAINT_REF) && !schemaNode.get(VALUE_CONSTRAINT_REF).isNull();
     JsonNode constraints = schemaNode.path(VALUE_CONSTRAINTS);
-    if (constraints.isObject()) {
-      if (constraints.has("values")) {
-        report.addFinding(new ValidationFinding("unsupportedOperator", STRUCTURAL,
-            path + "/" + VALUE_CONSTRAINTS + "/values",
-            "Composite value-constraint expressions are not supported in this increment."));
-      }
-      if (constraints.has("exclude")) {
-        report.addFinding(new ValidationFinding("unsupportedOperator", STRUCTURAL,
-            path + "/" + VALUE_CONSTRAINTS + "/exclude",
-            "Composite value-constraint exclusions are not supported in this increment."));
+    if (!hasBinding && constraints.isObject()) {
+      for (String key : List.of(VALUES, EXCLUDE)) {
+        if (constraints.has(key)) {
+          report.addFinding(new ValidationFinding("unsupportedOperator", STRUCTURAL,
+              path + "/" + VALUE_CONSTRAINTS + "/" + key,
+              "An inline field states flat entries only. Composed values and exclude belong to a bound field's snapshot."));
+        }
       }
     }
 
@@ -464,14 +588,20 @@ final class ValueConstraintValidation {
       boolean hasId = properties.has("@id");
       boolean hasValue = properties.has("@value");
       if (hasId && !hasValue) {
-        // Bound controlled-term field: must carry at least one coded operand in the projected snapshot.
+        // Bound controlled-term field: must carry at least one coded operand in the projected snapshot,
+        // either as legacy grouped arrays or as composed values.
+        boolean composed = constraints.has(VALUES) || constraints.has(EXCLUDE);
         boolean hasAnyCodedOperand = hasNonEmptyArray(constraints, "ontologies")
             || hasNonEmptyArray(constraints, "branches")
             || hasNonEmptyArray(constraints, "classes")
-            || hasNonEmptyArray(constraints, "valueSets");
+            || hasNonEmptyArray(constraints, "valueSets")
+            || hasNonEmptyArray(constraints, VALUES);
         if (!hasAnyCodedOperand) {
           report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, constraintsPath,
               "A bound controlled-term field snapshot must contain at least one coded constraint entry."));
+        }
+        if (composed) {
+          validateComposedSnapshot(constraints, constraintsPath, report);
         }
         rejectForbiddenKeys(constraints, constraintsPath, CODED_FORBIDDEN_BOUND_KEYS, "controlled-term", report);
         validateIncludeInactive(constraints, constraintsPath, report);
@@ -492,6 +622,26 @@ final class ValueConstraintValidation {
       report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, refPath,
           "Field inputType '" + inputType + "' does not support _valueConstraintRef in this increment."));
     }
+  }
+
+  /**
+   * A composed snapshot states {@code values} and an optional {@code exclude} in place of the legacy
+   * grouped arrays. Empty grouped arrays are tolerated. Each reference holds its resolved rules.
+   */
+  private static void validateComposedSnapshot(JsonNode constraints, String constraintsPath,
+                                               CedarValidationReport report) {
+    for (String key : GROUPED_CODED_KEYS) {
+      if (hasNonEmptyArray(constraints, key)) {
+        report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, constraintsPath + "/" + key,
+            "A composed snapshot states values and exclude, not grouped '" + key + "' entries."));
+      }
+    }
+    if (constraints.has(EXCLUDE) && !constraints.has(VALUES)) {
+      report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, constraintsPath + "/" + EXCLUDE,
+          "A composed snapshot that states exclude also states values."));
+      return;
+    }
+    validateSnapshotRules(constraints, constraintsPath, 0, false, report);
   }
 
   /** A controlled-term field is a text field whose value is an IRI rather than a literal. */

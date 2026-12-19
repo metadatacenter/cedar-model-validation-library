@@ -300,7 +300,7 @@
       "additionalProperties": false
     },
     "codedValueConstraintContent": {
-      "description": "Standalone controlled-term (IRI) value-constraint rules. Flat union entries only; composition operators are gated for a later increment.",
+      "description": "Standalone controlled-term (IRI) value-constraint rules: the union of the values operands, less the union of the exclude operands.",
       "type": "object",
       "properties": {
         "datatype": {
@@ -310,6 +310,14 @@
           ]
         },
         "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/codedValueConstraintItem"
+          }
+        },
+        "exclude": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
@@ -328,7 +336,7 @@
       "additionalProperties": false
     },
     "codedValueConstraintItem": {
-      "description": "A flat coded value-constraint operand: class, branch or ontology.",
+      "description": "A coded value-constraint operand: class, branch, ontology, reference or a one-level intersection.",
       "oneOf": [
         {
           "$ref": "#/definitions/codedClassConstraintItem"
@@ -338,6 +346,12 @@
         },
         {
           "$ref": "#/definitions/codedOntologyConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedReferenceConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedIntersectionConstraintItem"
         }
       ]
     },
@@ -491,9 +505,6 @@
           "type": "string",
           "minLength": 1
         },
-        "exclusions": {
-          "$ref": "#/definitions/valueConstraintsOntologiesExclusionsFieldContent"
-        },
         "links": {
           "$ref": "#/definitions/valueConstraintsLinksFieldContent"
         },
@@ -512,6 +523,74 @@
         "sourceName"
       ],
       "additionalProperties": false
+    },
+    "codedReferenceConstraintItem": {
+      "description": "An exact published value-constraint revision used as a coded operand, identified by its IRI and version.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "reference"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s/]+(?:/[^\\s]*)?/value-constraints/[^/\\s]+$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "codedIntersectionConstraintItem": {
+      "description": "The terms every listed atomic operand admits. An intersection lists at least two operands and never nests another intersection.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "intersection"
+          ]
+        },
+        "of": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/definitions/codedAtomicConstraintItem"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "of"
+      ],
+      "additionalProperties": false
+    },
+    "codedAtomicConstraintItem": {
+      "description": "An atomic coded operand: class, branch, ontology or reference.",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/codedClassConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedBranchConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedOntologyConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedReferenceConstraintItem"
+        }
+      ]
     },
     "valueConstraintTerminologyVersion": {
       "description": "Version pin for a coded value-constraint entry: the string \"latest\" or a version triple {id, effectiveDate, declaredVersion}. Absent means latest.",
@@ -560,15 +639,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "valueConstraintsOntologiesExclusionsFieldContent": {
-      "description": "Schema that describes the 'ontologies.exclusions' field in a '_valueConstraints' field",
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "format": "uri"
-      }
     },
     "valueConstraintJSONLDContextFieldContent": {
       "description": "Schema describing a '@context' field in a standalone value-constraint artifact",

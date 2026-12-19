@@ -1,5 +1,5 @@
 {
-  "description": "A flat coded value-constraint operand: class, branch or ontology.",
+  "description": "A coded value-constraint operand: class, branch, ontology, reference or a one-level intersection.",
   "oneOf": [
     {
       "$ref": "file:codedClassConstraintItem.json"
@@ -9,6 +9,12 @@
     },
     {
       "$ref": "file:codedOntologyConstraintItem.json"
+    },
+    {
+      "$ref": "file:codedReferenceConstraintItem.json"
+    },
+    {
+      "$ref": "file:codedIntersectionConstraintItem.json"
     }
   ]
 }

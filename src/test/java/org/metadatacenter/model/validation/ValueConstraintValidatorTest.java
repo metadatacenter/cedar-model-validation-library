@@ -124,7 +124,6 @@ class ValueConstraintValidatorTest {
     onto.put("sourceUri", "https://data.bioontology.org/ontologies/CL");
     onto.put("termCount", 2500);
     onto.put("version", "latest");
-    onto.putArray("exclusions").add("http://purl.obolibrary.org/obo/CL_0000000");
     ObjectNode links = onto.putObject("links");
     links.put("landingPage", "https://bioportal.bioontology.org/ontologies/CL");
 
@@ -251,7 +250,7 @@ class ValueConstraintValidatorTest {
   }
 
   @Test
-  void rejectsInvalidCodedEntriesAndUnsupportedCompositionOperators() throws Exception {
+  void rejectsInvalidCodedEntriesAndUnknownOperators() throws Exception {
     // missing-operands
     ObjectNode emptyValues = validBranchDefinition();
     ((ObjectNode) emptyValues.get("_valueConstraints")).putArray("values");
@@ -274,23 +273,30 @@ class ValueConstraintValidatorTest {
     assertInvalid(badOpReport);
     assertTrue(findingCodes(badOpReport).contains("unsupportedOperator"));
 
-    // composition operator intersection rejected safely in Round 1
+    // an intersection needs at least two atomic operands under of
     ObjectNode intersection = validBranchDefinition();
     ((ObjectNode) intersection.path("_valueConstraints").path("values").get(0)).put("type", "intersection");
     ValidationReport interReport = validator.validateValueConstraint(intersection);
     assertInvalid(interReport);
-    assertTrue(findingCodes(interReport).contains("unsupportedOperator"));
+    assertTrue(findingCodes(interReport).contains("templateConstraint"));
+  }
 
-    // composition exclude rejected safely in Round 1
-    ObjectNode withExclude = validBranchDefinition();
-    ArrayNode exclude = ((ObjectNode) withExclude.get("_valueConstraints")).putArray("exclude");
-    exclude.addObject()
+  @Test
+  void acceptsWellFormedIntersectionReferenceAndExclude() throws Exception {
+    ObjectNode composed = validBranchDefinition();
+    ObjectNode rules = (ObjectNode) composed.get("_valueConstraints");
+    ObjectNode branch = (ObjectNode) rules.path("values").get(0);
+    ArrayNode values = rules.putArray("values");
+    ObjectNode intersection = values.addObject().put("type", "intersection");
+    intersection.putArray("of").add(branch).addObject()
+        .put("type", "reference")
+        .put("id", "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000004")
+        .put("version", "2.0.0");
+    rules.putArray("exclude").addObject()
         .put("type", "reference")
         .put("id", "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000005")
         .put("version", "1.1.0");
-    ValidationReport exclReport = validator.validateValueConstraint(withExclude);
-    assertInvalid(exclReport);
-    assertTrue(findingCodes(exclReport).contains("unsupportedOperator"));
+    assertValid(validator.validateValueConstraint(composed));
   }
 
   // ---- Bound fields & 1.6.0 baseline (VC01, VC02, VC03, VC04, VC06) ----

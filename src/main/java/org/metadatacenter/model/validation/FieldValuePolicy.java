@@ -189,7 +189,9 @@ public final class FieldValuePolicy {
    */
   public static boolean isControlled(JsonNode field) {
     JsonNode c = field.path("_valueConstraints");
-    return isIriField(field) && (c.has("ontologies") || c.has("branches") || c.has("classes") || c.has("valueSets"));
+    // A bound field's composed snapshot states its rules in values; the writers keep the grouped arrays beside it.
+    return isIriField(field) && (c.has("ontologies") || c.has("branches") || c.has("classes") || c.has("valueSets")
+        || c.has("values"));
   }
 
   private static void numeric(String value, JsonNode c, String path, boolean defaultValue,

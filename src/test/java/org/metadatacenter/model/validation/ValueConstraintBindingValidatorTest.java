@@ -59,7 +59,6 @@ class ValueConstraintBindingValidatorTest {
     onto.put("sourceAcronym", "CL");
     onto.put("sourceName", "Cell Ontology");
     onto.put("termCount", 2500);
-    onto.putArray("exclusions").add("http://purl.obolibrary.org/obo/CL_0000000");
 
     ObjectNode field = ValueConstraintValidatorTest.boundBranchField();
     ObjectNode vc = (ObjectNode) field.get("_valueConstraints");
@@ -75,7 +74,6 @@ class ValueConstraintBindingValidatorTest {
     fieldOnto.put("acronym", "CL");
     fieldOnto.put("name", "Cell Ontology");
     fieldOnto.put("numTerms", 2500);
-    fieldOnto.putArray("exclusions").add("http://purl.obolibrary.org/obo/CL_0000000");
 
     assertTrue(ValueConstraintBindingValidator.verifyBindingAgainstSource(field, def, "").isEmpty());
   }
