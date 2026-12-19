@@ -16,7 +16,8 @@
         "classes": {  "$ref": "file:valueConstraintsClassesFieldContent.json" },
         "branches": {  "$ref": "file:valueConstraintsBranchesFieldContent.json" },
         "literals": {  "$ref": "file:valueConstraintsLiteralsFieldContent.json" },
-        "actions": { "$ref": "file:valueConstraintsActionsFieldContent.json" }
+        "actions": { "$ref": "file:valueConstraintsActionsFieldContent.json" },
+        "includeInactive": { "type": "boolean" }
     },
     "required": [ "requiredValue" ],
     "additionalProperties": false

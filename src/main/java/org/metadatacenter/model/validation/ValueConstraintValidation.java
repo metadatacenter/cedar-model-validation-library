@@ -39,21 +39,31 @@ final class ValueConstraintValidation {
   static final Set<String> TEMPORAL_DATATYPES = Set.of("xsd:date", "xsd:time", "xsd:dateTime");
   private static final Set<String> FLAT_CODED_OPERATORS = Set.of("class", "branch", "ontology");
   private static final Set<String> COMPOSITION_OPERATORS = Set.of("intersection", "reference");
+  static final String INCLUDE_INACTIVE = "includeInactive";
+  static final String BRANCH_OPERATOR = "operator";
+  static final Set<String> BRANCH_OPERATORS = Set.of("is-a", "descendant-of", "descendant-leaf");
 
   private static final Set<String> TEXT_FORBIDDEN_BOUND_KEYS = Set.of(
       "numberType", "minValue", "maxValue", "decimalPlace", "unitOfMeasure", "temporalType",
       "temporalGranularity", "timezoneEnabled", "booleanType", "durationType",
       "coarsestGranularity", "finestGranularity",
-      "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude");
+      "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude",
+      INCLUDE_INACTIVE);
   private static final Set<String> NUMERIC_FORBIDDEN_BOUND_KEYS = Set.of(
       "minLength", "maxLength", "regex", "temporalType",
       "temporalGranularity", "timezoneEnabled", "booleanType", "durationType",
       "coarsestGranularity", "finestGranularity",
-      "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude");
+      "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude",
+      INCLUDE_INACTIVE);
   private static final Set<String> TEMPORAL_FORBIDDEN_BOUND_KEYS = Set.of(
       "minLength", "maxLength", "regex", "numberType", "minValue", "maxValue", "decimalPlace",
       "unitOfMeasure", "booleanType", "durationType", "coarsestGranularity", "finestGranularity",
-      "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude");
+      "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude",
+      INCLUDE_INACTIVE);
+  // Boolean and duration snapshots hold only their datatype and, for a duration, its rules. Their
+  // meta-schemas refuse every other key, and this set names the coded keys for a clear finding.
+  private static final Set<String> CODED_ONLY_BOUND_KEYS = Set.of(
+      "ontologies", "branches", "classes", "valueSets", INCLUDE_INACTIVE);
   private static final Set<String> CODED_FORBIDDEN_BOUND_KEYS = Set.of(
       "minLength", "maxLength", "regex", "numberType", "minValue", "maxValue", "decimalPlace",
       "unitOfMeasure", "temporalType", "temporalGranularity", "timezoneEnabled",
@@ -93,6 +103,10 @@ final class ValueConstraintValidation {
 
     String datatype = datatypeNode.asText();
     String constraintsPath = path + "/" + VALUE_CONSTRAINTS;
+    if (constraints.has(INCLUDE_INACTIVE) && !"iri".equals(datatype)) {
+      report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, constraintsPath + "/" + INCLUDE_INACTIVE,
+          "includeInactive applies only to a coded (iri) value constraint."));
+    }
     boolean duration = DurationPolicy.isDatatype(datatype);
     boolean temporal = TEMPORAL_DATATYPES.contains(datatype);
     boolean sharedPrecision = temporal && (constraints.has("granularity") || constraints.has("timezoneEnabled"));
@@ -185,6 +199,7 @@ final class ValueConstraintValidation {
 
   private static void validateCodedDefinition(JsonNode constraints, String constraintsPath,
                                               CedarValidationReport report) {
+    validateIncludeInactive(constraints, constraintsPath, report);
     if (constraints.has("exclude")) {
       report.addFinding(new ValidationFinding("unsupportedOperator", STRUCTURAL, constraintsPath + "/exclude",
           "Composition exclusions are not supported in this increment."));
@@ -229,6 +244,7 @@ final class ValueConstraintValidation {
           report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, itemPath + "/termMaxDepth",
               "termMaxDepth must be a nonnegative integer."));
         }
+        validateBranchOperator(item, itemPath, report);
       }
       case "class" -> {
         requireAbsoluteIri(item.get("termIri"), itemPath + "/termIri", "termIri", report);
@@ -264,6 +280,25 @@ final class ValueConstraintValidation {
     if (links != null && links.isObject()) {
       requireAbsoluteIri(links.get("landingPage"), itemPath + "/links/landingPage", "links.landingPage", report);
       requireAbsoluteIri(links.get("icon"), itemPath + "/links/icon", "links.icon", report);
+    }
+  }
+
+  /** An explicit inactive-term flag must be a boolean. Absent means false. */
+  private static void validateIncludeInactive(JsonNode constraints, String constraintsPath,
+                                              CedarValidationReport report) {
+    JsonNode flag = constraints.get(INCLUDE_INACTIVE);
+    if (flag != null && !flag.isBoolean()) {
+      report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, constraintsPath + "/" + INCLUDE_INACTIVE,
+          "includeInactive must be a boolean."));
+    }
+  }
+
+  /** A branch's hierarchy operator, when present, must be one of the defined tokens. Absent means is-a. */
+  private static void validateBranchOperator(JsonNode branch, String branchPath, CedarValidationReport report) {
+    JsonNode operator = branch.get(BRANCH_OPERATOR);
+    if (operator != null && (!operator.isTextual() || !BRANCH_OPERATORS.contains(operator.asText()))) {
+      report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, branchPath + "/" + BRANCH_OPERATOR,
+          "A branch operator must be is-a, descendant-of or descendant-leaf."));
     }
   }
 
@@ -326,6 +361,16 @@ final class ValueConstraintValidation {
         report.addFinding(new ValidationFinding("unsupportedOperator", STRUCTURAL,
             path + "/" + VALUE_CONSTRAINTS + "/exclude",
             "Composite value-constraint exclusions are not supported in this increment."));
+      }
+    }
+
+    if (!hasBinding && constraints.isObject() && constraints.has(INCLUDE_INACTIVE)) {
+      String constraintsPath = path + "/" + VALUE_CONSTRAINTS;
+      validateIncludeInactive(constraints, constraintsPath, report);
+      if (!isControlledTermField(schemaNode)) {
+        report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL,
+            constraintsPath + "/" + INCLUDE_INACTIVE,
+            "includeInactive applies only to a controlled-term field."));
       }
     }
 
@@ -398,11 +443,13 @@ final class ValueConstraintValidation {
           || !FieldValuePolicy.isBooleanDatatype(constraints.path("booleanType").asText()))
         report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, constraintsPath,
             "A bound Boolean requires literal properties and an xsd:boolean snapshot."));
+      rejectForbiddenKeys(constraints, constraintsPath, CODED_ONLY_BOUND_KEYS, "Boolean", report);
     } else if ("duration".equals(inputType)) {
       if (!properties.has("@value") || properties.has("@id")
           || !DurationPolicy.isDatatype(constraints.path("durationType").asText()))
         report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, constraintsPath,
             "A bound duration requires literal properties and an xsd:duration snapshot."));
+      rejectForbiddenKeys(constraints, constraintsPath, CODED_ONLY_BOUND_KEYS, "duration", report);
     } else if ("temporal".equals(inputType)) {
       if (!properties.has("@value") || properties.has("@id")) {
         report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, path + "/properties",
@@ -427,6 +474,13 @@ final class ValueConstraintValidation {
               "A bound controlled-term field snapshot must contain at least one coded constraint entry."));
         }
         rejectForbiddenKeys(constraints, constraintsPath, CODED_FORBIDDEN_BOUND_KEYS, "controlled-term", report);
+        validateIncludeInactive(constraints, constraintsPath, report);
+        JsonNode branches = constraints.get("branches");
+        if (branches != null && branches.isArray()) {
+          for (int i = 0; i < branches.size(); i++) {
+            validateBranchOperator(branches.get(i), constraintsPath + "/branches/" + i, report);
+          }
+        }
       } else if (hasValue && !hasId) {
         // Bound text field: text rules only (length/regex may be omitted if the definition has none).
         rejectForbiddenKeys(constraints, constraintsPath, TEXT_FORBIDDEN_BOUND_KEYS, "text", report);
@@ -438,6 +492,13 @@ final class ValueConstraintValidation {
       report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, refPath,
           "Field inputType '" + inputType + "' does not support _valueConstraintRef in this increment."));
     }
+  }
+
+  /** A controlled-term field is a text field whose value is an IRI rather than a literal. */
+  private static boolean isControlledTermField(JsonNode fieldNode) {
+    String inputType = fieldNode.path(CedarModelVocabulary.UI).path(CedarModelVocabulary.INPUT_TYPE).asText("");
+    JsonNode properties = fieldNode.path("properties");
+    return "textfield".equals(inputType) && properties.has("@id") && !properties.has("@value");
   }
 
   private static void rejectForbiddenKeys(JsonNode constraints, String constraintsPath, Set<String> forbidden,

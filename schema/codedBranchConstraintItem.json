@@ -36,6 +36,14 @@
       "type": "integer",
       "minimum": 0
     },
+    "operator": {
+      "type": "string",
+      "enum": [
+        "is-a",
+        "descendant-of",
+        "descendant-leaf"
+      ]
+    },
     "links": {
       "$ref": "file:valueConstraintsLinksFieldContent.json"
     },

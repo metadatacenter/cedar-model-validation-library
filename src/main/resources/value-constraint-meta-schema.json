@@ -316,6 +316,9 @@
           "items": {
             "$ref": "#/definitions/codedValueConstraintItem"
           }
+        },
+        "includeInactive": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -432,6 +435,14 @@
         "termMaxDepth": {
           "type": "integer",
           "minimum": 0
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "is-a",
+            "descendant-of",
+            "descendant-leaf"
+          ]
         },
         "links": {
           "$ref": "#/definitions/valueConstraintsLinksFieldContent"

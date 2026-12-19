@@ -425,6 +425,9 @@
         },
         "actions": {
           "$ref": "#/definitions/valueConstraintsActionsFieldContent"
+        },
+        "includeInactive": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -1620,6 +1623,14 @@
         "maxDepth": {
           "type": "integer",
           "minimum": 0
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "is-a",
+            "descendant-of",
+            "descendant-leaf"
+          ]
         },
         "iri": {
           "type": "string",

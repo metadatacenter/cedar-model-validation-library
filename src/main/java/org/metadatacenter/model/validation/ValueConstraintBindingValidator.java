@@ -282,6 +282,8 @@ public final class ValueConstraintBindingValidator {
               copyIfPresent(entry, b, "sourceAcronym", "acronym");
               copyIfPresent(entry, b, "termBaseLabel", "name");
               copyIfPresent(entry, b, "termMaxDepth", "maxDepth");
+              copyIfPresent(entry, b, ValueConstraintValidation.BRANCH_OPERATOR,
+                  ValueConstraintValidation.BRANCH_OPERATOR);
               copyIfPresent(entry, b, "sourceIri", "iri");
               copyIfPresent(entry, b, "sourceSystem", "sourceSystem");
               copyIfPresent(entry, b, "links", "links");
@@ -323,6 +325,7 @@ public final class ValueConstraintBindingValidator {
           }
         }
       }
+      copyIncludeInactive(sourceConstraints, projected);
     }
     return projected;
   }
@@ -346,6 +349,10 @@ public final class ValueConstraintBindingValidator {
         if (!rules.has(key)) copyIfPresent(field.path("_ui"), rules, key, key);
       }
     }
+    // An explicit false is the default, so it agrees with an absent flag on the other side.
+    JsonNode includeInactive = rules.get(ValueConstraintValidation.INCLUDE_INACTIVE);
+    if (includeInactive != null && includeInactive.isBoolean() && !includeInactive.booleanValue())
+      rules.remove(ValueConstraintValidation.INCLUDE_INACTIVE);
     if (FieldValuePolicy.isBooleanDatatype(rules.path("booleanType").asText())) rules.put("booleanType", "xsd:boolean");
     if (DurationPolicy.isDatatype(rules.path("durationType").asText())) rules.put("durationType", "xsd:duration");
     return rules;
@@ -426,6 +433,18 @@ public final class ValueConstraintBindingValidator {
       return "textfield".equals(inputType) && properties.has("@id") && !properties.has("@value");
     }
     return false;
+  }
+
+  /**
+   * Projects the inactive-term flag. An explicit false is the default and projects as absent, so it
+   * agrees with a snapshot that omits the flag. Any other value is copied, so a malformed flag on
+   * either side is a mismatch.
+   */
+  private static void copyIncludeInactive(JsonNode source, ObjectNode target) {
+    JsonNode flag = source.get(ValueConstraintValidation.INCLUDE_INACTIVE);
+    if (flag != null && !flag.isNull() && !(flag.isBoolean() && !flag.booleanValue())) {
+      target.set(ValueConstraintValidation.INCLUDE_INACTIVE, flag.deepCopy());
+    }
   }
 
   private static void copyIfPresent(JsonNode source, ObjectNode target, String fromKey, String toKey) {
