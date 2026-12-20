@@ -1,0 +1,10 @@
+{
+  "description": "Meta-schema that describes the schema of a 'sourceSystem' field in the 'properties' field of an IRI-valued field: the system a filled term came from. It admits one declaration, a non-empty string.",
+  "type": "object",
+  "properties": {
+    "type": { "type": "string", "enum": [ "string" ] },
+    "minLength": { "type": "integer", "enum": [ 1 ] }
+  },
+  "required": [ "type", "minLength" ],
+  "additionalProperties": false
+}

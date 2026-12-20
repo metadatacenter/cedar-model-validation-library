@@ -33,6 +33,9 @@ definitions:
   - oslcModifiedByFieldContent.json
   - rdfsLabelFieldContent.json
   - skosNotationFieldContent.json
+  - termProvenanceSourceSystemFieldContent.json
+  - termProvenanceSourceIriFieldContent.json
+  - termProvenanceVersionFieldContent.json
   - valueConstraintsActionsFieldContent.json
   - jsonLDTypeFieldOneOfFieldContent.json
   - stringAndNullTypeContent.json

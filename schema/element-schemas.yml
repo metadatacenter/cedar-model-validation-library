@@ -68,6 +68,9 @@ definitions:
   - valueConstraintsActionsFieldContent.json
   - rdfsLabelFieldContent.json
   - skosNotationFieldContent.json
+  - termProvenanceSourceSystemFieldContent.json
+  - termProvenanceSourceIriFieldContent.json
+  - termProvenanceVersionFieldContent.json
   - valueConstraintsOntologiesFieldItemContent.json
   - valueConstraintsVersionFieldContent.json
   - valueConstraintsLinksFieldContent.json

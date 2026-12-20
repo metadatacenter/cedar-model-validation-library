@@ -7,6 +7,9 @@
       "@value": { "$ref": "file:jsonLDValueFieldContent.json" },
       "rdfs:label": { "$ref": "file:rdfsLabelFieldContent.json" },
       "skos:notation": { "$ref": "file:skosNotationFieldContent.json" },
+      "sourceSystem": { "$ref": "file:termProvenanceSourceSystemFieldContent.json" },
+      "sourceIri": { "$ref": "file:termProvenanceSourceIriFieldContent.json" },
+      "version": { "$ref": "file:termProvenanceVersionFieldContent.json" },
       "@language": { "$ref": "file:jsonLDLanguageFieldContent.json" }
     },
     "required": [ "@type" ],

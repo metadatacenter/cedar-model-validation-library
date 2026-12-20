@@ -177,11 +177,13 @@ public class CedarValidator implements ModelValidator {
   public ValidationReport validateTemplateInstance(JsonNode templateInstance, JsonNode instanceSchema)
       throws IOException {
     CedarValidationReport report = CedarValidationReport.newInstanceReport();
+    JsonNode judgedSchema = TermProvenancePolicy.declared(instanceSchema);
     try {
-      doInstanceValidation(templateInstance, instanceSchema, startingLocation);
+      doInstanceValidation(templateInstance, judgedSchema, startingLocation);
     } catch (CedarModelValidationException thrownException) {
-      collectInstanceErrors(thrownException, instanceSchema, report);
+      collectInstanceErrors(thrownException, judgedSchema, report);
     }
+    TermProvenancePolicy.collectErrors(templateInstance, instanceSchema, "", report);
     collectAttributeValueNameErrors(templateInstance, instanceSchema, "", report);
     collectDerivedFromErrors(templateInstance, "", report);
     collectInstanceIdentifierErrors(templateInstance, report);
@@ -195,11 +197,13 @@ public class CedarValidator implements ModelValidator {
   public ValidationReport validateElementInstance(JsonNode elementInstance, JsonNode elementSchema)
       throws IOException {
     CedarValidationReport report = CedarValidationReport.newInstanceReport();
+    JsonNode judgedSchema = TermProvenancePolicy.declared(elementSchema);
     try {
-      doInstanceValidation(elementInstance, elementSchema, startingLocation);
+      doInstanceValidation(elementInstance, judgedSchema, startingLocation);
     } catch (CedarModelValidationException thrownException) {
-      collectInstanceErrors(thrownException, elementSchema, report);
+      collectInstanceErrors(thrownException, judgedSchema, report);
     }
+    TermProvenancePolicy.collectErrors(elementInstance, elementSchema, "", report);
     collectElementOccurrenceIdErrors(elementInstance, "", report);
     collectAttributeValueNameErrors(elementInstance, elementSchema, "", report);
     FieldValueValidation.validateInstance(elementInstance, elementSchema, "", report);

@@ -88,6 +88,9 @@ definitions:
   - jsonLDValueFieldContent.json
   - rdfsLabelFieldContent.json
   - skosNotationFieldContent.json
+  - termProvenanceSourceSystemFieldContent.json
+  - termProvenanceSourceIriFieldContent.json
+  - termProvenanceVersionFieldContent.json
   - pavDerivedFromFieldContent.json
   - valueConstraintsOntologiesFieldItemContent.json
   - valueConstraintsVersionFieldContent.json
