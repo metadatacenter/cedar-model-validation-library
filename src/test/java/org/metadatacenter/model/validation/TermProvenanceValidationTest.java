@@ -119,6 +119,18 @@ class TermProvenanceValidationTest {
     assertFalse(validate(instance(versioned), template("fields/text-field.json", false)).canSave());
   }
 
+  @Test void aLiteralFieldThatDeclaresTheKeysStillRefusesThem() throws Exception {
+    ObjectNode template = template("fields/text-field.json", false);
+    ObjectNode properties = template.withObject("/properties").withObject("/" + FIELD).withObject("/properties");
+    for (String key : TermProvenancePolicy.KEYS) properties.set(key, TermProvenancePolicy.declaration(key));
+    ObjectNode value = MAPPER.createObjectNode();
+    value.put("@value", "diabetes").put("sourceSystem", "bioportal");
+    ValidationReport report = validate(instance(value), template);
+    assertFalse(report.canSave(), report.toString());
+    assertTrue(report.getFindings().stream().anyMatch(f -> f.path().equals("/" + FIELD + "/sourceSystem")),
+        report.toString());
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {
       "{\"sourceSystem\": null}",

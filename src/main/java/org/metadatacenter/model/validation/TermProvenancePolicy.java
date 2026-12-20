@@ -128,11 +128,12 @@ public final class TermProvenancePolicy {
       return;
     }
     if (!instance.isObject()) return;
-    if (isIriValuedField(schema)) {
+    // Every field's value is checked, not only an IRI-valued one's: a literal field that declares the
+    // keys must still refuse them, since they describe a term.
+    if (TEMPLATE_FIELD.equals(schema.path("@type").asText())) {
       collectValueErrors(instance, path, report);
       return;
     }
-    if (TEMPLATE_FIELD.equals(schema.path("@type").asText())) return;
     JsonNode properties = schema.path("properties");
     instance.fields().forEachRemaining(entry -> {
       if (entry.getKey().startsWith("@")) return;
