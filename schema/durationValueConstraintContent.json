@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "datatype": { "enum": [ "xsd:duration", "http://www.w3.org/2001/XMLSchema#duration" ] },
+    "minValue": { "type": "string" },
+    "maxValue": { "type": "string" },
+    "coarsestGranularity": { "type": "string", "enum": [ "year", "month", "day", "hour", "minute", "second", "decimalSecond" ] },
+    "finestGranularity": { "type": "string", "enum": [ "year", "month", "day", "hour", "minute", "second", "decimalSecond" ] }
+  },
+  "required": ["datatype"],
+  "additionalProperties": false
+}

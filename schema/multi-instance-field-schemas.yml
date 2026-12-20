@@ -2,6 +2,8 @@ base: multiInstanceTemplateField.json
 definitions:
   - attributeValueTemplateField.json
   - literalFieldValueConstraintsContent.json
+  - durationFieldValueConstraintsContent.json
+  - booleanFieldValueConstraintsContent.json
   - templateFieldJSONLDContextFieldContent.json
   - literalTemplateField.json
   - literalFieldPropertiesContent.json
@@ -37,6 +39,9 @@ definitions:
   - oslcModifiedByFieldContent.json
   - rdfsLabelFieldContent.json
   - skosNotationFieldContent.json
+  - termProvenanceSourceSystemFieldContent.json
+  - termProvenanceSourceIriFieldContent.json
+  - termProvenanceVersionFieldContent.json
   - valueConstraintsActionsFieldContent.json
   - jsonLDTypeFieldOneOfFieldContent.json
   - stringAndNullTypeContent.json
@@ -59,3 +64,13 @@ definitions:
   - valueConstraintsOntologiesExclusionsFieldContent.json
   - nestFieldContent.json
   - valueConstraintsValueSetsExclusionsFieldContent.json
+  - valueConstraintRefContent.json
+  - codedSnapshotConstraintItem.json
+  - codedSnapshotAtomicConstraintItem.json
+  - codedSnapshotReferenceConstraintItem.json
+  - codedSnapshotIntersectionConstraintItem.json
+  - codedSnapshotRulesContent.json
+  - codedClassConstraintItem.json
+  - codedBranchConstraintItem.json
+  - codedOntologyConstraintItem.json
+  - valueConstraintTerminologyVersion.json

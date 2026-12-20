@@ -1,0 +1,17 @@
+{
+  "description": "An atomic coded operand: class, branch, ontology or reference.",
+  "oneOf": [
+    {
+      "$ref": "file:codedClassConstraintItem.json"
+    },
+    {
+      "$ref": "file:codedBranchConstraintItem.json"
+    },
+    {
+      "$ref": "file:codedOntologyConstraintItem.json"
+    },
+    {
+      "$ref": "file:codedReferenceConstraintItem.json"
+    }
+  ]
+}

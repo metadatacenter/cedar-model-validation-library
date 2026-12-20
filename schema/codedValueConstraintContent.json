@@ -1,0 +1,36 @@
+{
+  "description": "Standalone controlled-term (IRI) value-constraint rules: the union of the values operands, less the union of the exclude operands.",
+  "type": "object",
+  "properties": {
+    "datatype": {
+      "type": "string",
+      "enum": [
+        "iri"
+      ]
+    },
+    "values": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "file:codedValueConstraintItem.json"
+      }
+    },
+    "exclude": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "file:codedValueConstraintItem.json"
+      }
+    },
+    "includeInactive": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "datatype",
+    "values"
+  ],
+  "additionalProperties": false
+}

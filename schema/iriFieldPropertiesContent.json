@@ -5,7 +5,10 @@
         "@type": { "$ref": "file:jsonLDTypeFieldContent.json" },
         "@id": { "$ref": "file:jsonLDIDFieldContent.json" },
         "rdfs:label": { "$ref": "file:rdfsLabelFieldContent.json" },
-        "skos:notation": { "$ref": "file:skosNotationFieldContent.json" }
+        "skos:notation": { "$ref": "file:skosNotationFieldContent.json" },
+        "sourceSystem": { "$ref": "file:termProvenanceSourceSystemFieldContent.json" },
+        "sourceIri": { "$ref": "file:termProvenanceSourceIriFieldContent.json" },
+        "version": { "$ref": "file:termProvenanceVersionFieldContent.json" }
     },
     "required": [ "@type", "@id", "rdfs:label" ],
     "additionalProperties": false

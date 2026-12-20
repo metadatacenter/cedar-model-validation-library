@@ -1,0 +1,35 @@
+{
+  "description": "Standalone numeric value-constraint rules using YAML rule keys.",
+  "type": "object",
+  "properties": {
+    "datatype": {
+      "type": "string",
+      "enum": [
+        "xsd:decimal",
+        "xsd:long",
+        "xsd:int",
+        "xsd:double",
+        "xsd:float",
+        "xsd:byte",
+        "xsd:short"
+      ]
+    },
+    "minValue": {
+      "type": "number"
+    },
+    "maxValue": {
+      "type": "number"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "decimalPlaces": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "datatype"
+  ],
+  "additionalProperties": false
+}

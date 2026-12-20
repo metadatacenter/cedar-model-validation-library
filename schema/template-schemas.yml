@@ -57,6 +57,8 @@ definitions:
   - literalTemplateField.json
   - literalFieldUIContent.json
   - literalFieldValueConstraintsContent.json
+  - durationFieldValueConstraintsContent.json
+  - booleanFieldValueConstraintsContent.json
   - literalFieldPropertiesContent.json
   - iriTemplateField.json
   - iriFieldUIContent.json
@@ -86,6 +88,9 @@ definitions:
   - jsonLDValueFieldContent.json
   - rdfsLabelFieldContent.json
   - skosNotationFieldContent.json
+  - termProvenanceSourceSystemFieldContent.json
+  - termProvenanceSourceIriFieldContent.json
+  - termProvenanceVersionFieldContent.json
   - pavDerivedFromFieldContent.json
   - valueConstraintsOntologiesFieldItemContent.json
   - valueConstraintsVersionFieldContent.json
@@ -105,3 +110,13 @@ definitions:
   - uriOnlyAdditionalProperties.json
   - defaultObjectSchemaAdditionalProperties.json
   - nestFieldContent.json
+  - valueConstraintRefContent.json
+  - codedSnapshotConstraintItem.json
+  - codedSnapshotAtomicConstraintItem.json
+  - codedSnapshotReferenceConstraintItem.json
+  - codedSnapshotIntersectionConstraintItem.json
+  - codedSnapshotRulesContent.json
+  - codedClassConstraintItem.json
+  - codedBranchConstraintItem.json
+  - codedOntologyConstraintItem.json
+  - valueConstraintTerminologyVersion.json

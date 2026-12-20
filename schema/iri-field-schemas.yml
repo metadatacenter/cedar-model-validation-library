@@ -26,6 +26,9 @@ definitions:
   - oslcModifiedByFieldContent.json
   - rdfsLabelFieldContent.json
   - skosNotationFieldContent.json
+  - termProvenanceSourceSystemFieldContent.json
+  - termProvenanceSourceIriFieldContent.json
+  - termProvenanceVersionFieldContent.json
   - valueConstraintsActionsFieldContent.json
   - jsonLDTypeFieldOneOfFieldContent.json
   - stringAndNullTypeContent.json
@@ -47,3 +50,12 @@ definitions:
   - valueConstraintsUriDefaultValueContent.json
   - valueConstraintsOntologiesExclusionsFieldContent.json
   - valueConstraintsValueSetsExclusionsFieldContent.json
+  - codedSnapshotConstraintItem.json
+  - codedSnapshotAtomicConstraintItem.json
+  - codedSnapshotReferenceConstraintItem.json
+  - codedSnapshotIntersectionConstraintItem.json
+  - codedSnapshotRulesContent.json
+  - codedClassConstraintItem.json
+  - codedBranchConstraintItem.json
+  - codedOntologyConstraintItem.json
+  - valueConstraintTerminologyVersion.json

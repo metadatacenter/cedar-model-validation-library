@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import jakarta.json.Json;
 import org.metadatacenter.model.validation.IriReference;
+import org.metadatacenter.model.validation.TermProvenancePolicy;
 
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -20,8 +21,8 @@ import java.util.*;
 
 /**
  * CEDAR instance JSON to RDF. No network access, input mutation, or IRI normalization.
- * Empty fields and attribute-name lists carry no RDF statement. Populated information that
- * cannot be represented is rejected. An optional JSON template identifies mapped attribute groups.
+ * Empty fields and attribute-name lists carry no RDF statement, and neither does a term value's
+ * vocabulary provenance. Populated information that cannot be represented is rejected. An optional JSON template identifies mapped attribute groups.
  */
 public final class RdfConverter {
   private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -69,6 +70,18 @@ public final class RdfConverter {
     if (!declared && (scope.definitions.containsKey(name) || scope.definitions.containsKey("@vocab"))) return false;
     for (JsonNode item : value) if (!item.isTextual() || item.asText().equals(name) || !node.has(item.asText())) return false;
     return true;
+  }
+
+  /**
+   * Whether {@code key} is vocabulary provenance on an IRI field value. The keys are JSON-only by design:
+   * no context maps them, so a graph holds the same domain triples whichever release a term was picked
+   * from. They are left out rather than refused as undefined terms. A key the active context defines is
+   * an ordinary term, and a node with its own context or a literal value is not an IRI field value.
+   */
+  private static boolean termProvenance(String key, JsonNode node, JsonNode schema, Scope scope) {
+    if (!TermProvenancePolicy.KEYS.contains(key) || scope.definitions.containsKey(key)) return false;
+    if (node.has("@context") || node.has("@value") || !node.path("@id").isTextual()) return false;
+    return schema == null || TermProvenancePolicy.isIriValuedField(schema);
   }
 
   private static boolean needsAlias(String term, Set<String> prefixes) {
@@ -134,7 +147,8 @@ public final class RdfConverter {
       String key = e.getKey();
       JsonNode value = e.getValue();
       JsonNode child = childSchema(schema, key);
-      if (key.equals("@context") || key.equals("@id") && value.isNull() || nameList(key, value, node, entered.scope, child)) return;
+      if (key.equals("@context") || key.equals("@id") && value.isNull() || nameList(key, value, node, entered.scope, child)
+          || termProvenance(key, node, schema, entered.scope)) return;
       if (key.equals("@type") && node.has("@value") && value.isArray()) {
         if (value.size() == 1) result.set(key, value.get(0).deepCopy());
         return;

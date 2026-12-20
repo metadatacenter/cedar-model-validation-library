@@ -9,7 +9,7 @@ public final class ValidationPolicy {
 
   private static final Set<String> CONSTRAINTS = Set.of(
       "minLength", "maxLength", "regex", "pattern", "email", "link", "phoneNumber", "minValue", "maxValue",
-      "decimalPlace", "temporalGranularity", "timezone", "choiceMembership", "maxItems",
+      "decimalPlace", "temporalGranularity", "durationGranularity", "timezone", "choiceMembership", "maxItems",
       "controlledTermMembership", "authorityIdentifier", "authorityMembership");
   private static final Set<String> COMPLETENESS = Set.of("required", "minItems");
   private static final Set<String> VERIFICATION = Set.of(

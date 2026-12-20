@@ -237,6 +237,25 @@
         },
         "actions": {
           "$ref": "#/definitions/valueConstraintsActionsFieldContent"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/codedSnapshotConstraintItem"
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/codedSnapshotConstraintItem"
+          }
+        },
+        "includeInactive": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -259,6 +278,15 @@
         },
         "skos:notation": {
           "$ref": "#/definitions/skosNotationFieldContent"
+        },
+        "sourceSystem": {
+          "$ref": "#/definitions/termProvenanceSourceSystemFieldContent"
+        },
+        "sourceIri": {
+          "$ref": "#/definitions/termProvenanceSourceIriFieldContent"
+        },
+        "version": {
+          "$ref": "#/definitions/termProvenanceVersionFieldContent"
         }
       },
       "required": [
@@ -695,6 +723,158 @@
       ],
       "additionalProperties": false
     },
+    "termProvenanceSourceSystemFieldContent": {
+      "description": "Meta-schema that describes the schema of a 'sourceSystem' field in the 'properties' field of an IRI-valued field: the system a filled term came from. It admits one declaration, a non-empty string.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "string"
+          ]
+        },
+        "minLength": {
+          "type": "integer",
+          "enum": [
+            1
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "minLength"
+      ],
+      "additionalProperties": false
+    },
+    "termProvenanceSourceIriFieldContent": {
+      "description": "Meta-schema that describes the schema of a 'sourceIri' field in the 'properties' field of an IRI-valued field: the IRI of the vocabulary a filled term came from. It admits one declaration, a non-empty IRI string.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "string"
+          ]
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "uri"
+          ]
+        },
+        "minLength": {
+          "type": "integer",
+          "enum": [
+            1
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "format",
+        "minLength"
+      ],
+      "additionalProperties": false
+    },
+    "termProvenanceVersionFieldContent": {
+      "description": "Meta-schema that describes the schema of a 'version' field in the 'properties' field of an IRI-valued field: the vocabulary release a filled term came from, as the version triple a value constraint pins. It admits one declaration, an object with a required non-empty 'id' and optional 'effectiveDate' and 'declaredVersion' strings.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "object"
+          ]
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "string"
+                  ]
+                },
+                "minLength": {
+                  "type": "integer",
+                  "enum": [
+                    1
+                  ]
+                }
+              },
+              "required": [
+                "type",
+                "minLength"
+              ],
+              "additionalProperties": false
+            },
+            "effectiveDate": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "string"
+                  ]
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "declaredVersion": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "string"
+                  ]
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id",
+            "effectiveDate",
+            "declaredVersion"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "id"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "type": "boolean",
+          "enum": [
+            false
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "properties",
+        "required",
+        "additionalProperties"
+      ],
+      "additionalProperties": false
+    },
     "valueConstraintsActionsFieldContent": {
       "description": "Schema that describes an 'actions' field in a '_valueConstraints' field",
       "type": "array",
@@ -909,8 +1089,17 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "uri"
+      "anyOf": [
+        {
+          "required": [
+            "acronym"
+          ]
+        },
+        {
+          "required": [
+            "uri"
+          ]
+        }
       ],
       "additionalProperties": false
     },
@@ -1080,6 +1269,14 @@
           "type": "integer",
           "minimum": 0
         },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "is-a",
+            "descendant-of",
+            "descendant-leaf"
+          ]
+        },
         "iri": {
           "type": "string",
           "format": "uri"
@@ -1208,6 +1405,326 @@
         "type": "string",
         "format": "uri"
       }
+    },
+    "codedSnapshotConstraintItem": {
+      "description": "A coded operand in a bound field's snapshot: class, branch, ontology, resolved reference or a one-level intersection.",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/codedClassConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedBranchConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedOntologyConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedSnapshotReferenceConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedSnapshotIntersectionConstraintItem"
+        }
+      ]
+    },
+    "codedSnapshotAtomicConstraintItem": {
+      "description": "An atomic operand in a bound field's snapshot: class, branch, ontology or resolved reference.",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/codedClassConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedBranchConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedOntologyConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedSnapshotReferenceConstraintItem"
+        }
+      ]
+    },
+    "codedSnapshotReferenceConstraintItem": {
+      "description": "A reference operand in a bound field's snapshot: the exact revision and a copy of its rules.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "reference"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s/]+(?:/[^\\s]*)?/value-constraints/[^/\\s]+$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "resolved": {
+          "$ref": "#/definitions/codedSnapshotRulesContent"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "version",
+        "resolved"
+      ],
+      "additionalProperties": false
+    },
+    "codedSnapshotIntersectionConstraintItem": {
+      "description": "An intersection in a bound field's snapshot. It lists at least two atomic operands and never nests another intersection.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "intersection"
+          ]
+        },
+        "of": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/definitions/codedSnapshotAtomicConstraintItem"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "of"
+      ],
+      "additionalProperties": false
+    },
+    "codedSnapshotRulesContent": {
+      "description": "The rules of a referenced value-constraint revision, copied into a bound field's snapshot. They always state includeInactive, so that the snapshot reads alone.",
+      "type": "object",
+      "properties": {
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/codedSnapshotConstraintItem"
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/codedSnapshotConstraintItem"
+          }
+        },
+        "includeInactive": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "includeInactive",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "codedClassConstraintItem": {
+      "description": "A single controlled-term class entry.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "class"
+          ]
+        },
+        "sourceAcronym": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceIri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sourceSystem": {
+          "type": "string",
+          "minLength": 1
+        },
+        "termIri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "termType": {
+          "type": "string",
+          "enum": [
+            "class",
+            "value"
+          ]
+        },
+        "termLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "links": {
+          "$ref": "#/definitions/valueConstraintsLinksFieldContent"
+        },
+        "version": {
+          "$ref": "#/definitions/valueConstraintTerminologyVersion"
+        },
+        "termDisplayLabel": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "type",
+        "sourceAcronym",
+        "termIri",
+        "termType",
+        "termLabel"
+      ],
+      "additionalProperties": false
+    },
+    "codedBranchConstraintItem": {
+      "description": "A controlled-term ontology branch entry.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "branch"
+          ]
+        },
+        "sourceAcronym": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceIri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sourceSystem": {
+          "type": "string",
+          "minLength": 1
+        },
+        "termBaseIri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "termBaseLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "termMaxDepth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "is-a",
+            "descendant-of",
+            "descendant-leaf"
+          ]
+        },
+        "links": {
+          "$ref": "#/definitions/valueConstraintsLinksFieldContent"
+        },
+        "version": {
+          "$ref": "#/definitions/valueConstraintTerminologyVersion"
+        }
+      },
+      "required": [
+        "type",
+        "sourceAcronym",
+        "sourceName",
+        "termBaseIri",
+        "termBaseLabel",
+        "termMaxDepth"
+      ],
+      "additionalProperties": false
+    },
+    "codedOntologyConstraintItem": {
+      "description": "A whole-ontology controlled-term entry.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "ontology"
+          ]
+        },
+        "sourceAcronym": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceUri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sourceIri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sourceSystem": {
+          "type": "string",
+          "minLength": 1
+        },
+        "links": {
+          "$ref": "#/definitions/valueConstraintsLinksFieldContent"
+        },
+        "version": {
+          "$ref": "#/definitions/valueConstraintTerminologyVersion"
+        },
+        "termCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "sourceAcronym",
+        "sourceName"
+      ],
+      "additionalProperties": false
+    },
+    "valueConstraintTerminologyVersion": {
+      "description": "Version pin for a coded value-constraint entry: the string \"latest\" or a version triple {id, effectiveDate, declaredVersion}. Absent means latest.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "latest"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "effectiveDate": {
+              "type": "string"
+            },
+            "declaredVersion": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

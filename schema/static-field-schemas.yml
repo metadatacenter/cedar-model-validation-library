@@ -17,6 +17,9 @@ definitions:
   - pavLastUpdatedOnFieldContent.json
   - oslcModifiedByFieldContent.json
   - rdfsLabelFieldContent.json
+  - termProvenanceSourceSystemFieldContent.json
+  - termProvenanceSourceIriFieldContent.json
+  - termProvenanceVersionFieldContent.json
   - jsonLDTypeFieldOneOfFieldContent.json
   - stringAndNullTypeContent.json
   - numberAndNullTypeContent.json

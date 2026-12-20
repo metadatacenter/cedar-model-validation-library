@@ -67,7 +67,8 @@ final class FieldValueValidation {
       if (instance.has("@id") && (!instance.get("@id").isTextual() || instance.get("@id").asText().isEmpty()))
         report.addFinding(new ValidationFinding("iriMalformed", STRUCTURAL, path + "/@id", "The stored IRI is empty or malformed."));
       JsonNode value = instance.path(key);
-      boolean empty = value.isMissingNode() || value.isNull() || value.isTextual() && value.textValue().isEmpty();
+      boolean empty = input.equals("boolean") ? value.isNull()
+          : value.isMissingNode() || value.isNull() || value.isTextual() && value.textValue().isEmpty();
       if (empty && schema.path("_valueConstraints").path("requiredValue").asBoolean())
         report.addFinding(new ValidationFinding("required", COMPLETENESS, path + "/" + key,
             "A value is required."));
@@ -78,9 +79,25 @@ final class FieldValueValidation {
           report.addFinding(new ValidationFinding("controlledStructure", STRUCTURAL, path,
               "A controlled-term label requires an IRI."));
       }
-      if (value.isTextual() && !value.textValue().isEmpty()) {
+      if (!input.equals("boolean") && value.isTextual() && !value.textValue().isEmpty()) {
         FieldValuePolicy.validate(value.textValue(), schema, path + "/" + key, false).forEach(report::addFinding);
         notChecked(schema, path + "/" + key, report);
+      }
+      if (input.equals("boolean")) {
+        if (!value.isNull() && !value.isBoolean())
+          report.addFinding(new ValidationFinding("booleanType", STRUCTURAL, path + "/@value",
+              "Expected a native Boolean or null."));
+        if (!FieldValuePolicy.isBooleanDatatype(instance.path("@type").asText()))
+          report.addFinding(new ValidationFinding("valueType", STRUCTURAL, path + "/@type", "Expected xsd:boolean."));
+        if (instance.has("@language"))
+          report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path, "Boolean literals cannot have a language."));
+      }
+      if (input.equals("duration")) {
+        if (!value.isNull() && (!value.isTextual() || value.asText().isEmpty()))
+          report.addFinding(new ValidationFinding("durationType", STRUCTURAL, path + "/@value",
+              "Expected a nonempty xsd:duration string or null."));
+        if ((!value.isNull() || instance.has("@type")) && !DurationPolicy.isDatatype(instance.path("@type").asText()))
+          report.addFinding(new ValidationFinding("valueType", STRUCTURAL, path + "/@type", "Expected xsd:duration."));
       }
       if ((input.equals("numeric") || input.equals("temporal")) && !empty) {
         String expected = schema.path("_valueConstraints").path(input.equals("numeric") ? "numberType" : "temporalType").asText();

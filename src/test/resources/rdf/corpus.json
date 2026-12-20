@@ -1450,5 +1450,70 @@
     "expectedNquads": "<https://example.org/instance> <https://example.org/p/A> <https://example.org/p/value> .\n",
     "expect": "dataset",
     "rationale": ""
+  },
+  {
+    "id": "term-provenance-is-json-only",
+    "source": {
+      "@context": {
+        "Disease": "https://example.org/p/disease",
+        "Name": "https://example.org/p/name"
+      },
+      "@id": "https://example.org/instance",
+      "Disease": [
+        {
+          "@id": "http://purl.obolibrary.org/obo/DOID_9351",
+          "sourceSystem": "bioportal",
+          "sourceIri": "http://purl.obolibrary.org/obo/doid",
+          "version": {
+            "id": "63ef56df1a",
+            "effectiveDate": "2026-07-01",
+            "declaredVersion": "2026-06-30"
+          }
+        },
+        {
+          "@id": "https://orcid.org/0000-0002-1825-0097",
+          "sourceSystem": "orcid",
+          "sourceIri": "https://orcid.org/"
+        }
+      ],
+      "Name": {
+        "@value": "x"
+      }
+    },
+    "expectedNquads": "<https://example.org/instance> <https://example.org/p/disease> <http://purl.obolibrary.org/obo/DOID_9351> .\n<https://example.org/instance> <https://example.org/p/disease> <https://orcid.org/0000-0002-1825-0097> .\n<https://example.org/instance> <https://example.org/p/name> \"x\" .\n",
+    "expect": "dataset",
+    "rationale": "Vocabulary provenance on a term value has no context mapping by design, so it is left out of the graph rather than refused as an undefined term."
+  },
+  {
+    "id": "term-provenance-on-a-literal-is-refused",
+    "source": {
+      "@context": {
+        "Name": "https://example.org/p/name"
+      },
+      "@id": "https://example.org/instance",
+      "Name": {
+        "@value": "x",
+        "sourceSystem": "bioportal"
+      }
+    },
+    "expect": "reject",
+    "rationale": "Provenance belongs only on a term value; on a literal it is an undefined term."
+  },
+  {
+    "id": "a-defined-version-term-is-kept",
+    "source": {
+      "@context": {
+        "Disease": "https://example.org/p/disease",
+        "version": "https://example.org/p/version"
+      },
+      "@id": "https://example.org/instance",
+      "Disease": {
+        "@id": "https://example.org/t",
+        "version": "2"
+      }
+    },
+    "expectedNquads": "<https://example.org/instance> <https://example.org/p/disease> <https://example.org/t> .\n<https://example.org/t> <https://example.org/p/version> \"2\" .\n",
+    "expect": "dataset",
+    "rationale": "A key the active context defines is an ordinary term, not provenance."
   }
 ]

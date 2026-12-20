@@ -22,13 +22,27 @@ allowed only in query components. This is CEDAR's compatibility format behavior;
 Draft-04 validators may have a narrower acceptance set. Existing stricter rules for artifact and
 element occurrence identifiers still apply.
 
+### Vocabulary Provenance on Term Values
+
+A value of an IRI-valued field, one whose `properties` declares `@id` and not `@value`, can record
+where its term came from in three optional keys: `sourceSystem`, `sourceIri` and `version`, the
+version triple `{id, effectiveDate, declaredVersion}` a value constraint pins. A field rendered
+since provenance was introduced declares the three keys. A template published before then does
+not, and a published template can never be changed, so `validateTemplateInstance` and
+`validateElementInstance` judge each such field as if it declared the keys it lacks, with the same
+shapes. Every other undeclared key is still refused, and a literal field still refuses all three.
+The keys may appear only beside an `@id`, and a version id must not be blank. `TermProvenancePolicy`
+implements the rule. The keys have no JSON-LD mapping, so `RdfConverter` leaves them out of the
+graph.
+
 ### Generate Validation Schemas
 
-`CedarValidator` validates each schema artifact against one of six meta-schemas in `src/main/resources`.
+`CedarValidator` validates each schema artifact against one of seven meta-schemas in `src/main/resources`.
 They are `template-meta-schema.json`, `element-meta-schema.json`, `literal-field-meta-schema.json`,
-`iri-field-meta-schema.json`, `static-field-meta-schema.json` and `multi-instance-field-meta-schema.json`.
+`iri-field-meta-schema.json`, `static-field-meta-schema.json`, `multi-instance-field-meta-schema.json` and
+`value-constraint-meta-schema.json`.
 Each meta-schema is self-contained, so a definition that several of them need, such as a field's value
-constraints, is repeated in each. The repeated definitions stay identical because all six meta-schemas
+constraints, is repeated in each. The repeated definitions stay identical because all seven meta-schemas
 are generated from one set of JSON Schema fragments in the `schema` directory.
 
 The generated meta-schemas must never be edited by hand. A change made only to a meta-schema is lost at

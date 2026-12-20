@@ -1,0 +1,31 @@
+{
+  "description": "A reference operand in a bound field's snapshot: the exact revision and a copy of its rules.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "reference"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://[^\\s/]+(?:/[^\\s]*)?/value-constraints/[^/\\s]+$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "resolved": {
+      "$ref": "file:codedSnapshotRulesContent.json"
+    }
+  },
+  "required": [
+    "type",
+    "id",
+    "version",
+    "resolved"
+  ],
+  "additionalProperties": false
+}

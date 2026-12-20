@@ -250,8 +250,7 @@ public class TemplateValidationTest extends BaseValidationTest {
 
   @Test
   public void shouldFailTemplateDeclaringAnotherModelVersion() {
-    // The meta-schemas define one model, so an artifact naming another is answering for a model they
-    // do not describe. A bare non-empty string let every such artifact through.
+    // The schema accepts two versions. The binding check further restricts which one a document can use.
     // Arrange
     String templateString = TestResourcesUtils.getStringContent("templates/static-field-template.json")
         .replace("\"schema:schemaVersion\": \"1.6.0\"", "\"schema:schemaVersion\": \"1.5.0\"");
@@ -260,7 +259,7 @@ public class TemplateValidationTest extends BaseValidationTest {
     // Assert
     assertValidationStatus(validationReport, "false");
     assertValidationMessage(validationReport,
-        "/schema:schemaVersion: does not have a value in the enumeration ['1.6.0']", "/schema:schemaVersion");
+        "/schema:schemaVersion: does not have a value in the enumeration ['1.6.0', '1.7.0']", "/schema:schemaVersion");
   }
 
   @Test

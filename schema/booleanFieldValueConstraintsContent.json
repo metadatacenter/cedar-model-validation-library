@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "booleanType": { "enum": ["xsd:boolean", "http://www.w3.org/2001/XMLSchema#boolean"] },
+    "defaultValue": { "type": "boolean" },
+    "requiredValue": { "type": "boolean" },
+    "recommendedValue": { "type": "boolean" }
+  },
+  "required": ["booleanType", "requiredValue"],
+  "additionalProperties": false
+}

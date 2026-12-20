@@ -1,0 +1,42 @@
+{
+  "description": "Meta-schema that describes the schema of a 'version' field in the 'properties' field of an IRI-valued field: the vocabulary release a filled term came from, as the version triple a value constraint pins. It admits one declaration, an object with a required non-empty 'id' and optional 'effectiveDate' and 'declaredVersion' strings.",
+  "type": "object",
+  "properties": {
+    "type": { "type": "string", "enum": [ "object" ] },
+    "properties": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": [ "string" ] },
+            "minLength": { "type": "integer", "enum": [ 1 ] }
+          },
+          "required": [ "type", "minLength" ],
+          "additionalProperties": false
+        },
+        "effectiveDate": {
+          "type": "object",
+          "properties": { "type": { "type": "string", "enum": [ "string" ] } },
+          "required": [ "type" ],
+          "additionalProperties": false
+        },
+        "declaredVersion": {
+          "type": "object",
+          "properties": { "type": { "type": "string", "enum": [ "string" ] } },
+          "required": [ "type" ],
+          "additionalProperties": false
+        }
+      },
+      "required": [ "id", "effectiveDate", "declaredVersion" ],
+      "additionalProperties": false
+    },
+    "required": {
+      "type": "array", "minItems": 1, "maxItems": 1,
+      "items": { "type": "string", "enum": [ "id" ] }
+    },
+    "additionalProperties": { "type": "boolean", "enum": [ false ] }
+  },
+  "required": [ "type", "properties", "required", "additionalProperties" ],
+  "additionalProperties": false
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Temporal value domain. Legacy definitions specify only the datatype.",
+  "type": "object",
+  "properties": {
+    "granularity": { "type": "string", "enum": [ "year", "month", "day", "hour", "minute", "second", "decimalSecond" ] },
+    "timezoneEnabled": { "type": "boolean" },
+    "datatype": {
+      "type": "string",
+      "enum": [ "xsd:date", "xsd:time", "xsd:dateTime" ]
+    }
+  },
+  "required": [ "datatype" ],
+  "additionalProperties": false
+}
