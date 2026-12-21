@@ -435,6 +435,28 @@ class ValueConstraintBindingDecisionTest {
   // ---- Retained bindings across a schema ----
 
   @Test
+  void retentionIgnoresEmptyGroupedArraysAlongsideExclusionsButKeepsTheExclusions() {
+    ObjectNode stored = CompositionValidationTest.boundComposedField();
+    ((ObjectNode) stored.get("_valueConstraints")).remove(List.of("values", "classes"));
+    assertTrue(stored.at("/_valueConstraints/exclude/0").isObject());
+    ObjectNode submitted = stored.deepCopy();
+    ObjectNode rules = (ObjectNode) submitted.get("_valueConstraints");
+    rules.putArray("classes");
+    assertFindings(verifyRetainedBindings(stored, submitted, "/field"));
+    rules.putArray("exclude");
+    assertFindings(verifyRetainedBindings(stored, submitted, "/field"), "bindingSnapshotMismatch@" + RULES + "/exclude");
+  }
+
+  @Test
+  void strippingResolvedBlocksDoesNotRewriteMalformedOperandMaps() {
+    ObjectNode rules = (ObjectNode) CompositionValidationTest.boundComposedField().get("_valueConstraints");
+    rules.putObject("values").putObject("unexpected").putObject("resolved").put("includeInactive", true);
+    rules.remove("exclude");
+    ObjectNode original = rules.deepCopy();
+    assertEquals(original, ValueConstraintBindingValidator.stripResolved(rules));
+  }
+
+  @Test
   void aFieldStrippedOfItsReferenceAndItsRulesIsStillADetachedField() {
     ObjectNode bound = ValueConstraintValidatorTest.boundTextField();
     ObjectNode stripped = bound.deepCopy();
