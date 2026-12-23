@@ -8,8 +8,11 @@ import static org.metadatacenter.model.trimmer.TargetFields.at;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.MissingNode;
+import com.fasterxml.jackson.databind.node.NullNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.ValueNode;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.metadatacenter.model.trimmer.JsonTrimmer;
 
@@ -833,6 +836,15 @@ public class JsonTrimmerTest {
     o3.set("p5", o4);
     o4.set("p6", v6);
     o4.set("p7", v7);
+  }
+
+  @Test
+  public void shouldRejectNonObjectRootNodes() {
+    assertThrows(IllegalArgumentException.class, () -> new JsonTrimmer(MissingNode.getInstance()));
+    assertThrows(IllegalArgumentException.class, () -> new JsonTrimmer(NullNode.getInstance()));
+    assertThrows(IllegalArgumentException.class, () -> new JsonTrimmer(nodeFactory.arrayNode()));
+    assertThrows(IllegalArgumentException.class, () -> new JsonTrimmer(v1));
+    assertThrows(IllegalArgumentException.class, () -> new JsonLdDocument(MissingNode.getInstance()).asJson());
   }
 
   private void setupTreeExample3() {
