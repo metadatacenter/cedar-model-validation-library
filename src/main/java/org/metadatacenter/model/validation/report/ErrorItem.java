@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Objects;
 import com.google.common.collect.Maps;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
@@ -33,6 +34,7 @@ public class ErrorItem {
   }
 
   @JsonProperty("location")
+  @Schema(nullable = true)
   public @Nullable String getLocation() {
     return location;
   }
@@ -42,6 +44,8 @@ public class ErrorItem {
   }
 
   @JsonProperty("additionalInfo")
+  @Schema(description = "Additional diagnostic key-value pairs for the validation finding.",
+      additionalProperties = Schema.AdditionalPropertiesValue.TRUE)
   public Map<String, Object> getAdditionalInfo() {
     return additionalInfo;
   }
