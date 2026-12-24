@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 public class JsonTrimmer {
@@ -16,7 +17,8 @@ public class JsonTrimmer {
 
   public JsonTrimmer(JsonNode rootNode) {
     checkNotNull(rootNode);
-    this.rootNode = rootNode.deepCopy();
+    checkArgument(rootNode.isObject(), "Expected a JSON object root node, got %s", rootNode.getNodeType());
+    this.rootNode = (ObjectNode) rootNode.deepCopy();
   }
 
   /**
