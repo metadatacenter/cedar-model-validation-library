@@ -1058,7 +1058,7 @@ public class CedarValidator implements ModelValidator {
 
   private static boolean isMultiInstanceTemplateField(JsonNode resourceNode) {
     if (isTypedArray(resourceNode)) {
-      JsonNode fieldNode = resourceNode.get(JSON_SCHEMA_ITEMS);
+      JsonNode fieldNode = resourceNode.path(JSON_SCHEMA_ITEMS);
       if (fieldNode.has(CedarModelVocabulary.UI)) {
         JsonNode uiNode = fieldNode.get(CedarModelVocabulary.UI);
         String inputType = uiNode.path(CedarModelVocabulary.INPUT_TYPE).asText();

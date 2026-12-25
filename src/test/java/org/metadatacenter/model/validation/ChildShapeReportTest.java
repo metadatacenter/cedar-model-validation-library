@@ -56,6 +56,22 @@ class ChildShapeReportTest {
     assertTrue(hasFinding(report, "childShape"));
   }
 
+  /** A field that takes several values is stored as an array. An array that defines no item is refused, not failed on. */
+  @Test void anArrayWithoutItemsIsReportedAsInvalid() throws Exception {
+    ObjectNode template = resource("templates/single-field-template.json");
+    ObjectNode array = MAPPER.createObjectNode().put("type", "array").put("minItems", 1);
+    ((ObjectNode) template.at("/properties")).set("Study Name", array);
+    ValidationReport inTemplate = validator.validateTemplate(template);
+    assertFalse(errors(inTemplate).isEmpty());
+    assertFalse(inTemplate.canSave());
+
+    ObjectNode field = resource("fields/list-field-multi-selection.json");
+    field.remove("items");
+    ValidationReport standalone = validator.validateTemplateField(field);
+    assertFalse(errors(standalone).isEmpty());
+    assertFalse(standalone.canSave());
+  }
+
   @Test void aChildWithoutAUiIsOneErrorSayingSo() throws Exception {
     ObjectNode template = resource("templates/single-field-template.json");
     at(template, "/properties/Study Name").remove("_ui");
