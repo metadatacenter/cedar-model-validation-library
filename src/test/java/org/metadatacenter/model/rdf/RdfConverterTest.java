@@ -36,6 +36,25 @@ class RdfConverterTest {
     }));
   }
 
+  @Test void aJsonNumberKeepsItsValue() throws Exception {
+    var expected = Map.of(
+        "9223372036854775808", "9223372036854775808 integer",
+        "-123456789012345678901234567890", "-123456789012345678901234567890 integer",
+        "3.0", "3 integer",
+        "0.1", "1.0E-1 double",
+        "-1234.5", "-1.2345E3 double",
+        "1e20", "100000000000000000000 integer",
+        "1e21", "1.0E21 double");
+    for (var number : expected.entrySet()) {
+      var source = MAPPER.readTree("""
+          {"@context":{"A":"https://example.org/a"}, "@id":"https://example.org/i", "A":{"@value":%s}}
+          """.formatted(number.getKey()));
+      var literal = number.getValue().split(" ");
+      assertEquals("<https://example.org/i> <https://example.org/a> \"" + literal[0]
+          + "\"^^<http://www.w3.org/2001/XMLSchema#" + literal[1] + "> .\n", RdfConverter.toNQuads(source));
+    }
+  }
+
   @Test void legacyBackendEntryPointUsesStrictConverter() throws Exception {
     var invalidSource = MAPPER.readTree("""
         {"@context":{"A":"https://example.org/a"}, "A":{"@id":"relative"}}
@@ -49,9 +68,8 @@ class RdfConverterTest {
 
   private static Set<List<String>> dataset(String nquads) throws Exception {
     Set<List<String>> quads = new HashSet<>();
-    new NQuadsReader(new StringReader(nquads), iri -> true).provide((s, p, o, d, l, dir, g) -> {
-      quads.add(Arrays.asList(s, p, o, d, l, dir, g)); return null;
-    });
+    new NQuadsReader(new StringReader(nquads), iri -> true).read((s, p, o, d, l, dir, g) ->
+      quads.add(Arrays.asList(s, p, o, d, l, dir, g)));
     return quads;
   }
 

@@ -1,22 +1,21 @@
 package org.metadatacenter.model.rdf;
 
 import com.apicatalog.jsonld.JsonLd;
-import com.apicatalog.jsonld.JsonLdError;
-import com.apicatalog.jsonld.JsonLdErrorCode;
-import com.apicatalog.jsonld.JsonLdOptions;
-import com.apicatalog.jsonld.document.JsonDocument;
+import com.apicatalog.jsonld.Options;
+import com.apicatalog.jsonld.loader.LoaderException;
 import com.apicatalog.rdf.nquads.NQuadsWriter;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
-import jakarta.json.Json;
 import org.metadatacenter.model.validation.IriReference;
 import org.metadatacenter.model.validation.TermProvenancePolicy;
 
-import java.io.StringReader;
 import java.io.StringWriter;
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.*;
 
 /**
@@ -170,9 +169,33 @@ public final class RdfConverter {
     } catch (java.net.URISyntaxException e) { throw invalid("Invalid RDF IRI: " + value); }
   }
 
-  /** Protect validated RDF terms from URI-only processor checks; restore their exact spelling. */
+  private static final String XSD = "http://www.w3.org/2001/XMLSchema#";
+  private static final BigDecimal LEAST_DOUBLE_ONLY = BigDecimal.ONE.movePointRight(21);
+
+  /**
+   * The literal and datatype JSON-LD gives a JSON number: xsd:double in scientific notation for a
+   * fraction, for 1e21 and above and for a value typed xsd:double or xsd:float, and the plain
+   * integer otherwise. The processor is handed the result as text, because Titanium 2.0.1 writes only
+   * the integer part of a Java Double and wraps an integer longer than 64 bits.
+   */
+  private static Map.Entry<String, String> literal(JsonNode value, String datatype) {
+    BigDecimal exact = value.decimalValue();
+    BigDecimal number = exact.scale() <= 0 ? exact : BigDecimal.valueOf(value.doubleValue());
+    boolean scientific = number.doubleValue() % 1 != 0 || number.compareTo(LEAST_DOUBLE_ONLY) >= 0
+        || (XSD + "double").equals(datatype) || (XSD + "float").equals(datatype);
+    String text = scientific
+        ? new DecimalFormat("0.0##############E0", new DecimalFormatSymbols(Locale.ENGLISH)).format(number)
+        : number.toBigInteger().toString();
+    return Map.entry(text, datatype != null ? datatype : XSD + (scientific ? "double" : "integer"));
+  }
+
+  /**
+   * Protect validated RDF terms from URI-only processor checks and language tags from its
+   * lowercasing; restore their exact spelling.
+   */
   private static final class Terms {
     final Map<String, String> forward = new HashMap<>(), reverse = new HashMap<>();
+    final List<String> languages = new ArrayList<>();
     final String prefix;
     Terms(JsonNode input) {
       String candidate = "urn:cedar:rdf:";
@@ -188,24 +211,37 @@ public final class RdfConverter {
         String token = prefix + forward.size(); reverse.put(token, key); return token;
       }));
     }
+    /** A well-formed private-use tag stands in for each tag. */
+    String protectLanguage(String original) {
+      if (!languages.contains(original)) languages.add(original);
+      return "x-" + languages.indexOf(original);
+    }
     String restore(String value) { return reverse.getOrDefault(value, value); }
+    String restoreLanguage(String value) { return value == null ? null : languages.get(Integer.parseInt(value.substring(2))); }
     JsonNode walk(JsonNode node) {
       if (node.isArray()) { ArrayNode a = MAPPER.createArrayNode(); node.forEach(n -> a.add(walk(n))); return a; }
       if (!node.isObject()) return node.deepCopy();
       ObjectNode result = MAPPER.createObjectNode();
+      boolean numeric = node.path("@value").isNumber();
+      if (numeric) {
+        var literal = literal(node.get("@value"), node.has("@type") ? node.get("@type").asText() : null);
+        result.put("@value", literal.getKey());
+        result.set("@type", node.has("@type") ? protect(node.get("@type")) : TextNode.valueOf(literal.getValue()));
+      }
       node.fields().forEachRemaining(e -> {
         String key = e.getKey(); JsonNode value = e.getValue();
+        if (numeric && (key.equals("@value") || key.equals("@type"))) return;
         if (key.equals("@language") && (!value.isTextual() || !value.asText().matches("[a-zA-Z]+(-[a-zA-Z0-9]+)*")))
           throw invalid("Invalid RDF language tag");
-        if (key.equals("@value") || key.equals("@language")) { result.set(key, value.deepCopy()); return; }
+        if (key.equals("@value")) { result.set(key, value.deepCopy()); return; }
+        if (key.equals("@language")) { result.put(key, protectLanguage(value.asText())); return; }
         if (key.equals("@index") || key.equals("@direction") || key.equals("@json")) throw invalid("RDF export cannot preserve " + key);
         if (key.equals("@id") || key.equals("@type")) {
-          boolean numeric = key.equals("@type") && node.path("@value").isNumber();
           if (value.isArray()) {
             ArrayNode a = MAPPER.createArrayNode();
-            value.forEach(v -> { JsonNode p = protect(v); a.add(numeric ? v : p); });
+            value.forEach(v -> a.add(protect(v)));
             result.set(key, a);
-          } else { JsonNode p = protect(value); result.set(key, numeric ? value : p); }
+          } else result.set(key, protect(value));
         } else {
           if (key.startsWith("@") && !Set.of("@graph", "@list", "@reverse", "@included").contains(key))
             throw invalid("Unsupported expanded RDF keyword: " + key);
@@ -219,28 +255,24 @@ public final class RdfConverter {
 
   private static String render(JsonNode instance, JsonNode template, boolean turtle) {
     JsonNode prepared = prepare(instance, template);
-    JsonLdOptions options = new JsonLdOptions();
-    options.setUndefinedTermsPolicy(JsonLdOptions.ProcessingPolicy.Fail);
-    options.setDocumentLoader((url, loaderOptions) -> {
-      throw new JsonLdError(JsonLdErrorCode.LOADING_DOCUMENT_FAILED, "Remote JSON-LD contexts are disabled");
-    });
+    Options options = Options.with((url, loaderOptions) -> {
+      throw new LoaderException(LoaderException.ErrorCode.BLOCKED_URI, url, "Remote JSON-LD contexts are disabled");
+    }).undefinedTerms(Options.ProcessingPolicy.Fail).droppedNodes(Options.ProcessingPolicy.Ignore);
     try {
       // Even a node making no assertions must have a valid identifier and context.
       if (prepared.has("@id") && prepared.get("@id").isTextual()) iri(prepared.get("@id").asText());
-      var document = JsonDocument.of(Json.createReader(new StringReader(prepared.toString())).read());
-      JsonNode expanded = MAPPER.readTree(JsonLd.expand(document).options(options).get().toString());
+      JsonNode expanded = MAPPER.valueToTree(JsonLd.expand(MAPPER.treeToValue(prepared, Map.class), options));
       Terms terms = new Terms(expanded);
-      JsonNode protectedDocument = terms.walk(expanded);
       StringWriter output = new StringWriter();
       NQuadsWriter writer = new NQuadsWriter(output);
-      JsonLd.toRdf(JsonDocument.of(Json.createReader(new StringReader(protectedDocument.toString())).read()))
-          .options(options).provide((subject, predicate, object, datatype, language, direction, graph) -> {
+      JsonLd.toRdf(MAPPER.treeToValue(terms.walk(expanded), List.class),
+          (subject, predicate, object, datatype, language, direction, graph) -> {
             if (turtle && graph != null) throw invalid("Turtle cannot preserve named graphs; use N-Quads");
             // Only resource objects are IRIs; lexical literal contents must never be substituted.
-            return writer.quad(terms.restore(subject), terms.restore(predicate),
+            writer.quad(terms.restore(subject), terms.restore(predicate),
                 datatype == null && language == null ? terms.restore(object) : object,
-                terms.restore(datatype), language, direction, terms.restore(graph));
-          });
+                terms.restore(datatype), terms.restoreLanguage(language), direction, terms.restore(graph));
+          }, options);
       return output.toString();
     } catch (IllegalArgumentException e) { throw e; }
     catch (Exception e) { throw new IllegalArgumentException("Cannot export instance as RDF: " + e.getMessage(), e); }
