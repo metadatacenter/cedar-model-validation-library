@@ -5,12 +5,12 @@
   <parent>
     <groupId>org.metadatacenter</groupId>
     <artifactId>cedar-parent</artifactId>
-    <version>3.0.12</version>
+    <version>3.0.13</version>
   </parent>
 
   <groupId>org.metadatacenter</groupId>
   <artifactId>cedar-model-validation-library</artifactId>
-  <version>3.0.12</version>
+  <version>3.0.13</version>
   <packaging>jar</packaging>
 
   <name>CEDAR Model Validation Library</name>
@@ -39,16 +39,10 @@
       <groupId>com.apicatalog</groupId>
       <artifactId>titanium-json-ld</artifactId>
     </dependency>
-    <!-- RdfConverter hands Titanium its documents through the JSON-P API, and Parsson implements
-         it. Titanium declares the API as provided, so neither arrives without these two. -->
+    <!-- RdfConverter writes the statements Titanium hands it with this. -->
     <dependency>
-      <groupId>jakarta.json</groupId>
-      <artifactId>jakarta.json-api</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.eclipse.parsson</groupId>
-      <artifactId>parsson</artifactId>
-      <scope>runtime</scope>
+      <groupId>com.apicatalog</groupId>
+      <artifactId>titanium-rdf-n-quads</artifactId>
     </dependency>
 
 
