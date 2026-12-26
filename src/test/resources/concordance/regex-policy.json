@@ -1,173 +1,2413 @@
 {
-  "contract": "ECMAScript RegExp with no flags, wrapped as ^(?:pattern)$. No trimming or Unicode normalization. Empty/missing instance answers are skipped by callers. Execution limits are operational failures, never a successful match.",
+  "contract": "ECMAScript RegExp with no flags, wrapped as ^(?:pattern)$. No trimming or Unicode normalization. Empty/missing instance answers are skipped by callers. Execution limits are operational failures, never a successful match. Both libraries run one matcher: steps is the work it counts, and an answer that needs more than 1,000,000 is a limit on every machine.",
   "cases": [
     {
       "id": "letters",
       "pattern": "[A-Z]+",
       "value": "ABC",
-      "expected": "match"
+      "expected": "match",
+      "steps": 4
     },
     {
       "id": "full-match",
       "pattern": "[A-Z]+",
       "value": "xABCx",
-      "expected": "mismatch"
+      "expected": "mismatch",
+      "steps": 2
     },
     {
       "id": "final-newline",
       "pattern": "[A-Z]+",
       "value": "ABC\n",
-      "expected": "mismatch"
+      "expected": "mismatch",
+      "steps": 5
     },
     {
       "id": "alternation",
       "pattern": "A|BC",
       "value": "BC",
-      "expected": "match"
+      "expected": "match",
+      "steps": 7
     },
     {
       "id": "grouped-alternation",
       "pattern": "A|BC",
       "value": "ABC",
-      "expected": "mismatch"
+      "expected": "mismatch",
+      "steps": 6
     },
     {
       "id": "nbsp-space",
       "pattern": "\\s+",
       "value": " ",
-      "expected": "match"
+      "expected": "match",
+      "steps": 4
     },
     {
       "id": "file-separator-not-space",
       "pattern": "\\s+",
       "value": "\u001c",
-      "expected": "mismatch"
+      "expected": "mismatch",
+      "steps": 2
     },
     {
       "id": "bom-space",
       "pattern": "\\s+",
       "value": "﻿",
-      "expected": "match"
+      "expected": "match",
+      "steps": 4
     },
     {
       "id": "ascii-word",
       "pattern": "\\w+",
       "value": "é",
-      "expected": "mismatch"
+      "expected": "mismatch",
+      "steps": 2
     },
     {
       "id": "utf16-dot",
       "pattern": ".",
       "value": "😀",
-      "expected": "mismatch"
+      "expected": "mismatch",
+      "steps": 3
     },
     {
       "id": "utf16-pair",
       "pattern": "..",
       "value": "😀",
-      "expected": "match"
+      "expected": "match",
+      "steps": 5
     },
     {
       "id": "newline-any",
       "pattern": "[^]",
       "value": "\n",
-      "expected": "match"
+      "expected": "match",
+      "steps": 4
     },
     {
       "id": "lookahead",
       "pattern": "(?=A)A",
       "value": "A",
-      "expected": "match"
+      "expected": "match",
+      "steps": 7
     },
     {
       "id": "lookbehind",
       "pattern": "A(?<=A)B",
       "value": "AB",
-      "expected": "match"
+      "expected": "match",
+      "steps": 8
     },
     {
       "id": "backreference",
       "pattern": "(A)\\1",
       "value": "AA",
-      "expected": "match"
+      "expected": "match",
+      "steps": 7
     },
     {
       "id": "named-backreference",
       "pattern": "(?<part>A)\\k<part>",
       "value": "AA",
-      "expected": "match"
+      "expected": "match",
+      "steps": 7
     },
     {
       "id": "no-unicode-flag",
       "pattern": "\\p{L}+",
       "value": "é",
-      "expected": "mismatch"
+      "expected": "mismatch",
+      "steps": 2
     },
     {
       "id": "invalid-bracket",
       "pattern": "[",
       "value": "x",
-      "expected": "invalid"
+      "expected": "invalid",
+      "steps": 0
     },
     {
       "id": "invalid-group",
       "pattern": "(?",
       "value": "x",
-      "expected": "invalid"
+      "expected": "invalid",
+      "steps": 0
     },
     {
       "id": "literal-script",
       "pattern": ".*",
       "value": "\";throw new Error();",
-      "expected": "match"
+      "expected": "match",
+      "steps": 5
     },
     {
       "id": "compile-only",
       "pattern": "a+",
       "value": null,
-      "expected": "valid"
+      "expected": "valid",
+      "steps": 0
     },
     {
       "id": "property-literal",
       "pattern": "\\p{L}+",
       "value": "p{L}",
-      "expected": "match"
+      "expected": "match",
+      "steps": 7
     },
     {
       "id": "property-in-class",
       "pattern": "[\\p{L}]",
       "value": "p",
-      "expected": "match"
+      "expected": "match",
+      "steps": 4
     },
     {
       "id": "escaped-property",
       "pattern": "\\\\p{L}",
       "value": "\\p{L}",
-      "expected": "match"
+      "expected": "match",
+      "steps": 8
     },
     {
       "id": "nonunicode-codepoint",
       "pattern": "\\u{1F600}",
       "value": "😀",
-      "expected": "mismatch"
+      "expected": "mismatch",
+      "steps": 2
     },
     {
       "id": "literal-codepoint",
       "pattern": "\\u{1F600}",
       "value": "u{1F600}",
-      "expected": "match"
+      "expected": "match",
+      "steps": 11
     },
     {
       "id": "backtracking-within-work-limit",
       "pattern": "(a+)+b",
       "value": "aaaaaaaaaaaa",
-      "expected": "mismatch"
+      "expected": "mismatch",
+      "steps": 28671
     },
     {
       "id": "trailing-backslash",
       "pattern": "a\\",
       "value": "a",
-      "expected": "invalid"
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "runaway",
+      "pattern": "(a+)+",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "runaway-nested-star",
+      "pattern": "((\\d*)+)*",
+      "value": "212112211b1",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "runaway-of-one-answer",
+      "pattern": "(a|a)*b",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "huge-exact-count",
+      "pattern": "a{99999999999}",
+      "value": "aaa",
+      "expected": "mismatch",
+      "steps": 2
+    },
+    {
+      "id": "huge-exact-count-compiles",
+      "pattern": "a{99999999999}",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "huge-least-count",
+      "pattern": "(?:ab){70000,}",
+      "value": "abab",
+      "expected": "mismatch",
+      "steps": 15
+    },
+    {
+      "id": "huge-most-count",
+      "pattern": "(?:ab){1,99999999999}",
+      "value": "abab",
+      "expected": "match",
+      "steps": 17
+    },
+    {
+      "id": "count-past-65535",
+      "pattern": "a{65536}",
+      "value": "aaa",
+      "expected": "mismatch",
+      "steps": 2
+    },
+    {
+      "id": "reversed-counts",
+      "pattern": "a{3,2}",
+      "value": "aaa",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "counts-without-a-least",
+      "pattern": "a{,2}",
+      "value": "a{,2}",
+      "expected": "match",
+      "steps": 8
+    },
+    {
+      "id": "lone-brace",
+      "pattern": "a{",
+      "value": "a{",
+      "expected": "match",
+      "steps": 5
+    },
+    {
+      "id": "count-with-nothing-to-repeat",
+      "pattern": "{2}",
+      "value": "{2}",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "quantifier-with-nothing-to-repeat",
+      "pattern": "*a",
+      "value": "a",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "double-quantifier",
+      "pattern": "a**",
+      "value": "a",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "empty-lookahead",
+      "pattern": "(?=)a",
+      "value": "a",
+      "expected": "match",
+      "steps": 6
+    },
+    {
+      "id": "empty-negative-lookahead",
+      "pattern": "(?!)a",
+      "value": "a",
+      "expected": "mismatch",
+      "steps": 3
+    },
+    {
+      "id": "lazy-inside-lookahead",
+      "pattern": "(?=(?:\\s[a-c])??)a",
+      "value": "a",
+      "expected": "match",
+      "steps": 8
+    },
+    {
+      "id": "quantified-lookahead",
+      "pattern": "(?=a)*a",
+      "value": "a",
+      "expected": "match",
+      "steps": 11
+    },
+    {
+      "id": "quantified-lookbehind",
+      "pattern": "(?<=a)*a",
+      "value": "a",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "group-with-lookbehind",
+      "pattern": "(?:(?<!1)[ab])*?",
+      "value": "ab",
+      "expected": "match",
+      "steps": 19
+    },
+    {
+      "id": "negative-lookbehind",
+      "pattern": "a(?<!b)b",
+      "value": "ab",
+      "expected": "match",
+      "steps": 7
+    },
+    {
+      "id": "lookbehind-reads-backwards",
+      "pattern": "(?<=(\\d+)(\\d+))x|12.*",
+      "value": "123",
+      "expected": "match",
+      "steps": 10
+    },
+    {
+      "id": "captures-in-lookahead",
+      "pattern": "(?=(a+))a*b\\1",
+      "value": "aabaa",
+      "expected": "match",
+      "steps": 11
+    },
+    {
+      "id": "captures-reset-each-turn",
+      "pattern": "(?:(a)|b)*\\1",
+      "value": "ab",
+      "expected": "match",
+      "steps": 26
+    },
+    {
+      "id": "escaped-wrapper",
+      "pattern": "a)|(?:b",
+      "value": "xxb",
+      "expected": "match",
+      "steps": 12
+    },
+    {
+      "id": "unclosed-wrapper",
+      "pattern": "a)",
+      "value": "a",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "octal-escape",
+      "pattern": "\\101",
+      "value": "A",
+      "expected": "match",
+      "steps": 4
+    },
+    {
+      "id": "octal-past-the-groups",
+      "pattern": "(a)\\2",
+      "value": "a\u0002",
+      "expected": "match",
+      "steps": 7
+    },
+    {
+      "id": "reference-before-its-group",
+      "pattern": "\\1(a)",
+      "value": "a",
+      "expected": "match",
+      "steps": 7
+    },
+    {
+      "id": "null-escape",
+      "pattern": "\\0",
+      "value": "\u0000",
+      "expected": "match",
+      "steps": 4
+    },
+    {
+      "id": "control-escape",
+      "pattern": "\\cJ",
+      "value": "\n",
+      "expected": "match",
+      "steps": 4
+    },
+    {
+      "id": "control-escape-without-a-letter",
+      "pattern": "\\c1",
+      "value": "\\c1",
+      "expected": "match",
+      "steps": 6
+    },
+    {
+      "id": "control-digit-in-class",
+      "pattern": "[\\c1]",
+      "value": "\u0011",
+      "expected": "match",
+      "steps": 4
+    },
+    {
+      "id": "hexadecimal-escape",
+      "pattern": "\\x41\\u0042",
+      "value": "AB",
+      "expected": "match",
+      "steps": 5
+    },
+    {
+      "id": "hexadecimal-escape-without-digits",
+      "pattern": "\\xg\\u12",
+      "value": "xgu12",
+      "expected": "match",
+      "steps": 8
+    },
+    {
+      "id": "class-with-set-in-range",
+      "pattern": "[\\d-z]+",
+      "value": "1-z",
+      "expected": "match",
+      "steps": 4
+    },
+    {
+      "id": "reversed-range",
+      "pattern": "[z-a]",
+      "value": "a",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "empty-class",
+      "pattern": "[]",
+      "value": "a",
+      "expected": "mismatch",
+      "steps": 2
+    },
+    {
+      "id": "bracket-first-in-negated-class",
+      "pattern": "[^]]",
+      "value": "a]",
+      "expected": "match",
+      "steps": 5
+    },
+    {
+      "id": "class-backspace",
+      "pattern": "[\\b]",
+      "value": "\b",
+      "expected": "match",
+      "steps": 4
+    },
+    {
+      "id": "word-edge",
+      "pattern": "a\\b-\\Bb?",
+      "value": "a-",
+      "expected": "match",
+      "steps": 8
+    },
+    {
+      "id": "name-without-groups",
+      "pattern": "\\k<n>",
+      "value": "k<n>",
+      "expected": "match",
+      "steps": 7
+    },
+    {
+      "id": "name-of-no-group",
+      "pattern": "(?<n>a)\\k<m>",
+      "value": "aa",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "name-used-twice",
+      "pattern": "(?<n>a)|(?<n>b)",
+      "value": "a",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "name-outside-ascii",
+      "pattern": "(?<é>a)",
+      "value": "a",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "inline-flags",
+      "pattern": "(?i:a)",
+      "value": "A",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "multiline-text",
+      "pattern": ".*",
+      "value": "a\nb",
+      "expected": "mismatch",
+      "steps": 4
+    },
+    {
+      "id": "line-separator",
+      "pattern": ".",
+      "value": " ",
+      "expected": "mismatch",
+      "steps": 2
+    },
+    {
+      "id": "dot-carriage-return",
+      "pattern": ".",
+      "value": "\r",
+      "expected": "mismatch",
+      "steps": 2
+    },
+    {
+      "id": "long-text",
+      "pattern": ".*",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": "match",
+      "steps": 316
+    },
+    {
+      "id": "long-text-by-word",
+      "pattern": "(?:[a-z]+ ?)*",
+      "value": "abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh ",
+      "expected": "match",
+      "steps": 2507
+    },
+    {
+      "id": "pattern-at-the-length-limit",
+      "pattern": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "pattern-past-the-length-limit",
+      "pattern": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "value": null,
+      "expected": "limit",
+      "steps": 0
+    },
+    {
+      "id": "groups-at-the-depth-limit",
+      "pattern": "((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((a))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+      "value": "a",
+      "expected": "match",
+      "steps": 500
+    },
+    {
+      "id": "groups-past-the-depth-limit",
+      "pattern": "((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((a))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+      "value": "a",
+      "expected": "limit",
+      "steps": 0
+    },
+    {
+      "id": "lone-surrogate",
+      "pattern": "[\ud83d]",
+      "value": "\ud83d",
+      "expected": "match",
+      "steps": 4
+    },
+    {
+      "id": "generated-1",
+      "pattern": "(([\\w-].){2,})*",
+      "value": "-c-cac-c-bac-b-ba ac",
+      "expected": "match",
+      "steps": 92
+    },
+    {
+      "id": "generated-2",
+      "pattern": "[a&&b]*+[^\\W\\d]\\w\\EA",
+      "value": null,
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-3",
+      "pattern": "(?:(?:ca)*[a-c]){1,3}",
+      "value": "abaccacbbba",
+      "expected": "mismatch",
+      "steps": 30
+    },
+    {
+      "id": "generated-4",
+      "pattern": "((?:(.){,2}){1,3}|([^b]?)*)",
+      "value": "",
+      "expected": "match",
+      "steps": 18
+    },
+    {
+      "id": "generated-5",
+      "pattern": "\\f#{2,}\\c1\\p{L}[\\d-a](?i)",
+      "value": "bx",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-6",
+      "pattern": " (?!{2147483647}$}",
+      "value": "_",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-7",
+      "pattern": "(((?:([ab]1){0,2}?)+?){0,2}?){2,}",
+      "value": "b1b1b1",
+      "expected": "match",
+      "steps": 154
+    },
+    {
+      "id": "generated-8",
+      "pattern": "(?:|\\/\\W",
+      "value": "abaababb",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-9",
+      "pattern": "\\u{41}(?<m>",
+      "value": " a11a ab11 ",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-10",
+      "pattern": "(?<=\\b)(?:[a-c]*?){0,2}?",
+      "value": "bcca",
+      "expected": "match",
+      "steps": 44
+    },
+    {
+      "id": "generated-11",
+      "pattern": "(?:[\\B]{1,2147483647}",
+      "value": "abaa",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-12",
+      "pattern": "((?:a){0}|(?:a{2}){1,2})",
+      "value": "aaa1",
+      "expected": "mismatch",
+      "steps": 18
+    },
+    {
+      "id": "generated-13",
+      "pattern": "😀\\z(?:\\w/",
+      "value": "babbba",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-14",
+      "pattern": "(?:[^b])+?(?:(?:(-)*){0})?",
+      "value": "acac",
+      "expected": "match",
+      "steps": 48
+    },
+    {
+      "id": "generated-15",
+      "pattern": "(?:(?:(?:ax){0,2}?1)*(1|\\W))?",
+      "value": "aaaaaa",
+      "expected": "mismatch",
+      "steps": 18
+    },
+    {
+      "id": "generated-16",
+      "pattern": "((?:[a-c]|\\-)){0,2}?(?:(1){2})*",
+      "value": "b11",
+      "expected": "match",
+      "steps": 47
+    },
+    {
+      "id": "generated-17",
+      "pattern": "((?:(\\141|\\D)){0}b+?)??",
+      "value": "bbbb",
+      "expected": "match",
+      "steps": 43
+    },
+    {
+      "id": "generated-18",
+      "pattern": "a*([\\w-]{2}|(?!\\D\\s)?\\s\\D)",
+      "value": "aaaa\na",
+      "expected": "match",
+      "steps": 17
+    },
+    {
+      "id": "generated-19",
+      "pattern": "(?:((b|((\\W){0,2}?)+?)){2}|(c)??\\1)",
+      "value": "b --",
+      "expected": "match",
+      "steps": 98
+    },
+    {
+      "id": "generated-20",
+      "pattern": "(?:((?!\\141).\\1){0}){2}",
+      "value": "",
+      "expected": "match",
+      "steps": 15
+    },
+    {
+      "id": "generated-21",
+      "pattern": "(\\u0062\\1(?<!.c)\\S)+",
+      "value": "bbb",
+      "expected": "mismatch",
+      "steps": 21
+    },
+    {
+      "id": "generated-22",
+      "pattern": "(\\b((ab)+?1)+a){2,}",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "generated-23",
+      "pattern": "??{99999999999}-+?{2147483647}",
+      "value": null,
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-24",
+      "pattern": "([\\w-]?){2,}",
+      "value": "a",
+      "expected": "match",
+      "steps": 22
+    },
+    {
+      "id": "generated-25",
+      "pattern": "((((a){,2}){1,2}|(\\W|[^\\W\\d])))+",
+      "value": "aa-a",
+      "expected": "match",
+      "steps": 101
+    },
+    {
+      "id": "generated-26",
+      "pattern": "(($){0,2}?|(?=((?<![\\w-]).|\\s))[^b])",
+      "value": "\n",
+      "expected": "match",
+      "steps": 24
+    },
+    {
+      "id": "generated-27",
+      "pattern": "#[\\-]+(?#^[\\k",
+      "value": "aaaaaaaaa",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-28",
+      "pattern": "[\\w-]((?:(\\S\\s){,2}){1,2})?",
+      "value": "ab ",
+      "expected": "mismatch",
+      "steps": 15
+    },
+    {
+      "id": "generated-29",
+      "pattern": "[\\]]+[a-]\\b(\\cA[^b]",
+      "value": null,
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-30",
+      "pattern": "(/[a-\\d][a-]\\c1[\\1]",
+      "value": null,
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-31",
+      "pattern": "(?:\\W\\-){1,3}",
+      "value": " -",
+      "expected": "match",
+      "steps": 12
+    },
+    {
+      "id": "generated-32",
+      "pattern": "{2}?é\\s\\c[[:alpha:]][\\]]",
+      "value": null,
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-33",
+      "pattern": "(((.\\d){1,3}[^b]^){2,}(?:$a)+?)?",
+      "value": "xax",
+      "expected": "mismatch",
+      "steps": 16
+    },
+    {
+      "id": "generated-34",
+      "pattern": "\\/[b-a][]\\W\\n",
+      "value": null,
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-35",
+      "pattern": "(\\B)+\\1(([\\s\\S]\\3(\\s|[\\w-])^\\3|[^b])|\\S)",
+      "value": "  a",
+      "expected": "mismatch",
+      "steps": 34
+    },
+    {
+      "id": "generated-36",
+      "pattern": "(?:(?:(?:(\\x61[^\\W\\d])+){1,2})+?|\\s{2})",
+      "value": "aaaaaababaaaaabaa",
+      "expected": "mismatch",
+      "steps": 326
+    },
+    {
+      "id": "generated-37",
+      "pattern": "(?:\\s|1+?)",
+      "value": "111",
+      "expected": "match",
+      "steps": 21
+    },
+    {
+      "id": "generated-38",
+      "pattern": "(?:([\\w-]+)?|\\W)",
+      "value": "-",
+      "expected": "match",
+      "steps": 13
+    },
+    {
+      "id": "generated-39",
+      "pattern": "(?P<n>\\z{99999999999}[a-\\d]\\Eé",
+      "value": "bccabbabbbbcaccababbabac",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-40",
+      "pattern": ")\\Q(?!{1,2147483647}",
+      "value": "1b1b aba ",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-41",
+      "pattern": "(?:a(a|[ab]a)b){1,3}",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "generated-42",
+      "pattern": "((b|[\\s\\S]))+",
+      "value": "ba",
+      "expected": "match",
+      "steps": 31
+    },
+    {
+      "id": "generated-43",
+      "pattern": "\\d(?<=(?<m>é^[(?P<n>",
+      "value": "bbb",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-44",
+      "pattern": " {2}{99999999999}",
+      "value": "ſ",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-45",
+      "pattern": "*?{99999999999}[\\-]}",
+      "value": "abxab",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-46",
+      "pattern": "\\W\\D[ab][^](\\u0062[\\w-]|\\-\\W)\\B",
+      "value": " ababa",
+      "expected": "mismatch",
+      "steps": 13
+    },
+    {
+      "id": "generated-47",
+      "pattern": "(?=(?:(?!\\S)((?<![a-c]).\\u0062[ab]){1,2})?)?\\s",
+      "value": "\n",
+      "expected": "match",
+      "steps": 22
+    },
+    {
+      "id": "generated-48",
+      "pattern": "(((?=a)[^b])*?|(?<=(\\s[ab]){0,2}?))",
+      "value": "aaaaaaaaaaa",
+      "expected": "match",
+      "steps": 141
+    },
+    {
+      "id": "generated-49",
+      "pattern": "((?:((b*)?){2,}\\1){1,2}){,2}",
+      "value": "bbbbb bbb",
+      "expected": "mismatch",
+      "steps": 24223
+    },
+    {
+      "id": "generated-50",
+      "pattern": "(?:a\\w)*",
+      "value": "a1a1a_",
+      "expected": "match",
+      "steps": 22
+    },
+    {
+      "id": "generated-51",
+      "pattern": "(?:(?=(?!(?:([a-c])??)+)?\\u0062a)1|^)",
+      "value": "1",
+      "expected": "mismatch",
+      "steps": 25
+    },
+    {
+      "id": "generated-52",
+      "pattern": "\\141\\141+?",
+      "value": "aaaaa",
+      "expected": "match",
+      "steps": 25
+    },
+    {
+      "id": "generated-53",
+      "pattern": "(?:(x1){0,2}?([ab]|x))*?(?:\\1(?:\\wa)*){0,2}?",
+      "value": "é",
+      "expected": "mismatch",
+      "steps": 23
+    },
+    {
+      "id": "generated-54",
+      "pattern": "((?:a-\\141){2}|\\S)",
+      "value": "a-aa-",
+      "expected": "mismatch",
+      "steps": 18
+    },
+    {
+      "id": "generated-55",
+      "pattern": "\\2{0,0}[-a](?!\\/.",
+      "value": "aaaabaa",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-56",
+      "pattern": "(?:(?:(\\-|[^])){2,}((\\141)+\\u0062){0})+",
+      "value": "a\n",
+      "expected": "match",
+      "steps": 41
+    },
+    {
+      "id": "generated-57",
+      "pattern": "((?:(?<![ab]\\d)\\W)+b)?",
+      "value": "aaaaaaababbbaaabaaaaaabb",
+      "expected": "mismatch",
+      "steps": 12
+    },
+    {
+      "id": "generated-58",
+      "pattern": "((?!b)|([a-c]|[^b]))",
+      "value": "cbbbbaabaabccbcccbbcbaaaabcbc",
+      "expected": "mismatch",
+      "steps": 19
+    },
+    {
+      "id": "generated-59",
+      "pattern": "[\\8]{0}[a&&b][b-a][\\b][[:alpha:]]\\k<n>",
+      "value": "bbbaaaab",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-60",
+      "pattern": "(?i:*{2}\\c1(?<m>",
+      "value": "bcccbccc",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-61",
+      "pattern": "((?![\\w-])\\D\\1){2,}",
+      "value": "  aabb-bb",
+      "expected": "mismatch",
+      "steps": 27
+    },
+    {
+      "id": "generated-62",
+      "pattern": "(?<m>\\z[\\w][.]",
+      "value": "aa",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-63",
+      "pattern": "(([\\w-])*(\\s){1,3})??",
+      "value": "a \n\n",
+      "expected": "match",
+      "steps": 42
+    },
+    {
+      "id": "generated-64",
+      "pattern": "((?=\\w)(?!cb))+",
+      "value": "a",
+      "expected": "mismatch",
+      "steps": 23
+    },
+    {
+      "id": "generated-65",
+      "pattern": "-\\d([a-c])+?",
+      "value": "-2caab",
+      "expected": "match",
+      "steps": 34
+    },
+    {
+      "id": "generated-66",
+      "pattern": ".{0}(?<!",
+      "value": "1a1b 1 11   a  a1 a1a1",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-67",
+      "pattern": "(?:(-){1,2}|(c){0})",
+      "value": "-",
+      "expected": "match",
+      "steps": 16
+    },
+    {
+      "id": "generated-68",
+      "pattern": "((?:\\u0062\\x61)+?){2,}",
+      "value": "bababababa",
+      "expected": "match",
+      "steps": 71
+    },
+    {
+      "id": "generated-69",
+      "pattern": "(?i:\\1[.]??${65536}",
+      "value": "a",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-70",
+      "pattern": "(?:(?:b)??)*?",
+      "value": "bbb",
+      "expected": "match",
+      "steps": 38
+    },
+    {
+      "id": "generated-71",
+      "pattern": "((?:[ab]b){1,3}|((xa){2,}|\\Wc))",
+      "value": "ba",
+      "expected": "mismatch",
+      "steps": 16
+    },
+    {
+      "id": "generated-72",
+      "pattern": "(1\\-\\1)*?",
+      "value": "1--1--1--",
+      "expected": "mismatch",
+      "steps": 16
+    },
+    {
+      "id": "generated-73",
+      "pattern": "(?:([^b])+){,2}",
+      "value": "1a",
+      "expected": "mismatch",
+      "steps": 20
+    },
+    {
+      "id": "generated-74",
+      "pattern": "\\141(?:$)+",
+      "value": "a",
+      "expected": "match",
+      "steps": 13
+    },
+    {
+      "id": "generated-75",
+      "pattern": "\\2+{2}?[a-\\d]\\_[\\d-a]",
+      "value": null,
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-76",
+      "pattern": "(?:(c){1,2}){1,3}",
+      "value": "cc",
+      "expected": "match",
+      "steps": 28
+    },
+    {
+      "id": "generated-77",
+      "pattern": "{0}\\8[.]\\c1[\\b][\\]]\\Q",
+      "value": "1 1a  ab  ",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-78",
+      "pattern": "((\\W-|(?<![a-c])\\-))*?\\1",
+      "value": "- --- --",
+      "expected": "mismatch",
+      "steps": 143
+    },
+    {
+      "id": "generated-79",
+      "pattern": "(?:(?:(\\s)??|(?<=[^])b))??",
+      "value": "b",
+      "expected": "mismatch",
+      "steps": 15
+    },
+    {
+      "id": "generated-80",
+      "pattern": "\\v[b-a](?=\\s\\D{,2}",
+      "value": "b",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-81",
+      "pattern": "\\d+?\\1\\1",
+      "value": "22222222",
+      "expected": "mismatch",
+      "steps": 45
+    },
+    {
+      "id": "generated-82",
+      "pattern": "[a-\\d](?P<n>(?<n>\\Z\\E\\h\\k",
+      "value": "aaaaaa",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-83",
+      "pattern": "(?:([ab][a-c]){2}\\w)??",
+      "value": "ba",
+      "expected": "mismatch",
+      "steps": 17
+    },
+    {
+      "id": "generated-84",
+      "pattern": "(?i:\\D\\x41\\Z",
+      "value": "a",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-85",
+      "pattern": "\\u0041[\\b]\\v{2,99999999999}++^{99999999999,}",
+      "value": null,
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "generated-86",
+      "pattern": "(?:((x|[a-c])c){0,2}?\\s)+",
+      "value": "aa",
+      "expected": "mismatch",
+      "steps": 15
+    },
+    {
+      "id": "generated-87",
+      "pattern": "\\u0062+?\\141*?((?:[a-c]){,2}){2,}",
+      "value": "baca",
+      "expected": "mismatch",
+      "steps": 29
+    },
+    {
+      "id": "generated-88",
+      "pattern": "[^\\W\\d](\\S*){1,2}",
+      "value": "aba",
+      "expected": "match",
+      "steps": 17
+    },
+    {
+      "id": "generated-89",
+      "pattern": "(?![^]((?<![ab])\\D|(?:[^\\W\\d]){2}))*(a\\1){1,2}",
+      "value": "aaaa",
+      "expected": "mismatch",
+      "steps": 41
+    },
+    {
+      "id": "generated-90",
+      "pattern": "((c+?){,2})+?",
+      "value": "ccccccccc",
+      "expected": "mismatch",
+      "steps": 64
+    },
+    {
+      "id": "generated-91",
+      "pattern": "((?:(?:[\\s\\S]|[^b])|[a-c]-)|\\141)",
+      "value": " ",
+      "expected": "match",
+      "steps": 12
+    },
+    {
+      "id": "generated-92",
+      "pattern": "(?<!(?<!\\u0062)c\\1((-){0,2}?|([^\\W\\d])*?))\\B",
+      "value": "",
+      "expected": "match",
+      "steps": 24
+    },
+    {
+      "id": "generated-93",
+      "pattern": "(?:(b\\s|(.)+?)|(?:\\141[\\s\\S]|(?:\\u0062){,2}))",
+      "value": "a ",
+      "expected": "match",
+      "steps": 26
+    },
+    {
+      "id": "generated-94",
+      "pattern": "((?:\\S[\\w-]){2,})*",
+      "value": "a-b-baa-aaa--",
+      "expected": "mismatch",
+      "steps": 243
+    },
+    {
+      "id": "generated-95",
+      "pattern": "((.|b)|\\b)",
+      "value": " b",
+      "expected": "mismatch",
+      "steps": 13
+    },
+    {
+      "id": "generated-96",
+      "pattern": "(b\\W(a|\\S)){1,2}",
+      "value": "b ab-a",
+      "expected": "match",
+      "steps": 29
+    },
+    {
+      "id": "generated-97",
+      "pattern": "(((?:(\\d){2,})+)?){2,}",
+      "value": "2222221",
+      "expected": "match",
+      "steps": 108
+    },
+    {
+      "id": "generated-98",
+      "pattern": "((?:\\w)+|\\D)(?=b[\\w-])a\\d",
+      "value": "aaaba1",
+      "expected": "mismatch",
+      "steps": 62
+    },
+    {
+      "id": "generated-99",
+      "pattern": "((a1)?[ab])+?",
+      "value": "b",
+      "expected": "match",
+      "steps": 16
+    },
+    {
+      "id": "generated-100",
+      "pattern": "((?:c)?)?",
+      "value": "c",
+      "expected": "match",
+      "steps": 16
+    },
+    {
+      "id": "generated-101",
+      "pattern": "(a|([ab]|(b|\\d)b))",
+      "value": "bcbbcaccb",
+      "expected": "mismatch",
+      "steps": 18
+    },
+    {
+      "id": "generated-102",
+      "pattern": "((?:(?:\\w|[a-c]))*)+?",
+      "value": "b-",
+      "expected": "mismatch",
+      "steps": 107
+    },
+    {
+      "id": "generated-103",
+      "pattern": "((?=((?:[\\s\\S]){1,2}|\\B(?:.){1,3}))b)+?",
+      "value": "cca-bb a",
+      "expected": "mismatch",
+      "steps": 22
+    },
+    {
+      "id": "generated-104",
+      "pattern": "(([\\s\\S]+?|(?:(\\-?|(\\x61c){2,})){,2})|a?)",
+      "value": "-",
+      "expected": "match",
+      "steps": 17
+    },
+    {
+      "id": "generated-105",
+      "pattern": "c{2}((?:[^]){1,3}\\2)+?c",
+      "value": "cc\naa\naaaa\naa\na\na\nc",
+      "expected": "mismatch",
+      "steps": 23
+    },
+    {
+      "id": "generated-106",
+      "pattern": "(?:(?:([ab]){,2})*?){1,3}",
+      "value": "bba",
+      "expected": "mismatch",
+      "steps": 23
+    },
+    {
+      "id": "generated-107",
+      "pattern": "([^b][ab]){1,3}",
+      "value": " acbcb",
+      "expected": "match",
+      "steps": 26
+    },
+    {
+      "id": "generated-108",
+      "pattern": "(((?<!(?!a)\\141)([a-c])*?.)??){1,3}",
+      "value": "ab",
+      "expected": "match",
+      "steps": 53
+    },
+    {
+      "id": "generated-109",
+      "pattern": "(?:\\S\\d|(?:\\x61|(-)*))",
+      "value": "-",
+      "expected": "match",
+      "steps": 19
+    },
+    {
+      "id": "generated-110",
+      "pattern": "(b(\\b){0,2}?((?:[\\s\\S][a-c]|(1){1,3}))*)+",
+      "value": "b11acbac abaa111",
+      "expected": "match",
+      "steps": 198
+    },
+    {
+      "id": "generated-111",
+      "pattern": "(((?:(b){,2}){2}){0,2}?-){0,2}?",
+      "value": "-bbbb-",
+      "expected": "mismatch",
+      "steps": 34
+    },
+    {
+      "id": "generated-112",
+      "pattern": "(?<![^b]a)(\\141){1,2}",
+      "value": "a",
+      "expected": "match",
+      "steps": 16
+    },
+    {
+      "id": "generated-113",
+      "pattern": "([\\w-]*\\1){2}",
+      "value": "-----aa--a-",
+      "expected": "match",
+      "steps": 19
+    },
+    {
+      "id": "generated-114",
+      "pattern": "(b|(?:b\\W)*)(b[ab]\\w)+",
+      "value": "aaaaabaababbbabbbaaabbbaabbbb",
+      "expected": "mismatch",
+      "steps": 14
+    },
+    {
+      "id": "generated-115",
+      "pattern": "((b|([^b]|\\d))\\B){0,2}?",
+      "value": "bccacb",
+      "expected": "mismatch",
+      "steps": 37
+    },
+    {
+      "id": "generated-116",
+      "pattern": "(?:(b){2,})+",
+      "value": "b ",
+      "expected": "mismatch",
+      "steps": 15
+    },
+    {
+      "id": "generated-117",
+      "pattern": "(?:(?:[ab]){1,2})+",
+      "value": "babaa",
+      "expected": "match",
+      "steps": 47
+    },
+    {
+      "id": "generated-118",
+      "pattern": "((^)*|a{1,3}((?:[\\w-])+?){0})\\b",
+      "value": "a",
+      "expected": "match",
+      "steps": 21
+    },
+    {
+      "id": "generated-119",
+      "pattern": "(?:\\-|\\u0062?)(?:[^b]){2}[^\\W\\d]{2,}",
+      "value": "b1cbaa",
+      "expected": "match",
+      "steps": 17
+    },
+    {
+      "id": "generated-120",
+      "pattern": "(?!([^])+\\1)(?:a){1,3}",
+      "value": "aaa",
+      "expected": "mismatch",
+      "steps": 28
+    },
+    {
+      "id": "generated-121",
+      "pattern": "(((\\d|(\\w[a-c])+?)b)*|(a(?<!x))*?)",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "generated-122",
+      "pattern": "([^\\W\\d][\\s\\S]){1,2}",
+      "value": "a b ",
+      "expected": "match",
+      "steps": 19
+    },
+    {
+      "id": "generated-123",
+      "pattern": "(\\w)+\\1\\1",
+      "value": "abaabaabaaba",
+      "expected": "mismatch",
+      "steps": 93
+    },
+    {
+      "id": "generated-124",
+      "pattern": "(\\w[\\w-]\\1){2,}",
+      "value": "_a_a1-1-a-a-b-b-",
+      "expected": "match",
+      "steps": 72
+    },
+    {
+      "id": "generated-125",
+      "pattern": "((a|(?:[ab]){1,3})\\d{2}\\1)*?",
+      "value": "a21a21a11a11a12a12",
+      "expected": "match",
+      "steps": 83
+    },
+    {
+      "id": "generated-126",
+      "pattern": "((?:(b|\\s)1)+?|(?:(?:bb)*?b){1,3})",
+      "value": "baxbbba",
+      "expected": "mismatch",
+      "steps": 32
+    },
+    {
+      "id": "generated-127",
+      "pattern": "((a+((?:\\-|a)){,2})*|[\\w-])",
+      "value": "a",
+      "expected": "match",
+      "steps": 19
+    },
+    {
+      "id": "generated-128",
+      "pattern": "(?:([ab]?){1,3}|[^b])",
+      "value": "c",
+      "expected": "match",
+      "steps": 20
+    },
+    {
+      "id": "generated-129",
+      "pattern": "((b\\3\\-|[a-c])|\\s{1,3})",
+      "value": "bb-",
+      "expected": "mismatch",
+      "steps": 13
+    },
+    {
+      "id": "generated-130",
+      "pattern": "(((?:\\d[^b])*?\\w)+|((?!1)\\s)?)",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "generated-131",
+      "pattern": "((a\\2)+|[\\s\\S])",
+      "value": "a",
+      "expected": "match",
+      "steps": 19
+    },
+    {
+      "id": "generated-132",
+      "pattern": "(?=[^b]{1,3})+\\d(\\x61)*",
+      "value": "a",
+      "expected": "mismatch",
+      "steps": 15
+    },
+    {
+      "id": "generated-133",
+      "pattern": "\\d]{99999999999,}\\n",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "generated-134",
+      "pattern": "(?:((?!b)[\\w-]){1,3})?",
+      "value": "a",
+      "expected": "match",
+      "steps": 23
+    },
+    {
+      "id": "generated-135",
+      "pattern": "((((?:^){,2})+)+|[^\\W\\d]{1,3})\\1",
+      "value": "bb",
+      "expected": "match",
+      "steps": 20
+    },
+    {
+      "id": "generated-136",
+      "pattern": "(a(([ab][^b]){0,2}?b)??)+",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "generated-137",
+      "pattern": "((?:\\-){1,2})+?",
+      "value": "-",
+      "expected": "match",
+      "steps": 18
+    },
+    {
+      "id": "generated-138",
+      "pattern": "((c{1,3}){0,2}?)+?",
+      "value": "cccccc",
+      "expected": "match",
+      "steps": 44
+    },
+    {
+      "id": "generated-139",
+      "pattern": "(?:([^\\W\\d])?){1,3}\\1",
+      "value": "",
+      "expected": "match",
+      "steps": 21
+    },
+    {
+      "id": "generated-140",
+      "pattern": "(?:\\Sb)+",
+      "value": "abababbb",
+      "expected": "match",
+      "steps": 27
+    },
+    {
+      "id": "generated-141",
+      "pattern": "((?:\\B|(?:[^]\\x61){1,3}(?:\\D|a)\\2)\\1){1,2}",
+      "value": "\naaa\naaa",
+      "expected": "mismatch",
+      "steps": 89
+    },
+    {
+      "id": "generated-142",
+      "pattern": "(\\-)+($([ab])?(?<![a-c])b|\\s)\\x61",
+      "value": "----\na",
+      "expected": "match",
+      "steps": 38
+    },
+    {
+      "id": "generated-143",
+      "pattern": "((?:x[a-c])?(?<=1b)(?<!bb)){1,3}",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "generated-144",
+      "pattern": "(?:(?:c{2}){0,2}?){2}1*?",
+      "value": "cccc11111",
+      "expected": "match",
+      "steps": 64
+    },
+    {
+      "id": "generated-145",
+      "pattern": "(\\w+(a)+?)?",
+      "value": "_1_1baa",
+      "expected": "match",
+      "steps": 24
+    },
+    {
+      "id": "generated-146",
+      "pattern": "((\\-)*){1,3}",
+      "value": "---",
+      "expected": "match",
+      "steps": 42
+    },
+    {
+      "id": "generated-147",
+      "pattern": "(?:[^]|(?:[a-c])*)",
+      "value": "aa",
+      "expected": "match",
+      "steps": 19
+    },
+    {
+      "id": "generated-148",
+      "pattern": "(c[^]){2,}",
+      "value": "cacac\n",
+      "expected": "match",
+      "steps": 29
+    },
+    {
+      "id": "generated-149",
+      "pattern": "(((a[^b]|([ab]|[a-c]))\\s)*((?<=[a-c])b)*){2}",
+      "value": "b",
+      "expected": "mismatch",
+      "steps": 62
+    },
+    {
+      "id": "generated-150",
+      "pattern": "(?=((1a)*?\\w){2,})",
+      "value": "abbbbaabaa",
+      "expected": "mismatch",
+      "steps": 94
+    },
+    {
+      "id": "generated-151",
+      "pattern": "(-\\w{2})*",
+      "value": "-bb-_b-ab",
+      "expected": "match",
+      "steps": 29
+    },
+    {
+      "id": "generated-152",
+      "pattern": "((\\d)?\\B[\\w-]\\2\\d\\2\\1){2,}",
+      "value": "2aa112aa-1--22--22",
+      "expected": "mismatch",
+      "steps": 17
+    },
+    {
+      "id": "generated-153",
+      "pattern": ".{1,3}(?:c)*?\\1",
+      "value": "abcabc",
+      "expected": "mismatch",
+      "steps": 22
+    },
+    {
+      "id": "generated-154",
+      "pattern": "([ab]b.(?:x\\W)+?|((\\dc){2,}(?:[ab]1){2}\\W)??)",
+      "value": "b",
+      "expected": "mismatch",
+      "steps": 16
+    },
+    {
+      "id": "generated-155",
+      "pattern": "(?!((\\141[\\s\\S]|(?:\\W){0})){2})(?!(\\x61[^])??)1",
+      "value": "b1",
+      "expected": "mismatch",
+      "steps": 27
+    },
+    {
+      "id": "generated-156",
+      "pattern": "(((?:[a-c]?)*?){0})+(([\\s\\S]){2,}){0}.-\\S",
+      "value": "c-a",
+      "expected": "match",
+      "steps": 23
+    },
+    {
+      "id": "generated-157",
+      "pattern": "(?:b|((\\141){0,2}?){0,2}?)",
+      "value": "aa",
+      "expected": "match",
+      "steps": 39
+    },
+    {
+      "id": "generated-158",
+      "pattern": "((\\s{2,}|\\B)){0,2}?\\x61",
+      "value": " \n\na",
+      "expected": "match",
+      "steps": 17
+    },
+    {
+      "id": "generated-159",
+      "pattern": "((\\s|\\d)){0}[\\s\\S]*?",
+      "value": " a   ",
+      "expected": "match",
+      "steps": 32
+    },
+    {
+      "id": "generated-160",
+      "pattern": "((?:\\u0062)+?|(b){0,2}?)",
+      "value": "b",
+      "expected": "match",
+      "steps": 13
+    },
+    {
+      "id": "generated-161",
+      "pattern": "(b{1,3}){2,}",
+      "value": "bbb",
+      "expected": "match",
+      "steps": 26
+    },
+    {
+      "id": "generated-162",
+      "pattern": "((?:[ab]|a))+?",
+      "value": "abaa",
+      "expected": "match",
+      "steps": 40
+    },
+    {
+      "id": "generated-163",
+      "pattern": "(-|(?:(?:(?:1){1,2}){0})+)1+",
+      "value": "111",
+      "expected": "match",
+      "steps": 19
+    },
+    {
+      "id": "generated-164",
+      "pattern": "c(?:(?:[^b]){1,2}|(?:\\x61)*?).1\\1",
+      "value": "caac1c1",
+      "expected": "mismatch",
+      "steps": 39
+    },
+    {
+      "id": "generated-165",
+      "pattern": "(((c1)+\\w)?(?:(\\w|\\d)[a-c]){2})*?",
+      "value": "bbaaabbbbbab",
+      "expected": "match",
+      "steps": 110
+    },
+    {
+      "id": "generated-166",
+      "pattern": "\\x61+?\\d[ab]\\1(?:(?:b){0,2}?){2,}1",
+      "value": "a1a1abb1",
+      "expected": "mismatch",
+      "steps": 12
+    },
+    {
+      "id": "generated-167",
+      "pattern": "(((a?.){,2})??|(\\-)+?)",
+      "value": "---",
+      "expected": "match",
+      "steps": 42
+    },
+    {
+      "id": "generated-168",
+      "pattern": "(?=[ab])+(?:\\x61){1,2}\\1",
+      "value": "aaaa",
+      "expected": "mismatch",
+      "steps": 26
+    },
+    {
+      "id": "generated-169",
+      "pattern": "(?:(?:[^b].){0,2}?[a-c]){2,}",
+      "value": "1bb1b1 bba",
+      "expected": "match",
+      "steps": 53
+    },
+    {
+      "id": "generated-170",
+      "pattern": "((\\D)+?){1,3}\\w",
+      "value": "aaa b",
+      "expected": "match",
+      "steps": 55
+    },
+    {
+      "id": "generated-171",
+      "pattern": "(?=(?:b\\s\\1){2})((.){1,2}|a)[a-c]",
+      "value": "b ",
+      "expected": "mismatch",
+      "steps": 12
+    },
+    {
+      "id": "generated-172",
+      "pattern": "(?:-){1,3}",
+      "value": "---",
+      "expected": "match",
+      "steps": 17
+    },
+    {
+      "id": "generated-173",
+      "pattern": "\\w+?(?<=[\\w-])\\S",
+      "value": "a1bb_ a",
+      "expected": "mismatch",
+      "steps": 49
+    },
+    {
+      "id": "generated-174",
+      "pattern": "([\\w-]+?){2,}\\b",
+      "value": "aaa-aa-",
+      "expected": "mismatch",
+      "steps": 1821
+    },
+    {
+      "id": "generated-175",
+      "pattern": "(?:a){2}\\141.",
+      "value": "aaab",
+      "expected": "match",
+      "steps": 15
+    },
+    {
+      "id": "generated-176",
+      "pattern": "((?:\\-{1,3}|[\\w-]*?))+?",
+      "value": "---aa-aa-",
+      "expected": "match",
+      "steps": 95
+    },
+    {
+      "id": "generated-177",
+      "pattern": "((?:(?:\\Sa){1,3}1|\\-)){1,3}",
+      "value": "1a1-",
+      "expected": "match",
+      "steps": 43
+    },
+    {
+      "id": "generated-178",
+      "pattern": "([a-c](?![^b])){1,3}",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "generated-179",
+      "pattern": "[\\w-]\\S*?",
+      "value": "abaabb",
+      "expected": "match",
+      "steps": 31
+    },
+    {
+      "id": "generated-180",
+      "pattern": "((?<=(?=(\\w)+)(b){0,2}?).?){1,3}",
+      "value": "c",
+      "expected": "match",
+      "steps": 42
+    },
+    {
+      "id": "generated-181",
+      "pattern": "(?:a|\\W+?\\1(?:c){2})",
+      "value": " - -cc",
+      "expected": "mismatch",
+      "steps": 27
+    },
+    {
+      "id": "generated-182",
+      "pattern": "(.(?:(\\db){0,2}?\\s){0,2}?){2,}",
+      "value": "ſ",
+      "expected": "mismatch",
+      "steps": 21
+    },
+    {
+      "id": "generated-183",
+      "pattern": "(\\d)+?(\\W|1)",
+      "value": "21",
+      "expected": "match",
+      "steps": 16
+    },
+    {
+      "id": "generated-184",
+      "pattern": "((b)*?ac)?(?:\\B|(?:[a-c]|[\\w-])(1)?)\\1",
+      "value": "bbbacbbbac",
+      "expected": "match",
+      "steps": 39
+    },
+    {
+      "id": "generated-185",
+      "pattern": "(?:(b|(\\W|\\w))[a-c]b)+?",
+      "value": "aaa",
+      "expected": "mismatch",
+      "steps": 15
+    },
+    {
+      "id": "generated-186",
+      "pattern": "([a-c]){1,2}\\b([^b]|\\s)a\\S.((([^b])+){,2})*?",
+      "value": "b aacab1a1cc1a",
+      "expected": "mismatch",
+      "steps": 64
+    },
+    {
+      "id": "generated-187",
+      "pattern": ".+\\-b\\w{2,}",
+      "value": "cab-baa11",
+      "expected": "match",
+      "steps": 13
+    },
+    {
+      "id": "generated-188",
+      "pattern": "(\\W)??\\S{2,}",
+      "value": " b-b",
+      "expected": "match",
+      "steps": 13
+    },
+    {
+      "id": "generated-189",
+      "pattern": "((?:(\\W*)*?|(\\B)*)|[\\s\\S])",
+      "value": " ",
+      "expected": "match",
+      "steps": 21
+    },
+    {
+      "id": "generated-190",
+      "pattern": "((\\-b)*?\\1|[ab]\\x61?)",
+      "value": "b",
+      "expected": "match",
+      "steps": 17
+    },
+    {
+      "id": "generated-191",
+      "pattern": "(?=b*)([^]|\\d)1",
+      "value": "a1",
+      "expected": "match",
+      "steps": 12
+    },
+    {
+      "id": "generated-192",
+      "pattern": "^(?:\\w)*?",
+      "value": "ba1",
+      "expected": "match",
+      "steps": 21
+    },
+    {
+      "id": "generated-193",
+      "pattern": "(\\u0062?)+",
+      "value": "bb",
+      "expected": "match",
+      "steps": 22
+    },
+    {
+      "id": "generated-194",
+      "pattern": "((((?:a){0}[^b]*){,2}|(?:(?:b){2,}\\w\\2){2}))?",
+      "value": "bbb__bbbbaa",
+      "expected": "mismatch",
+      "steps": 51
+    },
+    {
+      "id": "generated-195",
+      "pattern": "(^[a-c]){2,}b{2,}((?:b|[\\s\\S])(c){2})+c",
+      "value": "ccbbbbbccc",
+      "expected": "mismatch",
+      "steps": 13
+    },
+    {
+      "id": "generated-196",
+      "pattern": "((?:1|(\\W\\3){2,})(b){0,2}?|[^b])",
+      "value": "1",
+      "expected": "match",
+      "steps": 12
+    },
+    {
+      "id": "generated-197",
+      "pattern": "(1|(?:(\\D)+?|\\d\\141))",
+      "value": " aaa",
+      "expected": "match",
+      "steps": 44
+    },
+    {
+      "id": "generated-198",
+      "pattern": "(?:c|(?:\\-)*?)",
+      "value": "-",
+      "expected": "match",
+      "steps": 12
+    },
+    {
+      "id": "generated-199",
+      "pattern": "(?:(\\u0062\\S|((\\W+|(1){2,}))+)|[^b])",
+      "value": "111",
+      "expected": "match",
+      "steps": 53
+    },
+    {
+      "id": "generated-200",
+      "pattern": "(([ab]){0,2}?|(\\Wa){2,})",
+      "value": " a--a-a",
+      "expected": "mismatch",
+      "steps": 24
+    },
+    {
+      "id": "generated-201",
+      "pattern": "((?:\\s)*?|ab)",
+      "value": "\n ",
+      "expected": "match",
+      "steps": 23
+    },
+    {
+      "id": "generated-202",
+      "pattern": "((^){0,2}?){2}",
+      "value": "",
+      "expected": "match",
+      "steps": 19
+    },
+    {
+      "id": "generated-203",
+      "pattern": "(?:[^b]|(\\w){1,3})",
+      "value": "a11",
+      "expected": "match",
+      "steps": 27
+    },
+    {
+      "id": "generated-204",
+      "pattern": "(?<=((?!\\S)[\\w-])*?\\1)([^b]){0,2}?\\2\\d+?",
+      "value": "11",
+      "expected": "match",
+      "steps": 22
+    },
+    {
+      "id": "generated-205",
+      "pattern": "(([^\\W\\d]|b)){1,2}",
+      "value": "bb",
+      "expected": "match",
+      "steps": 25
+    },
+    {
+      "id": "generated-206",
+      "pattern": "(?:(?:cc){1,3}x){0,2}?\\s(([^b][^b]){2}1)*?",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "generated-207",
+      "pattern": "(?:(\\d){,2})?((1){1,2})*?",
+      "value": "2 11",
+      "expected": "mismatch",
+      "steps": 18
+    },
+    {
+      "id": "generated-208",
+      "pattern": "(\\x61){0}(\\D)*(?![\\s\\S])\\Wc",
+      "value": "aa c",
+      "expected": "mismatch",
+      "steps": 47
+    },
+    {
+      "id": "generated-209",
+      "pattern": "(?<!((?:\\s){0,2}?\\2){1,2}\\D*?)\\b",
+      "value": "",
+      "expected": "mismatch",
+      "steps": 12
+    },
+    {
+      "id": "generated-210",
+      "pattern": "((?:[^]*?)?){2}",
+      "value": "\n\n",
+      "expected": "match",
+      "steps": 39
+    },
+    {
+      "id": "generated-211",
+      "pattern": "(?!(\\d|[^\\W\\d]))*(?<=-)[a-c]",
+      "value": "a",
+      "expected": "mismatch",
+      "steps": 13
+    },
+    {
+      "id": "generated-212",
+      "pattern": "(([\\s\\S])??)*",
+      "value": " ",
+      "expected": "match",
+      "steps": 29
+    },
+    {
+      "id": "generated-213",
+      "pattern": "((?:(?!a)\\141\\1)??)?",
+      "value": "aa",
+      "expected": "mismatch",
+      "steps": 14
+    },
+    {
+      "id": "generated-214",
+      "pattern": "(b[ab](?:[a-c]){0}b[ab])?",
+      "value": "bbba",
+      "expected": "match",
+      "steps": 16
+    },
+    {
+      "id": "generated-215",
+      "pattern": "(((?:\\W+?){2}){2}|-(\\w|[a-c][\\s\\S]))",
+      "value": "-1",
+      "expected": "match",
+      "steps": 34
+    },
+    {
+      "id": "generated-216",
+      "pattern": "(b(b){1,3})??",
+      "value": "bbb",
+      "expected": "match",
+      "steps": 29
+    },
+    {
+      "id": "generated-217",
+      "pattern": "\\v\\8{&\\cA",
+      "value": null,
+      "expected": "valid",
+      "steps": 0
+    },
+    {
+      "id": "generated-218",
+      "pattern": "(?:(?:(a)*){0,2}?)??",
+      "value": "-aa",
+      "expected": "mismatch",
+      "steps": 15
+    },
+    {
+      "id": "generated-219",
+      "pattern": "(?:(?:[ab]){2,})+?",
+      "value": "aabbbbaa",
+      "expected": "match",
+      "steps": 44
+    },
+    {
+      "id": "generated-220",
+      "pattern": "(((b|\\x61)|[\\s\\S]b)|(?:\\s\\141|(?:c|[^b])))",
+      "value": "1",
+      "expected": "match",
+      "steps": 19
+    },
+    {
+      "id": "generated-221",
+      "pattern": "(([a-c]|\\s)|(ax){2})",
+      "value": "abb",
+      "expected": "mismatch",
+      "steps": 18
+    },
+    {
+      "id": "generated-222",
+      "pattern": "(?:((\\-){0}){2,}){2}",
+      "value": "",
+      "expected": "match",
+      "steps": 55
+    },
+    {
+      "id": "generated-223",
+      "pattern": "(((a|\\W)|[a-c])|bb[ab]\\w)",
+      "value": "abacacaa",
+      "expected": "mismatch",
+      "steps": 22
+    },
+    {
+      "id": "generated-224",
+      "pattern": "(?!((?=\\w)x)??\\w[^b](a|\\d))",
+      "value": "abaxxaxaba",
+      "expected": "mismatch",
+      "steps": 13
+    },
+    {
+      "id": "generated-225",
+      "pattern": "(?:(\\u0062){1,3}){,2}",
+      "value": "b",
+      "expected": "mismatch",
+      "steps": 13
+    },
+    {
+      "id": "generated-226",
+      "pattern": "(\\Wc\\1)+(?!(\\u0062){0,2}?)(a|-)\\1[\\w-]{2}",
+      "value": "-c-c c c c caaa-",
+      "expected": "mismatch",
+      "steps": 78
+    },
+    {
+      "id": "generated-227",
+      "pattern": "(?:(?:(a[ab]){0,2}?[ab]){0,2}?a)+",
+      "value": "cbb",
+      "expected": "mismatch",
+      "steps": 14
+    },
+    {
+      "id": "generated-228",
+      "pattern": "(((c[a-c]){2}b){2,}|a)(?<!x)",
+      "value": "_",
+      "expected": "mismatch",
+      "steps": 13
+    },
+    {
+      "id": "generated-229",
+      "pattern": "(?!(?<=(([a-c]){1,2})+?)[a-c]\\2)\\s1\\1",
+      "value": " 11 1",
+      "expected": "mismatch",
+      "steps": 16
+    },
+    {
+      "id": "generated-230",
+      "pattern": "((?=([^]\\u0062)*)((?<=\\w)-){1,3}){2,}",
+      "value": "ab---",
+      "expected": "mismatch",
+      "steps": 26
+    },
+    {
+      "id": "generated-231",
+      "pattern": "((bc){1,3})*?(?:\\-\\2\\1){2,}(\\d{2})*",
+      "value": "bcbcbcbcbcbc------------111122",
+      "expected": "mismatch",
+      "steps": 1085
+    },
+    {
+      "id": "generated-232",
+      "pattern": "(\\x61){2}\\b",
+      "value": "a ",
+      "expected": "mismatch",
+      "steps": 12
+    },
+    {
+      "id": "generated-233",
+      "pattern": "((?:[ab]([ab])?){,2}((([^\\W\\d])*?)??){0,2}?)+?",
+      "value": "aabbbabbab abbaaa",
+      "expected": "mismatch",
+      "steps": 16
+    },
+    {
+      "id": "generated-234",
+      "pattern": "(c){1,2}[^b]\\w\\1",
+      "value": "cabcab",
+      "expected": "mismatch",
+      "steps": 16
+    },
+    {
+      "id": "generated-235",
+      "pattern": "\\d(?:(?:[\\s\\S])+?\\1|(?:b)+?)",
+      "value": "1  ",
+      "expected": "mismatch",
+      "steps": 21
+    },
+    {
+      "id": "generated-236",
+      "pattern": "\\w((?:([ab]+){,2}(a){2}\\3)+?)?",
+      "value": "_abaa-aaabaaaaa",
+      "expected": "mismatch",
+      "steps": 20
+    },
+    {
+      "id": "generated-237",
+      "pattern": "(?:(?:\\s|[^])){0,2}?((?<!a)[\\w-]){2,}",
+      "value": " aaa-",
+      "expected": "mismatch",
+      "steps": 75
+    },
+    {
+      "id": "generated-238",
+      "pattern": "[\\s\\S]?b*?",
+      "value": "b1bbb",
+      "expected": "mismatch",
+      "steps": 17
+    },
+    {
+      "id": "generated-239",
+      "pattern": "((?<!b)\\1(?:\\d\\w)??)*",
+      "value": "b11111",
+      "expected": "mismatch",
+      "steps": 15
+    },
+    {
+      "id": "generated-240",
+      "pattern": "((?:b{2})?){2}",
+      "value": "bbb ",
+      "expected": "mismatch",
+      "steps": 43
+    },
+    {
+      "id": "generated-241",
+      "pattern": "((\\D+?)+){2,}",
+      "value": "aa b aaa  aa1aaab abaabbaaa  ",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-242",
+      "pattern": "((?:(c){1,2})*?((a)*?)??)+?",
+      "value": "ccccccccacccc1ccc",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-243",
+      "pattern": "(?:-{1,3}|((?:(?:b){1,2})*)*?)",
+      "value": "bbbbbbbbbbbbbb-b",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-244",
+      "pattern": "(?:(?:((?:[\\w-])+?){1,3}){2,}){,2}",
+      "value": "a-aaaaaa-aa-aaaa--a---",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-245",
+      "pattern": "[^\\W\\d](?<=(\\141|((a){1,3})*?))((c)??\\W*)*\\4",
+      "value": "ac ----c   -cc ----c   -c",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-246",
+      "pattern": "c*((\\d*?)+){2,}",
+      "value": "2112221222222222a2212",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-247",
+      "pattern": "\\S((\\u0062{1,3})+?)+\\-\\1",
+      "value": "abbbbbbbbbbbbb-abbbbbbbbbbbbb-",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-248",
+      "pattern": "(?:\\s*?)*?\\1",
+      "value": "  \n\n  \n\n   \n\n  \n\n ",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-249",
+      "pattern": "(c{2,}\\1(?:(b{1,3}){2,}){2,}){,2}",
+      "value": "ccccccccbbbbbbbbbbbbbbbbbb",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-250",
+      "pattern": "(?:\\W+){2,}\\1",
+      "value": "-- - - -  - -- -- - - -  - -- ",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-251",
+      "pattern": "(((?:b)*)+)*",
+      "value": "bbbbbbbbbbbbbbbbbbbbbb1bb",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-252",
+      "pattern": "(?:(?:-+?){1,3}){1,3}",
+      "value": "--------------b----",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-253",
+      "pattern": "(([a-c]*)+((\\x61){1,3}|b)[^b][\\s\\S]\\S)*?$",
+      "value": "aabcaacaaaa bacabccbcbb cab",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-254",
+      "pattern": "(((\\w|\\D\\4)(?:(\\D)+)*$){,2})*?",
+      "value": "bb  b  a  a bbaa ",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-255",
+      "pattern": "(((?:\\w|\\D)(?:[^\\W\\d])?){2,}.){2}^\\3",
+      "value": "_b1bb_aababb",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-256",
+      "pattern": "(?:((?:-+?)*){,2})+",
+      "value": "------------------",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-257",
+      "pattern": "((([^]\\s){0}\\d)*?)+\\1",
+      "value": "2211222122112221",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-258",
+      "pattern": "(?:(?:(?:a{1,3})+?|(((\\d){0,2}?){2,})+?)){,2}",
+      "value": "11121111-12",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-259",
+      "pattern": "(([ab][^]|(?:c)??)[^\\W\\d](.){0,2}?)+?\\1",
+      "value": "aabbccabab\naaabbccabab\na",
+      "expected": "limit",
+      "steps": 1000001
+    },
+    {
+      "id": "generated-260",
+      "pattern": "(?:(?:((?:(?=(b){0})([a-c])+)*?)+){1,3}){,2}",
+      "value": "accaabaaccbbaacca",
+      "expected": "limit",
+      "steps": 1000001
     }
   ]
 }
