@@ -26,7 +26,11 @@ final class FieldValueValidation {
     if (c.has("defaultValue") && !c.get("defaultValue").isNull()) {
       JsonNode value = c.get("defaultValue");
       String valuePath = path + "/_valueConstraints/defaultValue";
-      if (FieldValuePolicy.isControlled(schema)) {
+      boolean term = value.has("termUri");
+      if (term && !FieldValuePolicy.takesTermDefault(schema))
+        report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, valuePath,
+            "Only a controlled-term field takes a term as its default value."));
+      else if (term || FieldValuePolicy.isControlled(schema)) {
         if (!value.isObject() || !value.path("termUri").isTextual() || value.path("termUri").asText().isEmpty()
             || !value.path("rdfs:label").isTextual() || value.path("rdfs:label").asText().isEmpty())
           report.addFinding(new ValidationFinding("controlledStructure", STRUCTURAL, valuePath,

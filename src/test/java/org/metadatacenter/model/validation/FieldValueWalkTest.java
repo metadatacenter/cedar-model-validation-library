@@ -91,6 +91,36 @@ class FieldValueWalkTest {
     assertEquals(Set.of("semanticNotChecked"), codes(schema(field)));
   }
 
+  /** The meta-schema admits a term as the default of any field, so only this walk can say where one belongs. */
+  @Test void aTermDefaultBelongsOnlyToAControlledTermField() throws Exception {
+    String literal = "{'@value': {'type': ['string', 'null']}}", iri = "{'@id': {'type': 'string', 'format': 'uri'}}";
+    String noTerms = "'ontologies': [], 'branches': [], 'classes': [], 'valueSets': [], ";
+    for (String input : List.of("textfield", "textarea", "email", "phone-number", "numeric", "temporal", "radio", "checkbox",
+        "list", "attribute-value"))
+      for (String constraints : List.of("", noTerms))
+        assertMisplacedTerm(input, constraints, literal);
+    for (String input : List.of("link", "ext-orcid", "ext-ror", "ext-doi"))
+      for (String constraints : List.of("", noTerms))
+        assertMisplacedTerm(input, constraints, iri);
+  }
+
+  private static void assertMisplacedTerm(String input, String constraints, String properties) throws Exception {
+    var report = schema(json("{'_ui': {'inputType': '" + input + "'}, '_valueConstraints': {'numberType': 'xsd:decimal', "
+        + constraints + "'defaultValue': {'termUri': 'https://example.org/t', 'rdfs:label': 'Label'}}, 'properties': "
+        + properties + "}"));
+    assertEquals(Set.of("/_valueConstraints/defaultValue"), paths(report, "valueShape"), input + " " + constraints);
+    assertFalse(report.isValid(), input);
+  }
+
+  /** A field awaiting its first term constraint still stores terms, and its default names one. */
+  @Test void aControlledTermFieldTakesATermDefaultBeforeItHasAConstraint() throws Exception {
+    String field = "{'_ui': {'inputType': 'textfield'}, '_valueConstraints': {'defaultValue': %s},"
+        + " 'properties': {'@id': {'type': 'string', 'format': 'uri'}}}";
+    assertTrue(schema(json(field.formatted("{'termUri': 'https://example.org/t', 'rdfs:label': 'Label'}"))).getFindings().isEmpty());
+    assertEquals(Set.of("controlledStructure"),
+        codes(schema(json(field.formatted("{'termUri': 'https://example.org/t', 'rdfs:label': ''}")))));
+  }
+
   @Test void aLiteralDefaultIsCheckedWhetherItIsTextOrANumber() throws Exception {
     var numeric = json("{'_ui': {'inputType': 'numeric'}, '_valueConstraints': {'numberType': 'xsd:int',"
         + " 'maxValue': 10, 'defaultValue': 11}}");
