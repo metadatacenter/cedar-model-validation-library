@@ -114,7 +114,9 @@ public final class RdfConverter {
     if (!TermProvenancePolicy.KEYS.contains(key)) return false;
     if (scope.definitions.containsKey(key) && (key.equals("version") ? !node.get(key).isObject() : !node.get(key).isTextual())) return false;
     if (node.has("@context") || node.has("@value") || !node.path("@id").isTextual()) return false;
-    return schema == null || TermProvenancePolicy.isIriValuedField(schema);
+    // A caller can omit the template, pass JSON null, or supply a template without this field.
+    // In each case only the value itself can identify term provenance.
+    return schema == null || schema.isNull() || schema.isMissingNode() || TermProvenancePolicy.isIriValuedField(schema);
   }
 
   private static boolean needsAlias(String term, JsonNode definition, Set<String> prefixes) {

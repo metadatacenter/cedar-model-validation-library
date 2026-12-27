@@ -83,6 +83,19 @@ class RdfConverterTest {
     assertEquals(expected, dataset(RdfConverter.toTurtle(MAPPER.readTree(ANNOTATED))));
   }
 
+  @Test void optionalTemplateDoesNotChangeTermProvenance() throws Exception {
+    var source = MAPPER.readTree("""
+        {"@context":{"Disease":"urn:disease"}, "@id":"urn:i",
+         "Disease":{"@id":"urn:term","sourceSystem":"bioportal","version":{"id":"v1"}}}
+        """);
+    var expected = "<urn:i> <urn:disease> <urn:term> .\n";
+    assertEquals(expected, RdfConverter.toNQuads(source));
+    for (var schema : List.of(MAPPER.nullNode(), MAPPER.readTree("{\"properties\":{}}"))) {
+      assertEquals(expected, RdfConverter.toNQuads(source, schema));
+      assertEquals(expected, RdfConverter.toTurtle(source, schema));
+    }
+  }
+
   @Test void schemaAnnotationsBelongToTheirDefinitions() throws Exception {
     var schema = MAPPER.readTree("""
         {"@id":"urn:template", "@context":{"_annotations":"@nest","@language":"fr"},
