@@ -66,6 +66,78 @@ class RdfConverterTest {
     assertTrue(new JsonLdDocument(source).asRdf().contains("\"120\"^^<http://www.w3.org/2001/XMLSchema#double>"));
   }
 
+  private static final String ANNOTATED = """
+      {"@context":{"rdfs":"http://www.w3.org/2000/01/rdf-schema#","_annotations":"@nest"},
+       "@id":"https://example.org/i",
+       "_annotations":{
+         "https://datacite.com/doi":{"@id":"https://doi.org/10.82658/8vc1-abcd"},
+         "http://www.w3.org/2000/01/rdf-schema#comment":{"@value":"reviewed"}}}
+      """;
+
+  @Test void nestedAnnotationsWithIriKeysExpandOnTheNode() throws Exception {
+    var expected = dataset("""
+        <https://example.org/i> <https://datacite.com/doi> <https://doi.org/10.82658/8vc1-abcd> .
+        <https://example.org/i> <http://www.w3.org/2000/01/rdf-schema#comment> "reviewed" .
+        """);
+    assertEquals(expected, dataset(RdfConverter.toNQuads(MAPPER.readTree(ANNOTATED))));
+    assertEquals(expected, dataset(RdfConverter.toTurtle(MAPPER.readTree(ANNOTATED))));
+  }
+
+  @Test void schemaAnnotationsBelongToTheirDefinitions() throws Exception {
+    var schema = MAPPER.readTree("""
+        {"@id":"urn:template", "@context":{"_annotations":"@nest","@language":"fr"},
+         "_annotations":{"urn:note":{"@value":"root"}},
+         "properties":{"_annotations":{"type":"object"},
+           "properties":{"type":"array","items":{"@id":"urn:element","@context":{"_annotations":"@nest"},
+             "_annotations":{"urn:link":{"@id":"urn:target"}},
+             "properties":{"Static":{"@id":"urn:field","@context":{"_annotations":"@nest"},
+               "_annotations":{"urn:note":{"@value":"field"}}}}}}}}
+        """);
+    var graph = RdfConverter.schemaAnnotationGraph(schema);
+    var expected = dataset("""
+        <urn:template> <urn:note> "root" .
+        <urn:element> <urn:link> <urn:target> .
+        <urn:field> <urn:note> "field" .
+        """);
+    assertEquals(expected, dataset(RdfConverter.toNQuads(graph)));
+    assertEquals(expected, dataset(RdfConverter.toTurtle(graph)));
+    ((com.fasterxml.jackson.databind.node.ObjectNode) schema.at("/properties/properties/items")).remove("@context");
+    assertThrows(IllegalArgumentException.class, () -> RdfConverter.schemaAnnotationGraph(schema));
+  }
+
+  @Test void emptyAnnotationsNeedNoNesting() throws Exception {
+    var source = MAPPER.readTree("""
+        {"@context":{"A":"https://example.org/a"}, "@id":"https://example.org/i", "_annotations":{}, "A":{"@value":"x"}}
+        """);
+    assertEquals("<https://example.org/i> <https://example.org/a> \"x\" .\n", RdfConverter.toNQuads(source));
+  }
+
+  @Test void annotationsWithoutNestingAreRefused() throws Exception {
+    var missing = (com.fasterxml.jackson.databind.node.ObjectNode) MAPPER.readTree(ANNOTATED);
+    ((com.fasterxml.jackson.databind.node.ObjectNode) missing.get("@context")).remove("_annotations");
+    var refusal = assertThrows(IllegalArgumentException.class, () -> RdfConverter.toNQuads(missing));
+    assertEquals("@context must map _annotations to @nest when _annotations is present", refusal.getMessage());
+    assertThrows(IllegalArgumentException.class, () -> RdfConverter.toTurtle(missing));
+
+    // A context that gives _annotations a property IRI instead of nesting it is refused as well.
+    var renamed = (com.fasterxml.jackson.databind.node.ObjectNode) MAPPER.readTree(ANNOTATED);
+    ((com.fasterxml.jackson.databind.node.ObjectNode) renamed.get("@context")).put("_annotations", "https://example.org/ann");
+    assertThrows(IllegalArgumentException.class, () -> RdfConverter.toNQuads(renamed));
+  }
+
+  @Test void annotationKeysThatAreNotAbsoluteIrisAreRefused() throws Exception {
+    for (String key : List.of("foo", "relative/path", "_:b0", "")) {
+      var source = (com.fasterxml.jackson.databind.node.ObjectNode) MAPPER.readTree(ANNOTATED);
+      // A context term for the key would let JSON-LD expand it; the key itself must still be an IRI.
+      if (!key.isEmpty() && !key.startsWith("_:"))
+        ((com.fasterxml.jackson.databind.node.ObjectNode) source.get("@context")).put(key, "https://example.org/p/" + key.length());
+      ((com.fasterxml.jackson.databind.node.ObjectNode) source.get("_annotations")).putObject(key).put("@value", "v");
+      var refusal = assertThrows(IllegalArgumentException.class, () -> RdfConverter.toNQuads(source), key);
+      assertEquals("An annotation key must be an absolute IRI: " + key, refusal.getMessage());
+      assertThrows(IllegalArgumentException.class, () -> RdfConverter.toTurtle(source), key);
+    }
+  }
+
   private static Set<List<String>> dataset(String nquads) throws Exception {
     Set<List<String>> quads = new HashSet<>();
     new NQuadsReader(new StringReader(nquads), iri -> true).read((s, p, o, d, l, dir, g) ->

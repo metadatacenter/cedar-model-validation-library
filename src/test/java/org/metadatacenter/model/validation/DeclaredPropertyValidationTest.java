@@ -105,8 +105,17 @@ public class DeclaredPropertyValidationTest extends BaseValidationTest {
   public void shouldTypeATemplatesAnnotations() throws Exception {
     ObjectNode template = resource("templates/attribute-value-template.json");
     template.putObject("_annotations").putObject(DOI).put("@id", "https://doi.org/10.60745/k2wv-x835");
+    ((ObjectNode) template.get("@context")).put("_annotations", "@nest");
     ValidationReport report = validator.validateTemplate(template);
     assertValidationStatus(report, "true");
+
+    // The same annotations without the nesting term in the template's @context.
+    ((ObjectNode) template.get("@context")).remove("_annotations");
+    ValidationReport unnested = validator.validateTemplate(template);
+    assertValidationStatus(unnested, "false");
+    assertValidationMessage(unnested, "@context must map _annotations to @nest when _annotations is present",
+        "/@context/_annotations");
+    ((ObjectNode) template.get("@context")).put("_annotations", "@nest");
 
     ((ObjectNode) template.get("_annotations")).putObject(DOI).put("@id", 5);
     assertValidationStatus(validator.validateTemplate(template), "false");

@@ -113,7 +113,7 @@ public class CedarValidator implements ModelValidator {
     FieldValueValidation.validateSchema(templateNode, "", report);
     ValueConstraintValidation.validateSchemaBindingsAndVersions(templateNode, "", report);
     collectTimestampErrors(templateNode, "", report);
-    collectAnnotationErrors(templateNode, "", report);
+    collectAnnotationErrors(templateNode, "", AnnotationScope.SCHEMA, report);
     return report;
   }
 
@@ -134,7 +134,7 @@ public class CedarValidator implements ModelValidator {
     FieldValueValidation.validateSchema(elementNode, "", report);
     ValueConstraintValidation.validateSchemaBindingsAndVersions(elementNode, "", report);
     collectTimestampErrors(elementNode, "", report);
-    collectAnnotationErrors(elementNode, "", report);
+    collectAnnotationErrors(elementNode, "", AnnotationScope.SCHEMA, report);
     return report;
   }
 
@@ -153,7 +153,7 @@ public class CedarValidator implements ModelValidator {
     FieldValueValidation.validateSchema(fieldNode, "", report);
     ValueConstraintValidation.validateSchemaBindingsAndVersions(fieldNode, "", report);
     collectTimestampErrors(fieldNode, "", report);
-    collectAnnotationErrors(fieldNode, "", report);
+    collectAnnotationErrors(fieldNode, "", AnnotationScope.SCHEMA, report);
     return report;
   }
 
@@ -169,7 +169,7 @@ public class CedarValidator implements ModelValidator {
     collectSchemaIdentifierErrors(valueConstraintNode, "", true, report);
     collectVersionErrors(valueConstraintNode, "", report);
     collectTimestampErrors(valueConstraintNode, "", report);
-    collectAnnotationErrors(valueConstraintNode, "", report);
+    collectAnnotationErrors(valueConstraintNode, "", AnnotationScope.SCHEMA, report);
     ValueConstraintValidation.validateDefinition(valueConstraintNode, "", report);
     return report;
   }
@@ -189,7 +189,7 @@ public class CedarValidator implements ModelValidator {
     collectInstanceIdentifierErrors(templateInstance, report);
     FieldValueValidation.validateInstance(templateInstance, instanceSchema, "", report);
     collectTimestampErrors(templateInstance, "", report);
-    collectAnnotationErrors(templateInstance, "", report);
+    collectAnnotationErrors(templateInstance, "", AnnotationScope.INSTANCE, report);
     collectInstanceTypeErrors(templateInstance, "", report);
     return report;
   }
@@ -209,7 +209,7 @@ public class CedarValidator implements ModelValidator {
     FieldValueValidation.validateInstance(elementInstance, elementSchema, "", report);
     collectDerivedFromErrors(elementInstance, "", report);
     collectTimestampErrors(elementInstance, "", report);
-    collectAnnotationErrors(elementInstance, "", report);
+    collectAnnotationErrors(elementInstance, "", AnnotationScope.INSTANCE, report);
     collectInstanceTypeErrors(elementInstance, "", report);
     return report;
   }
@@ -648,46 +648,76 @@ public class CedarValidator implements ModelValidator {
     });
   }
 
+  private enum AnnotationScope { SCHEMA, DECLARATIONS, INSTANCE }
+
   /**
-   * Every annotation, at any depth, as the model reads it: an IRI annotation's `@id` is an absolute
-   * IRI, and a literal annotation's `@value` is a string. The schema a template gives `_annotations`
-   * admits a relative reference, a number, a boolean and null there, none of which the model reads.
-   * The `_annotations` a template declares among its `properties` is that schema, not annotations, and
-   * is passed over.
+   * Every annotation, at any depth, as the model reads it. Its key is an absolute IRI, an IRI
+   * annotation's `@id` is an absolute IRI, and a literal annotation's `@value` is a string. The schema
+   * a template gives `_annotations` admits any key, and a relative reference, a number, a boolean and
+   * null as a value, none of which the model reads. A node that carries annotations also maps
+   * `_annotations` to `@nest` in its own `@context`, without which JSON-LD reads the annotations as an
+   * undefined term rather than as statements about the node. The `_annotations` a template declares
+   * among its `properties` is that schema, not annotations, and is passed over.
    */
-  private static void collectAnnotationErrors(JsonNode node, String path, CedarValidationReport report) {
+  private static void collectAnnotationErrors(JsonNode node, String path, AnnotationScope scope,
+                                              CedarValidationReport report) {
     if (node == null) {
       return;
     }
     if (node.isArray()) {
       for (int index = 0; index < node.size(); index++) {
-        collectAnnotationErrors(node.get(index), path + "/" + index, report);
+        collectAnnotationErrors(node.get(index), path + "/" + index, scope, report);
       }
       return;
     }
     if (!node.isObject()) {
       return;
     }
-    boolean declarations = path.endsWith("/" + JSON_SCHEMA_PROPERTIES);
-    node.fields().forEachRemaining(entry -> {
-      String childPath = path + "/" + escapePointer(entry.getKey());
-      JsonNode value = entry.getValue();
-      if (ANNOTATIONS.equals(entry.getKey()) && !declarations && value.isObject()) {
-        value.fields().forEachRemaining(annotation -> {
-          String annotationPath = childPath + "/" + escapePointer(annotation.getKey());
-          JsonNode id = annotation.getValue().get("@id");
-          JsonNode literal = annotation.getValue().get("@value");
-          if (id != null && id.isTextual() && !isIdentifierIri(id.asText())) {
-            report.addError(new ErrorItem("An annotation's @id must be an absolute IRI", annotationPath + "/@id"));
+    JsonNode annotations = node.get(ANNOTATIONS);
+    if (scope != AnnotationScope.DECLARATIONS && annotations != null) {
+      String base = path + "/" + ANNOTATIONS;
+      if (!annotations.isObject()) {
+        report.addError(new ErrorItem("Annotations must be an object", base));
+      } else {
+        if (!annotations.isEmpty() && !nestsAnnotations(node.get(JSON_LD_CONTEXT))) {
+          report.addError(new ErrorItem("@context must map _annotations to @nest when _annotations is present",
+              path + "/" + JSON_LD_CONTEXT + "/" + ANNOTATIONS));
+        }
+        annotations.fields().forEachRemaining(entry -> {
+          String location = base + "/" + escapePointer(entry.getKey());
+          if (!AnnotationPolicy.isValidKey(entry.getKey())) {
+            report.addError(new ErrorItem("An annotation key must be an absolute IRI", location));
           }
-          if (literal != null && !literal.isTextual()) {
-            report.addError(new ErrorItem("An annotation's @value must be a string", annotationPath + "/@value"));
+          JsonNode body = entry.getValue();
+          if (!body.isObject() || body.size() != 1 || !(body.has("@id") || body.has("@value"))) {
+            report.addError(new ErrorItem("An annotation must contain exactly one of @id or @value", location));
+          } else if (body.has("@id") && (!body.get("@id").isTextual() || !isIdentifierIri(body.get("@id").asText()))) {
+            report.addError(new ErrorItem("An annotation's @id must be an absolute IRI", location + "/@id"));
+          } else if (body.has("@value") && !body.get("@value").isTextual()) {
+            report.addError(new ErrorItem("An annotation's @value must be a string", location + "/@value"));
           }
         });
-      } else {
-        collectAnnotationErrors(value, childPath, report);
       }
+    }
+    node.fields().forEachRemaining(entry -> {
+      String key = entry.getKey();
+      if (ANNOTATIONS.equals(key) || JSON_LD_CONTEXT.equals(key)) return;
+      AnnotationScope child = switch (scope) {
+        case INSTANCE -> AnnotationScope.INSTANCE;
+        case DECLARATIONS -> AnnotationScope.SCHEMA;
+        case SCHEMA -> JSON_SCHEMA_PROPERTIES.equals(key) ? AnnotationScope.DECLARATIONS : AnnotationScope.SCHEMA;
+      };
+      collectAnnotationErrors(entry.getValue(), path + "/" + escapePointer(key), child, report);
     });
+  }
+
+  /** Whether a node's own {@code @context} maps {@code _annotations} to {@code @nest}. */
+  private static boolean nestsAnnotations(@Nullable JsonNode context) {
+    if (context == null || !context.isObject()) {
+      return false;
+    }
+    JsonNode term = context.get(ANNOTATIONS);
+    return term != null && term.isTextual() && "@nest".equals(term.asText());
   }
 
   /**

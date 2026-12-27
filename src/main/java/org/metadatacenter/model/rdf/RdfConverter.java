@@ -9,6 +9,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
+import org.metadatacenter.model.validation.AnnotationPolicy;
+import org.metadatacenter.model.validation.IdentifierPolicy;
 import org.metadatacenter.model.validation.IriReference;
 import org.metadatacenter.model.validation.TermProvenancePolicy;
 
@@ -25,6 +27,7 @@ import java.util.*;
  */
 public final class RdfConverter {
   private static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final String ANNOTATIONS = "_annotations";
   private RdfConverter() {}
 
   public static String toNQuads(JsonNode instance) { return toNQuads(instance, null); }
@@ -38,6 +41,37 @@ public final class RdfConverter {
     Set<String> names = new HashSet<>();
     collectNames(instance, names);
     return prepare(instance, template, new Scope(new HashSet<>(), new HashMap<>(), new HashMap<>(), names, new int[]{0}));
+  }
+
+  /**
+   * The annotations on a CEDAR schema and each embedded definition as a JSON-LD graph.
+   * Pass this document to toNQuads or toTurtle. The properties map is a JSON Schema
+   * declaration and supplies no RDF edge between the subjects.
+   */
+  public static JsonNode schemaAnnotationGraph(JsonNode schema) {
+    if (schema == null || !schema.isObject()) throw invalid("A schema must be a JSON object");
+    ObjectNode result = MAPPER.createObjectNode();
+    ArrayNode subjects = MAPPER.createArrayNode();
+    collectSchemaAnnotations(schema, subjects);
+    if (!subjects.isEmpty()) result.set("@graph", subjects);
+    return result;
+  }
+
+  private static void collectSchemaAnnotations(JsonNode schema, ArrayNode subjects) {
+    JsonNode values = schema.get(ANNOTATIONS);
+    if (values != null) {
+      annotations(values, schema);
+      if (!values.isEmpty()) {
+        ObjectNode subject = subjects.addObject();
+        if (schema.hasNonNull("@id")) subject.set("@id", schema.get("@id").deepCopy());
+        subject.putObject("@context").set(ANNOTATIONS, schema.get("@context").get(ANNOTATIONS).deepCopy());
+        subject.set(ANNOTATIONS, values.deepCopy());
+      }
+    }
+    schema.path("properties").fields().forEachRemaining(child -> {
+      if (!child.getKey().startsWith("@") && !child.getKey().equals(ANNOTATIONS))
+        collectSchemaAnnotations(childSchema(schema, child.getKey()), subjects);
+    });
   }
 
   private record Scope(Set<String> prefixes, Map<String, String> aliases, Map<String, JsonNode> definitions,
@@ -73,21 +107,22 @@ public final class RdfConverter {
 
   /**
    * Whether {@code key} is vocabulary provenance on an IRI field value. The keys are JSON-only by design:
-   * no context maps them, so a graph holds the same domain triples whichever release a term was picked
-   * from. They are left out rather than refused as undefined terms. A key the active context defines is
-   * an ordinary term, and a node with its own context or a literal value is not an IRI field value.
+   * a sibling field may share their name and supply an inherited mapping. A mapped scalar version
+   * remains ordinary RDF data since CEDAR provenance always records a version as an object.
    */
   private static boolean termProvenance(String key, JsonNode node, JsonNode schema, Scope scope) {
-    if (!TermProvenancePolicy.KEYS.contains(key) || scope.definitions.containsKey(key)) return false;
+    if (!TermProvenancePolicy.KEYS.contains(key)) return false;
+    if (scope.definitions.containsKey(key) && (key.equals("version") ? !node.get(key).isObject() : !node.get(key).isTextual())) return false;
     if (node.has("@context") || node.has("@value") || !node.path("@id").isTextual()) return false;
     return schema == null || TermProvenancePolicy.isIriValuedField(schema);
   }
 
-  private static boolean needsAlias(String term, Set<String> prefixes) {
+  private static boolean needsAlias(String term, JsonNode definition, Set<String> prefixes) {
     if (term.startsWith("@")) return false;
     if (Set.of("__proto__", "constructor", "prototype").contains(term)) return true;
     int colon = term.indexOf(':');
-    if (colon > 0 && prefixes.contains(term.substring(0, colon)) && !term.substring(colon + 1).startsWith("//")) return false;
+    if (definition.isObject() && !definition.has("@id") && colon > 0
+        && prefixes.contains(term.substring(0, colon)) && !term.substring(colon + 1).startsWith("//")) return false;
     return term.contains("/") || colon >= 0;
   }
 
@@ -114,7 +149,7 @@ public final class RdfConverter {
     node.fields().forEachRemaining(e -> {
       String term = e.getKey();
       scope.definitions.put(term, e.getValue());
-      if (needsAlias(term, scope.prefixes)) {
+      if (needsAlias(term, e.getValue(), scope.prefixes)) {
         String alias;
         do { alias = "cee-term-" + scope.next[0]++; } while (scope.names.contains(alias));
         scope.aliases.put(term, alias);
@@ -145,6 +180,12 @@ public final class RdfConverter {
     node.fields().forEachRemaining(e -> {
       String key = e.getKey();
       JsonNode value = e.getValue();
+      if (key.equals(ANNOTATIONS)) {
+        annotations(value, node);
+        // Annotation predicates are absolute IRIs, even when a field has the same name.
+        if (!value.isEmpty()) result.set(key, value.deepCopy());
+        return;
+      }
       JsonNode child = childSchema(schema, key);
       if (key.equals("@context") || key.equals("@id") && value.isNull() || nameList(key, value, node, entered.scope, child)
           || termProvenance(key, node, schema, entered.scope)) return;
@@ -157,6 +198,33 @@ public final class RdfConverter {
       result.set(entered.scope.aliases.getOrDefault(key, key), converted);
     });
     return result;
+  }
+
+  /**
+   * Annotations are statements about the node that carries them, so its own context must nest them
+   * into that node, and each key is the predicate's own absolute IRI. A context term standing in for a
+   * key, or no nesting, would make the annotations mean something other than what is stored.
+   */
+  private static void annotations(JsonNode annotations, JsonNode node) {
+    if (!annotations.isObject()) throw invalid("_annotations must be an object");
+    if (annotations.isEmpty()) return;
+    if (!"@nest".equals(node.path("@context").path(ANNOTATIONS).textValue()))
+      throw invalid("@context must map _annotations to @nest when _annotations is present");
+    annotations.fields().forEachRemaining(entry -> {
+      String key = entry.getKey();
+      if (!AnnotationPolicy.isValidKey(key)) throw invalid("An annotation key must be an absolute IRI: " + key);
+      JsonNode value = entry.getValue();
+      if (value.isArray() && !value.isEmpty()) value.forEach(RdfConverter::annotationValue);
+      else annotationValue(value);
+    });
+  }
+
+  // The RDF corpus also includes repeated values and language-tagged literals.
+  private static void annotationValue(JsonNode value) {
+    if (value.size() == 1 && value.path("@id").isTextual() && IdentifierPolicy.isValid(value.get("@id").textValue())) return;
+    if (value.path("@value").isTextual() && (value.size() == 1
+        || value.size() == 2 && value.path("@language").isTextual())) return;
+    throw invalid("An annotation must have an absolute @id or string @value");
   }
 
   private static void iri(String value) {

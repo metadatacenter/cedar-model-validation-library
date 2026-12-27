@@ -42,10 +42,10 @@
     "@language": "la"
   },
   "_annotations": {
-     "aaa": { "@value": 23 },
-     "bbb": { "@value": false },
-     "ccc": { "@value": "vvv" },
-     "ddd": { "@id": "https://example.com/B1" },
+     "https://example.org/aaa": { "@value": 23 },
+     "https://example.org/bbb": { "@value": false },
+     "https://example.org/ccc": { "@value": "vvv" },
+     "https://example.org/ddd": { "@id": "https://example.com/B1" },
      "https://datacite.com/doi": { "@id": "https://example.com/B2" }
   },
   "schema:isBasedOn": "https://repo.staging.metadatacenter.org/templates/dc898011-2742-41e9-9dae-9b57dbf2600f",
