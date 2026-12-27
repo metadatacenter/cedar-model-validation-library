@@ -14,5 +14,6 @@
           ]
         }
     },
-    "required": [ "type", "minItems", "items" ]
+    "required": [ "type", "minItems", "items" ],
+    "additionalProperties": false
 }

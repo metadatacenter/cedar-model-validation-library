@@ -19,9 +19,6 @@
         "@language": { "type": "string" },
         "_annotations": { "type": "string", "enum": [ "@nest" ] }
     },
-    "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|skos|_annotations|@language|\\$))[^.]+$": { "type": "string", "format": "uri" }
-    },
     "additionalProperties": false,
     "required": [ "xsd", "pav", "schema", "oslc", "skos", "schema:name", "schema:description",
       "skos:prefLabel", "skos:altLabel", "pav:createdOn", "pav:createdBy", "pav:lastUpdatedOn", "oslc:modifiedBy" ]

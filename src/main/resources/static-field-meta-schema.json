@@ -101,7 +101,8 @@
         "schema",
         "pav",
         "oslc"
-      ]
+      ],
+      "additionalProperties": false
     },
     "@id": {
       "type": [
@@ -199,6 +200,7 @@
     "schema:description",
     "schema:schemaVersion"
   ],
+  "additionalProperties": false,
   "definitions": {
     "staticFieldUIContent": {
       "description": "Schema that describes the schema of a '_ui' field of a static template field",

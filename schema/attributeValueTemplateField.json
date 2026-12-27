@@ -94,5 +94,6 @@
   },
   "required": [ "$schema", "type", "title", "description", "_ui", "@context", "@id", "@type",
     "additionalProperties", "pav:createdOn", "pav:createdBy", "pav:lastUpdatedOn",
-    "oslc:modifiedBy", "schema:schemaVersion", "schema:name", "schema:description" ]
+    "oslc:modifiedBy", "schema:schemaVersion", "schema:name", "schema:description" ],
+  "additionalProperties": false
 }

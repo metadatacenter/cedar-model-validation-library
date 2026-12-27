@@ -54,7 +54,8 @@
                 "@language": { "type": "string" },
                 "_annotations": { "type": "string", "enum": [ "@nest" ] }
             },
-            "required": [ "schema", "pav", "oslc" ]
+            "required": [ "schema", "pav", "oslc" ],
+            "additionalProperties": false
         },
         "@id": {
             "type": [ "string", "null" ], "format": "uri"
@@ -102,5 +103,6 @@
     },
     "required": [ "$schema", "type", "title", "description", "_ui", "@id", "@type",
         "additionalProperties", "pav:createdOn", "pav:createdBy", "pav:lastUpdatedOn", "oslc:modifiedBy",
-        "schema:name", "schema:description", "schema:schemaVersion"  ]
+        "schema:name", "schema:description", "schema:schemaVersion"  ],
+    "additionalProperties": false
 }

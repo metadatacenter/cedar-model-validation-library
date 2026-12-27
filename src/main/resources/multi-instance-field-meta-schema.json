@@ -36,6 +36,7 @@
     "minItems",
     "items"
   ],
+  "additionalProperties": false,
   "definitions": {
     "attributeValueTemplateField": {
       "$schema": "http://json-schema.org/draft-04/schema#",
@@ -198,7 +199,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "literalFieldValueConstraintsContent": {
       "description": "Meta-schema that describes the schema of a '_valueConstraints' field in a literal-valued template field",
@@ -483,12 +485,6 @@
           ]
         }
       },
-      "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|skos|_annotations|@language|\\$))[^.]+$": {
-          "type": "string",
-          "format": "uri"
-        }
-      },
       "additionalProperties": false,
       "required": [
         "xsd",
@@ -562,6 +558,7 @@
         "_ui": {
           "$ref": "#/definitions/literalFieldUIContent"
         },
+        "_valueConstraints": {},
         "_valueConstraintRef": {
           "$ref": "#/definitions/valueConstraintRefContent"
         },
@@ -582,6 +579,7 @@
             "https://schema.metadatacenter.org/core/TemplateField"
           ]
         },
+        "properties": {},
         "required": {
           "$ref": "#/definitions/stringArray"
         },
@@ -773,7 +771,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "literalFieldPropertiesContent": {
       "description": "Meta-schema that specifies the schema of a 'properties' field in a literal-valued template field. A literal field holds its value in '@value'. A controlled-term text field, which this meta-schema also judges, holds it in '@id'. A field that declares neither can never hold a value, so it must declare one of them.",
@@ -1054,7 +1053,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "iriFieldPropertiesContent": {
       "description": "Meta-schema that describes the schema of a 'properties' field in an IRI-valued template field",

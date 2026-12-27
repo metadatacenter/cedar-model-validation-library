@@ -168,6 +168,7 @@
     "schema:name",
     "schema:description"
   ],
+  "additionalProperties": false,
   "definitions": {
     "jsonLDValueFieldContent": {
       "description": "Meta-schema that specifies the schema for an '@value' field",
@@ -257,12 +258,6 @@
           "enum": [
             "@nest"
           ]
-        }
-      },
-      "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|bibo|_annotations|@language|\\$))[^.]+$": {
-          "type": "string",
-          "format": "uri"
         }
       },
       "additionalProperties": false,
@@ -1234,6 +1229,7 @@
         "_ui": {
           "$ref": "#/definitions/literalFieldUIContent"
         },
+        "_valueConstraints": {},
         "_valueConstraintRef": {
           "$ref": "#/definitions/valueConstraintRefContent"
         },
@@ -1254,6 +1250,7 @@
             "https://schema.metadatacenter.org/core/TemplateField"
           ]
         },
+        "properties": {},
         "required": {
           "$ref": "#/definitions/stringArray"
         },
@@ -1445,7 +1442,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "literalFieldUIContent": {
       "description": "Meta-schema that describes the schema of a '_ui' field of a literal-valued template field",
@@ -1929,7 +1927,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "iriFieldUIContent": {
       "description": "Meta-schema that describes the schema of a '_ui' field of an IRI-valued template field",
@@ -2168,7 +2167,8 @@
             "schema",
             "pav",
             "oslc"
-          ]
+          ],
+          "additionalProperties": false
         },
         "@id": {
           "type": [
@@ -2265,7 +2265,8 @@
         "schema:name",
         "schema:description",
         "schema:schemaVersion"
-      ]
+      ],
+      "additionalProperties": false
     },
     "attributeValueTemplateField": {
       "$schema": "http://json-schema.org/draft-04/schema#",
@@ -2428,7 +2429,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "staticFieldUIContent": {
       "description": "Schema that describes the schema of a '_ui' field of a static template field",
@@ -2645,7 +2647,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "multiInstanceTemplateFieldOrElement": {
       "description": "Meta-schema that describes the schema of a multi-instance template field or element",
@@ -2686,7 +2689,8 @@
         "type",
         "minItems",
         "items"
-      ]
+      ],
+      "additionalProperties": false
     },
     "uriEnumContent": {
       "description": "Meta-schema that specifies the schema of a type field oneOf URI field with an optional 'enum'",
@@ -2885,12 +2889,6 @@
           "enum": [
             "@nest"
           ]
-        }
-      },
-      "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|skos|_annotations|@language|\\$))[^.]+$": {
-          "type": "string",
-          "format": "uri"
         }
       },
       "additionalProperties": false,

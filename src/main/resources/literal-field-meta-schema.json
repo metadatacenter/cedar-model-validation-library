@@ -54,6 +54,7 @@
     "_ui": {
       "$ref": "#/definitions/literalFieldUIContent"
     },
+    "_valueConstraints": {},
     "_valueConstraintRef": {
       "$ref": "#/definitions/valueConstraintRefContent"
     },
@@ -74,6 +75,7 @@
         "https://schema.metadatacenter.org/core/TemplateField"
       ]
     },
+    "properties": {},
     "required": {
       "$ref": "#/definitions/stringArray"
     },
@@ -266,6 +268,7 @@
     "schema:name",
     "schema:description"
   ],
+  "additionalProperties": false,
   "definitions": {
     "literalFieldUIContent": {
       "description": "Meta-schema that describes the schema of a '_ui' field of a literal-valued template field",
@@ -662,12 +665,6 @@
           "enum": [
             "@nest"
           ]
-        }
-      },
-      "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|skos|_annotations|@language|\\$))[^.]+$": {
-          "type": "string",
-          "format": "uri"
         }
       },
       "additionalProperties": false,

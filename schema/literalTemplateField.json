@@ -53,6 +53,7 @@
     "_ui": {
       "$ref": "#/definitions/literalFieldUIContent"
     },
+    "_valueConstraints": {},
     "_valueConstraintRef": {
       "$ref": "file:valueConstraintRefContent.json"
     },
@@ -73,6 +74,7 @@
         "https://schema.metadatacenter.org/core/TemplateField"
       ]
     },
+    "properties": {},
     "required": {
       "$ref": "#/definitions/stringArray"
     },
@@ -187,5 +189,6 @@
     "schema:schemaVersion",
     "schema:name",
     "schema:description"
-  ]
+  ],
+  "additionalProperties": false
 }

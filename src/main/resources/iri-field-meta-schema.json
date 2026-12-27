@@ -164,6 +164,7 @@
     "schema:name",
     "schema:description"
   ],
+  "additionalProperties": false,
   "definitions": {
     "iriFieldUIContent": {
       "description": "Meta-schema that describes the schema of a '_ui' field of an IRI-valued template field",
@@ -377,12 +378,6 @@
           "enum": [
             "@nest"
           ]
-        }
-      },
-      "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|skos|_annotations|@language|\\$))[^.]+$": {
-          "type": "string",
-          "format": "uri"
         }
       },
       "additionalProperties": false,

@@ -135,4 +135,49 @@ public class MetaSchemaDeclaredFieldsTest extends BaseValidationTest {
     childWrapper.put("maxItems", -1);
     assertValidationStatus(validator.validateTemplate(multiTemplate), "false");
   }
+
+  @Test
+  void rejectsUndeclaredTopLevelPropertiesAndCustomContextPrefixes() throws Exception {
+    ObjectNode template = load("templates/empty-template.json");
+    template.put("unexpectedKey", "x");
+    assertValidationStatus(validator.validateTemplate(template), "false");
+    template.remove("unexpectedKey");
+    ((ObjectNode) template.get("@context")).put("openminds", "https://openminds.om-i.org/vocab/");
+    assertValidationStatus(validator.validateTemplate(template), "false");
+
+    ObjectNode element = load("elements/empty-element.json");
+    element.put("unexpectedKey", "x");
+    assertValidationStatus(validator.validateTemplateElement(element), "false");
+    element.remove("unexpectedKey");
+    ((ObjectNode) element.get("@context")).put("openminds", "https://openminds.om-i.org/vocab/");
+    assertValidationStatus(validator.validateTemplateElement(element), "false");
+
+    ObjectNode literalField = load("fields/text-field.json");
+    literalField.put("unexpectedKey", "x");
+    assertValidationStatus(validator.validateTemplateField(literalField), "false");
+    literalField.remove("unexpectedKey");
+    ((ObjectNode) literalField.get("@context")).put("openminds", "https://openminds.om-i.org/vocab/");
+    assertValidationStatus(validator.validateTemplateField(literalField), "false");
+
+    ObjectNode iriField = load("fields/link-field.json");
+    iriField.put("unexpectedKey", "x");
+    assertValidationStatus(validator.validateTemplateField(iriField), "false");
+    iriField.remove("unexpectedKey");
+    ((ObjectNode) iriField.get("@context")).put("openminds", "https://openminds.om-i.org/vocab/");
+    assertValidationStatus(validator.validateTemplateField(iriField), "false");
+
+    ObjectNode staticField = load("fields/image-field.json");
+    staticField.put("unexpectedKey", "x");
+    assertValidationStatus(validator.validateTemplateField(staticField), "false");
+    staticField.remove("unexpectedKey");
+    ((ObjectNode) staticField.get("@context")).put("openminds", "https://openminds.om-i.org/vocab/");
+    assertValidationStatus(validator.validateTemplateField(staticField), "false");
+
+    ObjectNode attrField = load("fields/attribute-value-field.json");
+    attrField.put("unexpectedWrapperKey", "x");
+    assertValidationStatus(validator.validateTemplateField(attrField), "false");
+    attrField.remove("unexpectedWrapperKey");
+    ((ObjectNode) attrField.get("items")).put("unexpectedItemKey", "x");
+    assertValidationStatus(validator.validateTemplateField(attrField), "false");
+  }
 }
