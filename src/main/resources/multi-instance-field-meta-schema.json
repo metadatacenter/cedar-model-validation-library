@@ -13,6 +13,10 @@
       "type": "integer",
       "minimum": 0
     },
+    "maxItems": {
+      "type": "integer",
+      "minimum": 0
+    },
     "items": {
       "oneOf": [
         {
@@ -91,12 +95,28 @@
           ],
           "additionalProperties": false
         },
+        "schema:identifier": {
+          "description": "Schema describing the template field's user-defined identifier",
+          "type": "string",
+          "minLength": 1
+        },
         "schema:name": {
           "type": "string",
           "minLength": 1
         },
         "schema:description": {
           "type": "string"
+        },
+        "skos:prefLabel": {
+          "description": "Schema describing the preferred question text for the field, if any",
+          "type": "string"
+        },
+        "skos:altLabel": {
+          "description": "Schema describing the alternative question text for the field, if any",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "pav:createdOn": {
           "type": [
@@ -144,6 +164,9 @@
         "pav:derivedFrom": {
           "type": "string",
           "format": "uri"
+        },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
         },
         "additionalProperties": {
           "type": "boolean",
@@ -450,6 +473,9 @@
         "oslc:modifiedBy": {
           "$ref": "#/definitions/oslcModifiedByContextFieldContent"
         },
+        "@language": {
+          "type": "string"
+        },
         "_annotations": {
           "type": "string",
           "enum": [
@@ -458,7 +484,7 @@
         }
       },
       "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|skos|_annotations|\\$))[^.]+$": {
+        "^(?!(schema|xsd|pav|oslc|skos|_annotations|@language|\\$))[^.]+$": {
           "type": "string",
           "format": "uri"
         }
@@ -605,6 +631,9 @@
         "pav:derivedFrom": {
           "type": "string",
           "format": "uri"
+        },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
         },
         "@nest": {
           "$ref": "#/definitions/nestFieldContent"
@@ -988,6 +1017,9 @@
         "pav:derivedFrom": {
           "type": "string",
           "format": "uri"
+        },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
         },
         "additionalProperties": {
           "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",

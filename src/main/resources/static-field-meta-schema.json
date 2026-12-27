@@ -73,11 +73,27 @@
             "http://purl.org/pav/"
           ]
         },
+        "bibo": {
+          "type": "string",
+          "format": "uri",
+          "enum": [
+            "http://purl.org/ontology/bibo/"
+          ]
+        },
         "oslc": {
           "type": "string",
           "format": "uri",
           "enum": [
             "http://open-services.net/ns/core#"
+          ]
+        },
+        "@language": {
+          "type": "string"
+        },
+        "_annotations": {
+          "type": "string",
+          "enum": [
+            "@nest"
           ]
         }
       },
@@ -146,6 +162,17 @@
     "pav:version": {
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "pav:previousVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pav:derivedFrom": {
+      "type": "string",
+      "format": "uri"
+    },
+    "_annotations": {
+      "$ref": "#/definitions/annotationsContent"
     },
     "additionalProperties": {
       "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
@@ -415,6 +442,36 @@
         "type",
         "format"
       ],
+      "additionalProperties": false
+    },
+    "annotationsContent": {
+      "description": "Schema that describes an _annotations field in an artifact",
+      "type": "object",
+      "patternProperties": {
+        "^.+$": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "@id": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
       "additionalProperties": false
     },
     "pavCreatedOnFieldContent": {

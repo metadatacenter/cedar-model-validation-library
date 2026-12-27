@@ -91,6 +91,9 @@
         "pav:derivedFrom": {
             "type": "string", "format": "uri"
         },
+        "_annotations": {
+            "$ref": "#/definitions/annotationsContent.json"
+        },
         "@nest": {
           "$ref": "#/definitions/nestFieldContent.json"
         }

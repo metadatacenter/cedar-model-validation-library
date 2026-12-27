@@ -217,6 +217,9 @@
         "oslc:modifiedBy": {
           "$ref": "#/definitions/oslcModifiedByContextFieldContent"
         },
+        "@language": {
+          "type": "string"
+        },
         "_annotations": {
           "type": "string",
           "enum": [
@@ -225,7 +228,7 @@
         }
       },
       "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|bibo|_annotations|\\$))[^.]+$": {
+        "^(?!(schema|xsd|pav|oslc|bibo|_annotations|@language|\\$))[^.]+$": {
           "type": "string",
           "format": "uri"
         }
@@ -2062,11 +2065,27 @@
                 "http://purl.org/pav/"
               ]
             },
+            "bibo": {
+              "type": "string",
+              "format": "uri",
+              "enum": [
+                "http://purl.org/ontology/bibo/"
+              ]
+            },
             "oslc": {
               "type": "string",
               "format": "uri",
               "enum": [
                 "http://open-services.net/ns/core#"
+              ]
+            },
+            "@language": {
+              "type": "string"
+            },
+            "_annotations": {
+              "type": "string",
+              "enum": [
+                "@nest"
               ]
             }
           },
@@ -2131,6 +2150,21 @@
             "bibo:published",
             "bibo:draft"
           ]
+        },
+        "pav:version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "pav:previousVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pav:derivedFrom": {
+          "type": "string",
+          "format": "uri"
+        },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
         },
         "additionalProperties": {
           "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
@@ -2283,6 +2317,9 @@
         "pav:derivedFrom": {
           "type": "string",
           "format": "uri"
+        },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
         },
         "@nest": {
           "$ref": "#/definitions/nestFieldContent"
@@ -2870,6 +2907,9 @@
           "type": "string",
           "format": "uri"
         },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
+        },
         "additionalProperties": {
           "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
           "type": "boolean",
@@ -3097,12 +3137,28 @@
           ],
           "additionalProperties": false
         },
+        "schema:identifier": {
+          "description": "Schema describing the template field's user-defined identifier",
+          "type": "string",
+          "minLength": 1
+        },
         "schema:name": {
           "type": "string",
           "minLength": 1
         },
         "schema:description": {
           "type": "string"
+        },
+        "skos:prefLabel": {
+          "description": "Schema describing the preferred question text for the field, if any",
+          "type": "string"
+        },
+        "skos:altLabel": {
+          "description": "Schema describing the alternative question text for the field, if any",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "pav:createdOn": {
           "type": [
@@ -3150,6 +3206,9 @@
         "pav:derivedFrom": {
           "type": "string",
           "format": "uri"
+        },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
         },
         "additionalProperties": {
           "type": "boolean",
@@ -3373,6 +3432,9 @@
           "type": "string",
           "format": "uri"
         },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
+        },
         "@nest": {
           "$ref": "#/definitions/nestFieldContent"
         }
@@ -3452,6 +3514,10 @@
           ]
         },
         "minItems": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxItems": {
           "type": "integer",
           "minimum": 0
         },
@@ -3627,6 +3693,9 @@
         "oslc:modifiedBy": {
           "$ref": "#/definitions/oslcModifiedByContextFieldContent"
         },
+        "@language": {
+          "type": "string"
+        },
         "_annotations": {
           "type": "string",
           "enum": [
@@ -3635,7 +3704,7 @@
         }
       },
       "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|skos|_annotations|\\$))[^.]+$": {
+        "^(?!(schema|xsd|pav|oslc|skos|_annotations|@language|\\$))[^.]+$": {
           "type": "string",
           "format": "uri"
         }
@@ -3714,6 +3783,9 @@
         "oslc:modifiedBy": {
           "$ref": "#/definitions/oslcModifiedByContextFieldContent"
         },
+        "@language": {
+          "type": "string"
+        },
         "_annotations": {
           "type": "string",
           "enum": [
@@ -3722,7 +3794,7 @@
         }
       },
       "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|bibo|_annotations|\\$))[^.]+$": {
+        "^(?!(schema|xsd|pav|oslc|bibo|_annotations|@language|\\$))[^.]+$": {
           "type": "string",
           "format": "uri"
         }

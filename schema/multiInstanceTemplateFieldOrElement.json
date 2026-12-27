@@ -4,6 +4,7 @@
     "properties": {
         "type": { "type": "string", "enum": [ "array" ] },
         "minItems": { "type": "integer", "minimum": 0 },
+        "maxItems": { "type": "integer", "minimum": 0 },
         "items": {
             "oneOf": [
                 { "$ref": "file:literalTemplateField.json" },

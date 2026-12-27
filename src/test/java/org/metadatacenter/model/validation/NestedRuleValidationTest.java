@@ -44,9 +44,9 @@ public class NestedRuleValidationTest extends BaseValidationTest {
   }
 
   /**
-   * Where a static field can sit, and where its version is then reported. The template and element
-   * meta-schemas accept any version on a child static field, so only the static field's own
-   * meta-schema, applied to each child in turn, refuses one that is not three numbers.
+   * Where a static field can sit, and where its version is then reported. Both the template and
+   * element meta-schemas embed {@code staticTemplateField}, which validates {@code pav:version}
+   * directly on any child static field.
    */
   static Stream<Arguments> staticFieldPlacements() {
     return Stream.of(
@@ -75,8 +75,10 @@ public class NestedRuleValidationTest extends BaseValidationTest {
     assertValidationStatus(report, "false");
     List<ErrorItem> errors = errorsAt(report, properties + "/Note/pav:version");
     assertEquals(1, errors.size(), printReason(report));
-    assertEquals("static-field-meta-schema.json", errors.get(0).getAdditionalInfo().get("schemaFile"));
-    assertEquals("#/properties/pav:version/pattern", errors.get(0).getAdditionalInfo().get("schemaPointer"));
+    assertEquals(template ? "template-meta-schema.json" : "element-meta-schema.json",
+        errors.get(0).getAdditionalInfo().get("schemaFile"));
+    assertEquals("#/definitions/staticTemplateField/properties/pav:version/pattern",
+        errors.get(0).getAdditionalInfo().get("schemaPointer"));
   }
 
   @ParameterizedTest(name = "{0}")

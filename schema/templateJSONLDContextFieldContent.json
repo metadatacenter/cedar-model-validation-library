@@ -13,10 +13,11 @@
         "pav:createdBy": { "$ref": "file:pavCreatedByContextFieldContent.json" },
         "pav:lastUpdatedOn": { "$ref": "file:pavLastUpdatedOnContextFieldContent.json" },
         "oslc:modifiedBy": { "$ref": "file:oslcModifiedByContextFieldContent.json" },
+        "@language": { "type": "string" },
         "_annotations":  { "type": "string", "enum": [ "@nest" ] }
     },
     "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|bibo|_annotations|\\$))[^.]+$": { "type": "string", "format": "uri" }
+        "^(?!(schema|xsd|pav|oslc|bibo|_annotations|@language|\\$))[^.]+$": { "type": "string", "format": "uri" }
     },
     "additionalProperties": false,
     "required": [ "xsd", "pav", "schema", "oslc", "bibo", "schema:name", "schema:description", "pav:createdOn", "pav:createdBy", "pav:lastUpdatedOn", "oslc:modifiedBy" ]

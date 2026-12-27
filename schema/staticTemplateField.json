@@ -49,7 +49,10 @@
             "properties": {
                 "schema": { "type": "string", "format": "uri", "enum": [ "http://schema.org/" ] },
                 "pav": { "type": "string", "format": "uri", "enum": [ "http://purl.org/pav/" ] },
-                "oslc": { "type": "string", "format": "uri", "enum": [ "http://open-services.net/ns/core#" ] }
+                "bibo": { "type": "string", "format": "uri", "enum": [ "http://purl.org/ontology/bibo/" ] },
+                "oslc": { "type": "string", "format": "uri", "enum": [ "http://open-services.net/ns/core#" ] },
+                "@language": { "type": "string" },
+                "_annotations": { "type": "string", "enum": [ "@nest" ] }
             },
             "required": [ "schema", "pav", "oslc" ]
         },
@@ -79,6 +82,18 @@
         },
         "bibo:status": {
             "type": "string", "enum": [ "bibo:published", "bibo:draft" ]
+        },
+        "pav:version": {
+            "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "pav:previousVersion": {
+            "type": "string", "minLength": 1
+        },
+        "pav:derivedFrom": {
+            "type": "string", "format": "uri"
+        },
+        "_annotations": {
+            "$ref": "#/definitions/annotationsContent.json"
         },
         "additionalProperties": {
             "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
