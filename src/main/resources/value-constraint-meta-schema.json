@@ -719,13 +719,6 @@
           ]
         }
       },
-      "patternProperties": {
-        "^(?!(?:xsd|pav|bibo|oslc|schema|skos|rdfs|_annotations)$)[A-Za-z_][A-Za-z0-9_-]*$": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:"
-        }
-      },
       "additionalProperties": false,
       "required": [
         "xsd",
