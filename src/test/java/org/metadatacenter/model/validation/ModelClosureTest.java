@@ -110,6 +110,23 @@ class ModelClosureTest {
     assertFalse(validator.validateTemplateInstance(changed, schema).canSave());
   }
 
+  @Test void resourceTypesMustBeAbsoluteEvenOnUnansweredFields() throws Exception {
+    var schema = template("multiple-element-items");
+    var record = instance("multiple-element-items");
+    var resource = record.withObject("/Participant/0/Disease");
+    for (boolean answered : List.of(true, false)) {
+      if (!answered) resource.removeAll();
+      resource.put("@type", "urn:example:Class");
+      assertTrue(validator.validateTemplateInstance(record, schema).canSave());
+      for (String bad : List.of("@id", "relative")) {
+        resource.put("@type", bad);
+        assertFalse(validator.validateTemplateInstance(record, schema).canSave());
+        resource.putArray("@type").add("urn:example:Class").add(bad);
+        assertFalse(validator.validateTemplateInstance(record, schema).canSave());
+      }
+    }
+  }
+
   @Test void attributeMappingsCannotChangeTheMeaningOfInheritedTerms() throws Exception {
     var schema = template("multiple-element-items");
     var record = instance("multiple-element-items");

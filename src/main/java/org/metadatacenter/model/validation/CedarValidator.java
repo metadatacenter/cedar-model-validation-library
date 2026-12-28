@@ -853,8 +853,8 @@ public class CedarValidator implements ModelValidator {
   }
 
   /**
-   * The classes an instance and each of its element occurrences state as their `@type`, as the model
-   * reads them: each an absolute IRI. The schema admits a relative reference there.
+   * Each class on an instance, occurrence or resource answer must be an absolute IRI, even if
+   * the answer has no @id yet. Literal datatypes are checked against the field separately.
    */
   private static void collectInstanceTypeErrors(JsonNode node, String path, CedarValidationReport report) {
     if (node == null) {
@@ -869,7 +869,7 @@ public class CedarValidator implements ModelValidator {
     if (!node.isObject()) {
       return;
     }
-    JsonNode types = node.has(JSON_LD_CONTEXT) ? node.get(JSON_LD_TYPE) : null;
+    JsonNode types = node.has("@value") && !node.has("@id") ? null : node.get(JSON_LD_TYPE);
     if (types != null && types.isTextual() && !isIdentifierIri(types.asText())) {
       report.addError(new ErrorItem("@type must be an absolute IRI", path + "/" + JSON_LD_TYPE));
     } else if (types != null && types.isArray()) {
