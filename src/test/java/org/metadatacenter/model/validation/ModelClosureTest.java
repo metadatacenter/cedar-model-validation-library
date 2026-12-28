@@ -110,6 +110,25 @@ class ModelClosureTest {
     assertFalse(validator.validateTemplateInstance(changed, schema).canSave());
   }
 
+  @Test void attributeMappingsCannotChangeTheMeaningOfInheritedTerms() throws Exception {
+    var schema = template("multiple-element-items");
+    var record = instance("multiple-element-items");
+    var occurrence = record.withObject("/Participant/0");
+    var attributeSchema = template("attribute-value");
+    schema.withObject("/properties/Participant/items/properties/@context")
+        .set("additionalProperties", attributeSchema.at("/properties/@context/additionalProperties"));
+    assertTrue(validator.validateTemplateInstance(record, schema).canSave());
+    var context = occurrence.withObject("/@context");
+    for (String name : List.of("xsd", "rdfs", "skos", "pav", "schema", "oslc", "@language")) {
+      context.put(name, "https://example.org/redirect/");
+      assertFalse(validator.validateTemplateInstance(record, schema).canSave(), name);
+      context.remove(name);
+    }
+    var attributes = instance("attribute-value");
+    attributes.withObject("/@context").put("@language", "https://example.org/language");
+    assertFalse(validator.validateTemplateInstance(attributes, attributeSchema).canSave());
+  }
+
   @Test void aRepeatedElementCannotBeOpenedToUndeclaredAnswers() throws Exception {
     var schema = template("multiple-element-items");
     var record = instance("multiple-element-items");

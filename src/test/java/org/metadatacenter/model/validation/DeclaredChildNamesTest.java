@@ -41,6 +41,9 @@ class DeclaredChildNamesTest extends BaseValidationTest {
     var source = source(false, name);
     ((ObjectNode) source.at("/properties/@context/properties/" + name)).putArray("enum").add("https://example.org/rebound");
     assertValidationStatus(new CedarValidator().validateTemplate(source), "false");
+    var element = source(true, name);
+    ((ObjectNode) element.at("/properties/@context/properties/" + name)).putArray("enum").add("https://example.org/rebound");
+    assertValidationStatus(new CedarValidator().validateTemplateElement(element), "false");
   }
   private static ObjectNode source(boolean element, String name) throws Exception {
     ObjectNode source = (ObjectNode) JSON.readTree(TestResourcesUtils.getStringContent(

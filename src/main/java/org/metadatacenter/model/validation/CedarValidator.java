@@ -89,7 +89,10 @@ public class CedarValidator implements ModelValidator {
       "schema:isBasedOn", "@id", "pav:derivedFrom", "@id", "pav:createdBy", "@id", "oslc:modifiedBy", "@id",
       "pav:createdOn", "xsd:dateTime", "pav:lastUpdatedOn", "xsd:dateTime", "schema:name", "xsd:string",
       "schema:description", "xsd:string", "rdfs:label", "xsd:string", "skos:notation", "xsd:string");
-  private static final Set<String> ROOT_CONTEXT_KEYS = Set.of("rdfs", "xsd", "pav", "schema", "oslc", "skos", "@language");
+  private static final Map<String, String> PREFIXES = Map.of(
+      "schema", "http://schema.org/", "xsd", "http://www.w3.org/2001/XMLSchema#",
+      "pav", "http://purl.org/pav/", "oslc", "http://open-services.net/ns/core#",
+      "rdfs", "http://www.w3.org/2000/01/rdf-schema#", "skos", "http://www.w3.org/2004/02/skos/core#");
 
   private final JsonPointer startingLocation;
 
@@ -526,9 +529,16 @@ public class CedarValidator implements ModelValidator {
         String key = entry.getKey();
         JsonNode value = entry.getValue();
         mappings.put(key, value);
-        if (!schemaProperties.path("@context").path("properties").has(key) && !firstGroupForName.containsKey(key)
-            && !ROOT_CONTEXT_KEYS.contains(key) && !TERM_TYPES.containsKey(key) && !ANNOTATIONS.equals(key))
-          report.addError(new ErrorItem("Mapping names no declared child or attribute", path + "/@context/" + escapePointer(key)));
+        // additionalProperties permits attribute IRIs, never a new meaning for inherited terms.
+        boolean declared = schemaProperties.path("@context").path("properties").has(key);
+        String location = path + "/@context/" + escapePointer(key);
+        String prefix = PREFIXES.get(key);
+        if (prefix != null && (!path.isEmpty() || !declared) && !prefix.equals(value.textValue()))
+          report.addError(new ErrorItem("Cannot rebind a standard namespace", location));
+        else if (!declared && !firstGroupForName.containsKey(key) && prefix == null && !TERM_TYPES.containsKey(key))
+          report.addError(new ErrorItem("Mapping names no declared child or attribute", location));
+        if ("@language".equals(key) && !value.isNull() && !value.asText("").matches("[a-zA-Z]+(-[a-zA-Z0-9]+)*"))
+          report.addError(new ErrorItem("Expected a language tag", location));
         // Older templates describe @type but do not require it or forbid an @id override.
         String type = TERM_TYPES.get(key);
         if (type != null && (value.size() != 1 || !type.equals(value.path("@type").textValue())))
@@ -663,8 +673,11 @@ public class CedarValidator implements ModelValidator {
     JsonNode mappings = context.path("properties");
     String base = path + "/properties/@context";
     mappings.fieldNames().forEachRemaining(key -> {
-      if (!children.contains(key) && !ANNOTATIONS.equals(key)
-          && !(root && (TERM_TYPES.containsKey(key) || ROOT_CONTEXT_KEYS.contains(key))))
+      String prefix = PREFIXES.get(key);
+      boolean standard = TERM_TYPES.containsKey(key) || prefix != null || "@language".equals(key);
+      if (!root && prefix != null && !prefix.equals(mappings.path(key).path("enum").path(0).textValue()))
+        report.addError(new ErrorItem("Cannot rebind a standard namespace", base + "/properties/" + escapePointer(key)));
+      else if (!children.contains(key) && !ANNOTATIONS.equals(key) && !(root && standard))
         report.addError(new ErrorItem("Mapping names no child", base + "/properties/" + escapePointer(key)));
     });
     for (String key : names(context.path("required")))
