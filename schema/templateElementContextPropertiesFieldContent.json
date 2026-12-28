@@ -1,8 +1,11 @@
 {
   "description": "Schema that describes a 'properties field in a '/properties/@context' field in a template element",
   "type": "object",
+  "properties": {
+    "_annotations": { "$ref": "file:annotationsContextPropertiesFieldContent.json" }
+  },
   "patternProperties": {
-    "^(?![@$])[^.]+$": { "$ref": "file:userFieldContextPropertiesContent.json" }
+    "^(?!_annotations$|[@$])[^.]+$": { "$ref": "file:userFieldContextPropertiesContent.json" }
   },
   "additionalProperties": false
 }

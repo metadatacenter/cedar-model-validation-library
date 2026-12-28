@@ -135,9 +135,6 @@
           "$ref": "#/definitions/defaultObjectSchemaAdditionalProperties"
         }
       ]
-    },
-    "@nest": {
-      "$ref": "#/definitions/nestFieldContent"
     }
   },
   "required": [
@@ -151,6 +148,7 @@
     "@type",
     "properties",
     "required",
+    "additionalProperties",
     "pav:createdOn",
     "pav:createdBy",
     "pav:lastUpdatedOn",
@@ -391,7 +389,11 @@
             "oslc:modifiedBy"
           ]
         }
-      ]
+      ],
+      "additionalItems": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "templateElementRequiredContent": {
       "description": "Schema that describes the mandatory array items for the required field of a template element",
@@ -411,7 +413,11 @@
             "@id"
           ]
         }
-      ]
+      ],
+      "additionalItems": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "pavCreatedOnContextFieldContent": {
       "description": "Schema that describes 'pav:createdOn' field content in a @context",
@@ -840,7 +846,12 @@
             "uri"
           ]
         }
-      }
+      },
+      "required": [
+        "type",
+        "format"
+      ],
+      "additionalProperties": false
     },
     "schemaNameFieldContent": {
       "description": "Meta-schema that describes the schema of a 'schema:name' field in a 'properties' field in a template",
@@ -1448,13 +1459,38 @@
               "required": [
                 "type",
                 "enum"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
             "@type"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "enum": [
+              "@type"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "enum": [
+            false
           ]
         }
+      },
+      "dependencies": {
+        "required": [
+          "additionalProperties"
+        ],
+        "additionalProperties": [
+          "required"
+        ]
       },
       "required": [
         "type",
@@ -1501,13 +1537,38 @@
               "required": [
                 "type",
                 "enum"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
             "@type"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "enum": [
+              "@type"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "enum": [
+            false
           ]
         }
+      },
+      "dependencies": {
+        "required": [
+          "additionalProperties"
+        ],
+        "additionalProperties": [
+          "required"
+        ]
       },
       "required": [
         "type",
@@ -1554,13 +1615,38 @@
               "required": [
                 "type",
                 "enum"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
             "@type"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "enum": [
+              "@type"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "enum": [
+            false
           ]
         }
+      },
+      "dependencies": {
+        "required": [
+          "additionalProperties"
+        ],
+        "additionalProperties": [
+          "required"
+        ]
       },
       "required": [
         "type",
@@ -1607,13 +1693,38 @@
               "required": [
                 "type",
                 "enum"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
             "@type"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "enum": [
+              "@type"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "enum": [
+            false
           ]
         }
+      },
+      "dependencies": {
+        "required": [
+          "additionalProperties"
+        ],
+        "additionalProperties": [
+          "required"
+        ]
       },
       "required": [
         "type",
@@ -1660,13 +1771,38 @@
               "required": [
                 "type",
                 "enum"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
             "@type"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "enum": [
+              "@type"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "enum": [
+            false
           ]
         }
+      },
+      "dependencies": {
+        "required": [
+          "additionalProperties"
+        ],
+        "additionalProperties": [
+          "required"
+        ]
       },
       "required": [
         "type",
@@ -1713,13 +1849,38 @@
               "required": [
                 "type",
                 "enum"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
             "@type"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "enum": [
+              "@type"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "enum": [
+            false
           ]
         }
+      },
+      "dependencies": {
+        "required": [
+          "additionalProperties"
+        ],
+        "additionalProperties": [
+          "required"
+        ]
       },
       "required": [
         "type",
@@ -1766,13 +1927,38 @@
               "required": [
                 "type",
                 "enum"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
             "@type"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "enum": [
+              "@type"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "enum": [
+            false
           ]
         }
+      },
+      "dependencies": {
+        "required": [
+          "additionalProperties"
+        ],
+        "additionalProperties": [
+          "required"
+        ]
       },
       "required": [
         "type",
@@ -1819,13 +2005,38 @@
               "required": [
                 "type",
                 "enum"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
             "@type"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "enum": [
+              "@type"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "enum": [
+            false
           ]
         }
+      },
+      "dependencies": {
+        "required": [
+          "additionalProperties"
+        ],
+        "additionalProperties": [
+          "required"
+        ]
       },
       "required": [
         "type",
@@ -1872,13 +2083,38 @@
               "required": [
                 "type",
                 "enum"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
             "@type"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "enum": [
+              "@type"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "enum": [
+            false
           ]
         }
+      },
+      "dependencies": {
+        "required": [
+          "additionalProperties"
+        ],
+        "additionalProperties": [
+          "required"
+        ]
       },
       "required": [
         "type",
@@ -1925,13 +2161,38 @@
               "required": [
                 "type",
                 "enum"
-              ]
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
             "@type"
+          ],
+          "additionalProperties": false
+        },
+        "required": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "enum": [
+              "@type"
+            ]
+          }
+        },
+        "additionalProperties": {
+          "enum": [
+            false
           ]
         }
+      },
+      "dependencies": {
+        "required": [
+          "additionalProperties"
+        ],
+        "additionalProperties": [
+          "required"
+        ]
       },
       "required": [
         "type",
@@ -2321,9 +2582,6 @@
         },
         "_annotations": {
           "$ref": "#/definitions/annotationsContent"
-        },
-        "@nest": {
-          "$ref": "#/definitions/nestFieldContent"
         },
         "additionalProperties": {
           "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
@@ -3438,9 +3696,6 @@
         },
         "_annotations": {
           "$ref": "#/definitions/annotationsContent"
-        },
-        "@nest": {
-          "$ref": "#/definitions/nestFieldContent"
         }
       },
       "required": [
@@ -3454,6 +3709,7 @@
         "@type",
         "properties",
         "required",
+        "additionalProperties",
         "pav:createdOn",
         "pav:createdBy",
         "pav:lastUpdatedOn",
@@ -3501,8 +3757,13 @@
     "templateElementContextPropertiesFieldContent": {
       "description": "Schema that describes a 'properties field in a '/properties/@context' field in a template element",
       "type": "object",
+      "properties": {
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContextPropertiesFieldContent"
+        }
+      },
       "patternProperties": {
-        "^(?![@$])[^.]+$": {
+        "^(?!_annotations$|[@$])[^.]+$": {
           "$ref": "#/definitions/userFieldContextPropertiesContent"
         }
       },
@@ -3840,6 +4101,9 @@
       "description": "Schema that describes a 'properties' field in a template element",
       "type": "object",
       "properties": {
+        "_annotations": {
+          "$ref": "#/definitions/annotationsPropertiesContent"
+        },
         "@type": {
           "$ref": "#/definitions/jsonLDTypeFieldContent"
         },
@@ -3859,7 +4123,7 @@
         }
       },
       "patternProperties": {
-        "^(?!(@|\\$))[^.]+$": {
+        "^(?!(_annotations$|@|\\$))[^.]+$": {
           "$ref": "#/definitions/userSpecifiedFields"
         }
       },
@@ -4632,9 +4896,6 @@
         "additionalProperties"
       ],
       "additionalProperties": false
-    },
-    "nestFieldContent": {
-      "type": "object"
     },
     "valueConstraintRefContent": {
       "description": "Exact reference to a published standalone value-constraint revision.",

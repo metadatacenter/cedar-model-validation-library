@@ -144,9 +144,6 @@
     },
     "_annotations": {
       "$ref": "#/definitions/annotationsContent"
-    },
-    "@nest": {
-      "$ref": "#/definitions/nestFieldContent"
     }
   },
   "required": [
@@ -160,6 +157,7 @@
     "@type",
     "properties",
     "required",
+    "additionalProperties",
     "pav:createdOn",
     "pav:createdBy",
     "pav:lastUpdatedOn",
@@ -306,6 +304,9 @@
       "description": "Schema that describes a 'properties' field in a template element",
       "type": "object",
       "properties": {
+        "_annotations": {
+          "$ref": "#/definitions/annotationsPropertiesContent"
+        },
         "@type": {
           "$ref": "#/definitions/jsonLDTypeFieldContent"
         },
@@ -325,7 +326,7 @@
         }
       },
       "patternProperties": {
-        "^(?!(@|\\$))[^.]+$": {
+        "^(?!(_annotations$|@|\\$))[^.]+$": {
           "$ref": "#/definitions/userSpecifiedFields"
         }
       },
@@ -354,7 +355,11 @@
             "@id"
           ]
         }
-      ]
+      ],
+      "additionalItems": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "templateRequiredFieldContent": {
       "description": "Schema describing a 'required' field in a template",
@@ -416,7 +421,11 @@
             "oslc:modifiedBy"
           ]
         }
-      ]
+      ],
+      "additionalItems": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "schemaNameContextFieldContent": {
       "description": "Schema that describes a 'schema:name' field in a @context field",
@@ -905,7 +914,12 @@
             "uri"
           ]
         }
-      }
+      },
+      "required": [
+        "type",
+        "format"
+      ],
+      "additionalProperties": false
     },
     "templateElementContextFieldContent": {
       "description": "Meta-schema that describes the schema of a '@context' field in a 'properties' field in a template element",
@@ -1078,8 +1092,13 @@
     "templateElementContextPropertiesFieldContent": {
       "description": "Schema that describes a 'properties field in a '/properties/@context' field in a template element",
       "type": "object",
+      "properties": {
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContextPropertiesFieldContent"
+        }
+      },
       "patternProperties": {
-        "^(?![@$])[^.]+$": {
+        "^(?!_annotations$|[@$])[^.]+$": {
           "$ref": "#/definitions/userFieldContextPropertiesContent"
         }
       },
@@ -1304,9 +1323,6 @@
         },
         "_annotations": {
           "$ref": "#/definitions/annotationsContent"
-        },
-        "@nest": {
-          "$ref": "#/definitions/nestFieldContent"
         },
         "additionalProperties": {
           "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
@@ -2626,9 +2642,6 @@
         },
         "_annotations": {
           "$ref": "#/definitions/annotationsContent"
-        },
-        "@nest": {
-          "$ref": "#/definitions/nestFieldContent"
         }
       },
       "required": [
@@ -2642,6 +2655,7 @@
         "@type",
         "properties",
         "required",
+        "additionalProperties",
         "pav:createdOn",
         "pav:createdBy",
         "pav:lastUpdatedOn",
@@ -3587,9 +3601,6 @@
         "additionalProperties"
       ],
       "additionalProperties": false
-    },
-    "nestFieldContent": {
-      "type": "object"
     },
     "valueConstraintRefContent": {
       "description": "Exact reference to a published standalone value-constraint revision.",

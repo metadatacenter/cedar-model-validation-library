@@ -4,5 +4,6 @@
     "items": [
         { "type": "string", "enum": [ "@context" ] },
         { "type": "string", "enum": [ "@id" ] }
-    ]
+    ],
+    "additionalItems": { "type": "string", "minLength": 1 }
 }

@@ -563,14 +563,14 @@ public class TemplateValidationTest extends BaseValidationTest {
   }
 
   @Test
-  public void shouldPassMissingAdditionalProperties() {
+  public void shouldRejectMissingAdditionalProperties() {
     // Arrange
     String templateString = TestResourcesUtils.getStringContent("templates/many-fields-template.json");
     templateString = JsonUtils.removeFieldFromDocument(templateString, "/additionalProperties");
     // Act
     ValidationReport validationReport = runValidation(templateString);
     // Assert
-    assertValidationStatus(validationReport, "true");
+    assertValidationStatus(validationReport, "false");
   }
 
   @Test

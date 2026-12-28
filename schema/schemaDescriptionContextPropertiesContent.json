@@ -17,11 +17,19 @@
               ]
             }
           },
-          "required": [ "type", "enum" ]
+          "required": [ "type", "enum" ],
+          "additionalProperties": false
         }
       },
-      "required": [ "@type" ]
-    }
+      "required": [ "@type" ],
+      "additionalProperties": false
+    },
+    "required": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "enum": [ "@type" ] } },
+    "additionalProperties": { "enum": [ false ] }
+  },
+  "dependencies": {
+    "required": [ "additionalProperties" ],
+    "additionalProperties": [ "required" ]
   },
   "required": [ "type", "properties" ],
   "additionalProperties": false

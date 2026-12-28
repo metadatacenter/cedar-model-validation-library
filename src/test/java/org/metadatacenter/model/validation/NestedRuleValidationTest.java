@@ -68,6 +68,7 @@ public class NestedRuleValidationTest extends BaseValidationTest {
   public void shouldFailAChildStaticFieldWhoseVersionIsNotAVersion(String placement, String resource,
       String properties, boolean template) throws Exception {
     ObjectNode artifact = resource(resource);
+    artifact.withArray(properties.substring(0, properties.lastIndexOf('/')) + "/_ui/order").add("Note");
     artifact.withObject(properties).set("Note", staticField("banana"));
 
     ValidationReport report = validate(artifact, template);
@@ -86,6 +87,7 @@ public class NestedRuleValidationTest extends BaseValidationTest {
   public void shouldPassAChildStaticFieldWithAVersion(String placement, String resource, String properties,
       boolean template) throws Exception {
     ObjectNode artifact = resource(resource);
+    artifact.withArray(properties.substring(0, properties.lastIndexOf('/')) + "/_ui/order").add("Note");
     artifact.withObject(properties).set("Note", staticField("1.0.0"));
     assertValidationStatus(validate(artifact, template), "true");
   }

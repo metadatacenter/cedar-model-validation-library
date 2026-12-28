@@ -11,5 +11,6 @@
         { "type": "string", "enum": [ "pav:createdBy" ] },
         { "type": "string", "enum": [ "pav:lastUpdatedOn" ] },
         { "type": "string", "enum": [ "oslc:modifiedBy" ] }
-    ]
+    ],
+    "additionalItems": { "type": "string", "minLength": 1 }
 }

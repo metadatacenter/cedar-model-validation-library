@@ -93,12 +93,9 @@
         },
         "_annotations": {
             "$ref": "#/definitions/annotationsContent.json"
-        },
-        "@nest": {
-          "$ref": "#/definitions/nestFieldContent.json"
         }
     },
-    "required": [ "$schema", "type", "title", "description", "_ui", "@context", "@id", "@type", "properties", "required",
+    "required": [ "$schema", "type", "title", "description", "_ui", "@context", "@id", "@type", "properties", "required", "additionalProperties",
         "pav:createdOn", "pav:createdBy", "pav:lastUpdatedOn", "oslc:modifiedBy", "schema:schemaVersion", "schema:name",
         "schema:description" ],
     "additionalProperties": false

@@ -77,10 +77,22 @@ final class FieldValueValidation {
         report.addFinding(new ValidationFinding("required", COMPLETENESS, path + "/" + key,
             "A value is required."));
       JsonNode label = instance.path("rdfs:label");
-      if (label.isTextual() && !label.textValue().isEmpty()) {
-        if (!iri && value.isNull())
+      if (!iri && !value.isNull() && !value.isMissingNode()) {
+        if (label.isTextual())
           report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path + "/rdfs:label",
-              "A label cannot supply a missing literal. Set @value or remove rdfs:label."));
+              "A literal cannot carry a resource label."));
+        if (instance.has("@language") && (instance.has("@type")
+            || !instance.path("@language").asText("").matches("[a-zA-Z]+(-[a-zA-Z0-9]+)*")))
+          report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path + "/@language",
+              "Use a language tag without a datatype."));
+        if (instance.has("@type") && !CedarValidator.isIdentifierIri(instance.path("@type").asText("")))
+          report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path + "/@type",
+              "A datatype must be an absolute IRI."));
+      }
+      if (!iri && value.isNull() && instance.has("rdfs:label"))
+        report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path + "/rdfs:label",
+            "A label cannot supply a missing literal. Set @value or remove rdfs:label."));
+      if (label.isTextual() && !label.textValue().isEmpty()) {
         if (empty && FieldValuePolicy.isControlled(schema))
           report.addFinding(new ValidationFinding("controlledStructure", STRUCTURAL, path,
               "A controlled-term label requires an IRI."));

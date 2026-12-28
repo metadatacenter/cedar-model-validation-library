@@ -437,6 +437,8 @@ public class TemplateInstanceValidationTest extends BaseValidationTest {
         missing.toString());
 
     instance.withObject("/@context").put(name, "https://example.org/probe");
+    assertValidationStatus(modelValidator.validateTemplateInstance(instance, template), "false");
+    template.withObject("/properties/@context/properties").putObject(name).put("type", "string");
     assertValidationStatus(modelValidator.validateTemplateInstance(instance, template), "true");
   }
 }

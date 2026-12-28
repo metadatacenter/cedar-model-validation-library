@@ -10,5 +10,7 @@
             ]
         },
         "format": { "type": "string", "enum": [ "uri" ] }
-    }
+    },
+    "required": [ "type", "format" ],
+    "additionalProperties": false
 }
