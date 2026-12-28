@@ -4,6 +4,7 @@ import com.apicatalog.jsonld.JsonLd;
 import com.apicatalog.jsonld.Options;
 import com.apicatalog.jsonld.loader.LoaderException;
 import com.apicatalog.rdf.nquads.NQuadsWriter;
+import com.fasterxml.jackson.core.JsonPointer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -40,7 +41,7 @@ public final class RdfConverter {
     if (instance == null || !instance.isObject()) throw invalid("An instance must be a JSON object");
     Set<String> names = new HashSet<>();
     collectNames(instance, names);
-    return prepare(instance, template, new Scope(new HashSet<>(), new HashMap<>(), new HashMap<>(), names, new int[]{0}));
+    return prepare(instance, template, new Scope(new HashSet<>(), new HashMap<>(), new HashMap<>(), names, new int[]{0}), JsonPointer.empty());
   }
 
   /**
@@ -164,17 +165,20 @@ public final class RdfConverter {
     return new Context(result, scope);
   }
 
-  private static JsonNode prepare(JsonNode node, JsonNode schema, Scope outer) {
+  private static JsonNode prepare(JsonNode node, JsonNode schema, Scope outer, JsonPointer path) {
     if (node.isArray()) {
       ArrayNode result = MAPPER.createArrayNode();
-      node.forEach(n -> { JsonNode value = prepare(n, schema, outer); if (!empty(value)) result.add(value); });
+      for (int i = 0; i < node.size(); i++) {
+        JsonNode value = prepare(node.get(i), schema, outer, path.appendIndex(i));
+        if (!empty(value)) result.add(value);
+      }
       return result;
     }
     if (!node.isObject()) return node.deepCopy();
     if (node.has("@value")) {
       if (node.has("@id")) throw invalid("An RDF field cannot contain both @id and @value");
       if (node.path("@type").isArray() && node.get("@type").size() > 1) throw invalid("An RDF literal has at most one datatype");
-      if (node.get("@value").isNull() && !empty(node)) throw invalid("A null literal carries metadata RDF would discard");
+      if (node.get("@value").isNull() && !empty(node)) throw invalid("A null literal carries metadata RDF would discard at " + path);
     }
     ObjectNode result = MAPPER.createObjectNode();
     Context entered = node.has("@context") ? context(node.get("@context"), outer) : new Context(null, outer);
@@ -195,7 +199,7 @@ public final class RdfConverter {
         if (value.size() == 1) result.set(key, value.get(0).deepCopy());
         return;
       }
-      JsonNode converted = prepare(value, child, entered.scope);
+      JsonNode converted = prepare(value, child, entered.scope, path.appendProperty(key));
       if (empty(converted) || converted.isArray() && converted.isEmpty()) return;
       result.set(entered.scope.aliases.getOrDefault(key, key), converted);
     });
@@ -244,15 +248,17 @@ public final class RdfConverter {
 
   /**
    * The literal and datatype JSON-LD gives a JSON number: xsd:double in scientific notation for a
-   * fraction, for 1e21 and above and for a value typed xsd:double or xsd:float, and the plain
-   * integer otherwise. The processor is handed the result as text, because Titanium 2.0.1 writes only
+   * fraction, a magnitude of at least 1e21 or an explicit xsd:double. Keep arbitrary precision
+   * integers exact when scientific formatting would round them. The processor is handed the
+   * result as text, because Titanium 2.0.1 writes only
    * the integer part of a Java Double and wraps an integer longer than 64 bits.
    */
   private static Map.Entry<String, String> literal(JsonNode value, String datatype) {
     BigDecimal exact = value.decimalValue();
     BigDecimal number = exact.scale() <= 0 ? exact : BigDecimal.valueOf(value.doubleValue());
-    boolean scientific = number.doubleValue() % 1 != 0 || number.compareTo(LEAST_DOUBLE_ONLY) >= 0
-        || (XSD + "double").equals(datatype) || (XSD + "float").equals(datatype);
+    boolean large = number.abs().compareTo(LEAST_DOUBLE_ONLY) >= 0;
+    boolean keepInteger = value.isIntegralNumber() && number.stripTrailingZeros().precision() > 16;
+    boolean scientific = number.doubleValue() % 1 != 0 || (large && !keepInteger) || (XSD + "double").equals(datatype);
     String text = scientific
         ? new DecimalFormat("0.0##############E0", new DecimalFormatSymbols(Locale.ENGLISH)).format(number)
         : number.toBigInteger().toString();

@@ -15,6 +15,15 @@ import static org.junit.jupiter.api.Assertions.*;
 class RdfConverterTest {
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
+  @Test void aLabelOnANullLiteralReportsItsOriginalOccurrence() throws Exception {
+    var source = MAPPER.readTree("""
+        {"Creator":[{},{"Name/Type~":{"@value":null,"rdfs:label":"Personal"}}]}
+        """);
+    var error = assertThrows(RdfConversionException.class, () -> new JsonLdDocument(source).asRdf());
+    assertTrue(error.getMessage().contains("/Creator/1/Name~1Type~0"));
+    assertFalse(error.getMessage().contains("Personal"));
+  }
+
   @TestFactory Stream<DynamicTest> corpus() throws Exception {
     var cases = MAPPER.readTree(getClass().getResourceAsStream("/rdf/corpus.json"));
     return StreamSupport.stream(cases.spliterator(), false).map(c -> DynamicTest.dynamicTest(c.path("id").asText(), () -> {
@@ -44,7 +53,10 @@ class RdfConverterTest {
         "0.1", "1.0E-1 double",
         "-1234.5", "-1.2345E3 double",
         "1e20", "100000000000000000000 integer",
-        "1e21", "1.0E21 double");
+        "1e21", "1.0E21 double",
+        "-1e21", "-1.0E21 double",
+        "123456789012345678901234567890", "123456789012345678901234567890 integer",
+        "1e-8", "1.0E-8 double");
     for (var number : expected.entrySet()) {
       var source = MAPPER.readTree("""
           {"@context":{"A":"https://example.org/a"}, "@id":"https://example.org/i", "A":{"@value":%s}}
@@ -53,6 +65,15 @@ class RdfConverterTest {
       assertEquals("<https://example.org/i> <https://example.org/a> \"" + literal[0]
           + "\"^^<http://www.w3.org/2001/XMLSchema#" + literal[1] + "> .\n", RdfConverter.toNQuads(source));
     }
+  }
+
+  @Test void numericFloatKeepsItsDatatypeAndAnIntegralLexicalForm() throws Exception {
+    var source = MAPPER.readTree("""
+        {"@context":{"A":"https://example.org/a"}, "@id":"https://example.org/i",
+         "A":{"@value":120,"@type":"http://www.w3.org/2001/XMLSchema#float"}}
+        """);
+    assertEquals("<https://example.org/i> <https://example.org/a> \"120\"^^<http://www.w3.org/2001/XMLSchema#float> .\n",
+        RdfConverter.toNQuads(source));
   }
 
   @Test void legacyBackendEntryPointUsesStrictConverter() throws Exception {

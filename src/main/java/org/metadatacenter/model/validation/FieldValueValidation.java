@@ -76,10 +76,12 @@ final class FieldValueValidation {
       if (empty && schema.path("_valueConstraints").path("requiredValue").asBoolean())
         report.addFinding(new ValidationFinding("required", COMPLETENESS, path + "/" + key,
             "A value is required."));
-      if (FieldValuePolicy.isControlled(schema)) {
-        JsonNode label = instance.path("rdfs:label");
-        boolean labelPresent = label.isTextual() && !label.textValue().isEmpty();
-        if (empty && labelPresent)
+      JsonNode label = instance.path("rdfs:label");
+      if (label.isTextual() && !label.textValue().isEmpty()) {
+        if (!iri && value.isNull())
+          report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path + "/rdfs:label",
+              "A label cannot supply a missing literal. Set @value or remove rdfs:label."));
+        if (empty && FieldValuePolicy.isControlled(schema))
           report.addFinding(new ValidationFinding("controlledStructure", STRUCTURAL, path,
               "A controlled-term label requires an IRI."));
       }

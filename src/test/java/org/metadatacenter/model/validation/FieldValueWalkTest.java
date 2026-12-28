@@ -50,6 +50,23 @@ class FieldValueWalkTest {
   private static final String TERM = "{'_ui': {'inputType': 'textfield'}, '_valueConstraints': {'requiredValue': true,"
       + " 'ontologies': [{'acronym': 'DOID'}]}, 'properties': {'@id': {'type': 'string', 'format': 'uri'}}}";
 
+  @Test void aLabelCannotStandInForANullLiteral() throws Exception {
+    for (String input : List.of("radio", "list")) {
+      var field = json("{'_ui': {'inputType': '" + input + "'},"
+          + " '_valueConstraints': {'literals': [{'label': 'Personal'}]}}");
+      var repeated = MAPPER.createObjectNode();
+      var creator = repeated.putObject("properties").putObject("Creator").putObject("items");
+      creator.putObject("_ui");
+      creator.putObject("properties").set("Choice", field);
+      var bad = instance(json("{'Creator': [{'Choice': {'@value': null, 'rdfs:label': 'Personal'}}]}"), repeated);
+      assertFalse(bad.canSave());
+      assertEquals(Set.of("/Creator/0/Choice/rdfs:label"), paths(bad, "valueShape"));
+      assertTrue(instance(json("{'@value': null}"), field).canSave());
+      assertTrue(instance(json("{'@value': 'Personal'}"), field).canSave());
+    }
+    assertTrue(instance(json("{'@id': 'https://example.org/term', 'rdfs:label': 'Personal'}"), json(TERM)).canSave());
+  }
+
   @Test void aSchemaThatIsNotAnObjectHasNothingToCheck() {
     var report = CedarValidationReport.newEmptyReport();
     FieldValueValidation.validateSchema(null, "", report);
