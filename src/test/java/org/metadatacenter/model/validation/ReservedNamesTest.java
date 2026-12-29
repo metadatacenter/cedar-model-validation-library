@@ -23,7 +23,7 @@ class ReservedNamesTest {
       "createdOn, ELEMENT, true",
       "children, ELEMENT, true",
       "isBasedOn, ELEMENT, false",
-      "annotations, ELEMENT, false",
+      "annotations, ELEMENT, true",
       "Study Name, TEMPLATE, false",
       "Study Name, ELEMENT, false"})
   void shouldReserveAnAttributeValueFieldNameByItsParent(String name, ReservedNames.Parent parent, boolean reserved) {

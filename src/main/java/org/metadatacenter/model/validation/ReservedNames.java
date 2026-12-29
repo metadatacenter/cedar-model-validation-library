@@ -37,11 +37,12 @@ public final class ReservedNames {
       "annotations");
 
   /** The metadata keys of an element instance's YAML mapping when it is written inside its parent. */
-  public static final Set<String> NESTED_ELEMENT_INSTANCE_YAML_KEYS = Set.of("type", "id", "instanceType", "children");
+  public static final Set<String> NESTED_ELEMENT_INSTANCE_YAML_KEYS = Set.of("type", "id", "instanceType", "children",
+      "annotations");
 
   /** The metadata keys of an element instance's YAML mapping when it is written on its own. */
   public static final Set<String> STANDALONE_ELEMENT_INSTANCE_YAML_KEYS = Set.of("type", "name", "description",
-      "id", "instanceType", "createdBy", "modifiedBy", "createdOn", "modifiedOn", "children");
+      "id", "instanceType", "createdBy", "modifiedBy", "createdOn", "modifiedOn", "children", "annotations");
 
   private ReservedNames() {}
 

@@ -69,6 +69,16 @@ public class ReaderRuleValidationTest extends BaseValidationTest {
         + "' is reserved for the YAML metadata of its parent", "/properties/" + key);
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"name", "children", "annotations"})
+  public void shouldFailAttributeValueFieldKeyedAsElementYamlMetadata(String key) throws Exception {
+    JsonNode element = rename(resource("elements/attribute-value-element.json"), "Additional Information", key);
+    ValidationReport report = validator.validateTemplateElement(element);
+    assertValidationStatus(report, "false");
+    assertValidationMessage(report, "Attribute-value field key '" + key
+        + "' is reserved for the YAML metadata of its parent", "/properties/" + key);
+  }
+
   @Test
   public void shouldPassOrdinaryChildKeyNamedLikeYamlMetadata() throws Exception {
     // Only an attribute-value field is written beside its parent's metadata.
