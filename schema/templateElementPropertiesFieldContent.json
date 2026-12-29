@@ -2,6 +2,7 @@
     "description": "Schema that describes a 'properties' field in a template element",
     "type": "object",
     "properties": {
+        "_annotations": { "$ref": "file:annotationsPropertiesContent.json" },
         "@type": { "$ref": "file:jsonLDTypeFieldContent.json" },
         "@id": {
             "description": "Meta-schema for the '@id' of an element occurrence, which an artifact may type either way: a stored template types it as a string, and one rendered since the server took over assigning it may also allow null, which is what a document carries for an occurrence that has no identity yet.",
@@ -13,7 +14,7 @@
         "@context": { "$ref": "file:templateElementContextFieldContent.json" }
     },
     "patternProperties": {
-        "^(?!(@|\\$))[^.]+$": { "$ref": "file:userSpecifiedFields.json" }
+        "^(?!(_annotations$|@|\\$))[^.]+$": { "$ref": "file:userSpecifiedFields.json" }
     },
     "additionalProperties": false,
     "required": [ "@type", "@id", "@context" ]

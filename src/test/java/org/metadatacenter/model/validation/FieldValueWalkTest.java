@@ -50,6 +50,23 @@ class FieldValueWalkTest {
   private static final String TERM = "{'_ui': {'inputType': 'textfield'}, '_valueConstraints': {'requiredValue': true,"
       + " 'ontologies': [{'acronym': 'DOID'}]}, 'properties': {'@id': {'type': 'string', 'format': 'uri'}}}";
 
+  @Test void aLabelCannotStandInForANullLiteral() throws Exception {
+    for (String input : List.of("radio", "list")) {
+      var field = json("{'_ui': {'inputType': '" + input + "'},"
+          + " '_valueConstraints': {'literals': [{'label': 'Personal'}]}}");
+      var repeated = MAPPER.createObjectNode();
+      var creator = repeated.putObject("properties").putObject("Creator").putObject("items");
+      creator.putObject("_ui");
+      creator.putObject("properties").set("Choice", field);
+      var bad = instance(json("{'Creator': [{'Choice': {'@value': null, 'rdfs:label': 'Personal'}}]}"), repeated);
+      assertFalse(bad.canSave());
+      assertEquals(Set.of("/Creator/0/Choice/rdfs:label"), paths(bad, "valueShape"));
+      assertTrue(instance(json("{'@value': null}"), field).canSave());
+      assertTrue(instance(json("{'@value': 'Personal'}"), field).canSave());
+    }
+    assertTrue(instance(json("{'@id': 'https://example.org/term', 'rdfs:label': 'Personal'}"), json(TERM)).canSave());
+  }
+
   @Test void aSchemaThatIsNotAnObjectHasNothingToCheck() {
     var report = CedarValidationReport.newEmptyReport();
     FieldValueValidation.validateSchema(null, "", report);
@@ -89,6 +106,36 @@ class FieldValueWalkTest {
     assertEquals(Set.of("/_valueConstraints/defaultValue/termUri"), paths(report, "iriMalformed"));
     field.withObject("/_valueConstraints").set("defaultValue", json("{'termUri': 'https://example.org/t', 'rdfs:label': 'Label'}"));
     assertEquals(Set.of("semanticNotChecked"), codes(schema(field)));
+  }
+
+  /** The meta-schema admits a term as the default of any field, so only this walk can say where one belongs. */
+  @Test void aTermDefaultBelongsOnlyToAControlledTermField() throws Exception {
+    String literal = "{'@value': {'type': ['string', 'null']}}", iri = "{'@id': {'type': 'string', 'format': 'uri'}}";
+    String noTerms = "'ontologies': [], 'branches': [], 'classes': [], 'valueSets': [], ";
+    for (String input : List.of("textfield", "textarea", "email", "phone-number", "numeric", "temporal", "radio", "checkbox",
+        "list", "attribute-value"))
+      for (String constraints : List.of("", noTerms))
+        assertMisplacedTerm(input, constraints, literal);
+    for (String input : List.of("link", "ext-orcid", "ext-ror", "ext-doi"))
+      for (String constraints : List.of("", noTerms))
+        assertMisplacedTerm(input, constraints, iri);
+  }
+
+  private static void assertMisplacedTerm(String input, String constraints, String properties) throws Exception {
+    var report = schema(json("{'_ui': {'inputType': '" + input + "'}, '_valueConstraints': {'numberType': 'xsd:decimal', "
+        + constraints + "'defaultValue': {'termUri': 'https://example.org/t', 'rdfs:label': 'Label'}}, 'properties': "
+        + properties + "}"));
+    assertEquals(Set.of("/_valueConstraints/defaultValue"), paths(report, "valueShape"), input + " " + constraints);
+    assertFalse(report.isValid(), input);
+  }
+
+  /** A field awaiting its first term constraint still stores terms, and its default names one. */
+  @Test void aControlledTermFieldTakesATermDefaultBeforeItHasAConstraint() throws Exception {
+    String field = "{'_ui': {'inputType': 'textfield'}, '_valueConstraints': {'defaultValue': %s},"
+        + " 'properties': {'@id': {'type': 'string', 'format': 'uri'}}}";
+    assertTrue(schema(json(field.formatted("{'termUri': 'https://example.org/t', 'rdfs:label': 'Label'}"))).getFindings().isEmpty());
+    assertEquals(Set.of("controlledStructure"),
+        codes(schema(json(field.formatted("{'termUri': 'https://example.org/t', 'rdfs:label': ''}")))));
   }
 
   @Test void aLiteralDefaultIsCheckedWhetherItIsTextOrANumber() throws Exception {

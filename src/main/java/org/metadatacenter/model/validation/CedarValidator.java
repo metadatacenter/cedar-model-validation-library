@@ -85,6 +85,15 @@ public class CedarValidator implements ModelValidator {
   private static final Set<String> NON_SERIALIZING_INPUT_TYPES = Set.of(
       "page-break", "section-break", "richtext", "image", "youtube", "attribute-value");
 
+  private static final Map<String, String> TERM_TYPES = Map.of(
+      "schema:isBasedOn", "@id", "pav:derivedFrom", "@id", "pav:createdBy", "@id", "oslc:modifiedBy", "@id",
+      "pav:createdOn", "xsd:dateTime", "pav:lastUpdatedOn", "xsd:dateTime", "schema:name", "xsd:string",
+      "schema:description", "xsd:string", "rdfs:label", "xsd:string", "skos:notation", "xsd:string");
+  private static final Map<String, String> PREFIXES = Map.of(
+      "schema", "http://schema.org/", "xsd", "http://www.w3.org/2001/XMLSchema#",
+      "pav", "http://purl.org/pav/", "oslc", "http://open-services.net/ns/core#",
+      "rdfs", "http://www.w3.org/2000/01/rdf-schema#", "skos", "http://www.w3.org/2004/02/skos/core#");
+
   private final JsonPointer startingLocation;
 
   public CedarValidator() {
@@ -113,7 +122,7 @@ public class CedarValidator implements ModelValidator {
     FieldValueValidation.validateSchema(templateNode, "", report);
     ValueConstraintValidation.validateSchemaBindingsAndVersions(templateNode, "", report);
     collectTimestampErrors(templateNode, "", report);
-    collectAnnotationErrors(templateNode, "", report);
+    collectAnnotationErrors(templateNode, "", AnnotationScope.SCHEMA, report);
     return report;
   }
 
@@ -134,7 +143,7 @@ public class CedarValidator implements ModelValidator {
     FieldValueValidation.validateSchema(elementNode, "", report);
     ValueConstraintValidation.validateSchemaBindingsAndVersions(elementNode, "", report);
     collectTimestampErrors(elementNode, "", report);
-    collectAnnotationErrors(elementNode, "", report);
+    collectAnnotationErrors(elementNode, "", AnnotationScope.SCHEMA, report);
     return report;
   }
 
@@ -153,7 +162,7 @@ public class CedarValidator implements ModelValidator {
     FieldValueValidation.validateSchema(fieldNode, "", report);
     ValueConstraintValidation.validateSchemaBindingsAndVersions(fieldNode, "", report);
     collectTimestampErrors(fieldNode, "", report);
-    collectAnnotationErrors(fieldNode, "", report);
+    collectAnnotationErrors(fieldNode, "", AnnotationScope.SCHEMA, report);
     return report;
   }
 
@@ -169,7 +178,7 @@ public class CedarValidator implements ModelValidator {
     collectSchemaIdentifierErrors(valueConstraintNode, "", true, report);
     collectVersionErrors(valueConstraintNode, "", report);
     collectTimestampErrors(valueConstraintNode, "", report);
-    collectAnnotationErrors(valueConstraintNode, "", report);
+    collectAnnotationErrors(valueConstraintNode, "", AnnotationScope.SCHEMA, report);
     ValueConstraintValidation.validateDefinition(valueConstraintNode, "", report);
     return report;
   }
@@ -184,12 +193,12 @@ public class CedarValidator implements ModelValidator {
       collectInstanceErrors(thrownException, judgedSchema, report);
     }
     TermProvenancePolicy.collectErrors(templateInstance, instanceSchema, "", report);
-    collectAttributeValueNameErrors(templateInstance, instanceSchema, "", report);
+    collectContainerErrors(templateInstance, instanceSchema, "", report);
     collectDerivedFromErrors(templateInstance, "", report);
     collectInstanceIdentifierErrors(templateInstance, report);
     FieldValueValidation.validateInstance(templateInstance, instanceSchema, "", report);
     collectTimestampErrors(templateInstance, "", report);
-    collectAnnotationErrors(templateInstance, "", report);
+    collectAnnotationErrors(templateInstance, "", AnnotationScope.INSTANCE, report);
     collectInstanceTypeErrors(templateInstance, "", report);
     return report;
   }
@@ -205,11 +214,11 @@ public class CedarValidator implements ModelValidator {
     }
     TermProvenancePolicy.collectErrors(elementInstance, elementSchema, "", report);
     collectElementOccurrenceIdErrors(elementInstance, "", report);
-    collectAttributeValueNameErrors(elementInstance, elementSchema, "", report);
+    collectContainerErrors(elementInstance, elementSchema, "", report);
     FieldValueValidation.validateInstance(elementInstance, elementSchema, "", report);
     collectDerivedFromErrors(elementInstance, "", report);
     collectTimestampErrors(elementInstance, "", report);
-    collectAnnotationErrors(elementInstance, "", report);
+    collectAnnotationErrors(elementInstance, "", AnnotationScope.INSTANCE, report);
     collectInstanceTypeErrors(elementInstance, "", report);
     return report;
   }
@@ -437,8 +446,21 @@ public class CedarValidator implements ModelValidator {
    * attribute-value fields, avoiding the false positive of treating every
    * textual array as one.
    */
-  private void collectAttributeValueNameErrors(JsonNode instanceNode, JsonNode schemaNode, String path,
-                                               CedarValidationReport report) {
+  private void collectContainerErrors(JsonNode instanceNode, JsonNode schemaNode, String path,
+                                      CedarValidationReport report) {
+    collectContainerErrors(instanceNode, schemaNode, path, Map.of(), report);
+  }
+
+  private static boolean populated(JsonNode answer) {
+    if (answer.isArray()) {
+      for (JsonNode item : answer) if (populated(item)) return true;
+      return false;
+    }
+    return answer.hasNonNull("@id") || answer.hasNonNull("@value") || answer.has("@context");
+  }
+
+  private void collectContainerErrors(JsonNode instanceNode, JsonNode schemaNode, String path,
+                                      Map<String, JsonNode> inherited, CedarValidationReport report) {
     if (instanceNode == null || !instanceNode.isObject() || schemaNode == null || !schemaNode.isObject()) {
       return;
     }
@@ -500,6 +522,60 @@ public class CedarValidator implements ModelValidator {
       }
     }
 
+    Map<String, JsonNode> mappings = new HashMap<>(inherited);
+    if (schemaProperties.has("@context")) {
+      JsonNode context = instanceNode.path("@context");
+      context.fields().forEachRemaining(entry -> {
+        String key = entry.getKey();
+        JsonNode value = entry.getValue();
+        mappings.put(key, value);
+        // additionalProperties permits attribute IRIs, never a new meaning for inherited terms.
+        boolean declared = schemaProperties.path("@context").path("properties").has(key);
+        String location = path + "/@context/" + escapePointer(key);
+        String prefix = PREFIXES.get(key);
+        if (prefix != null && (!path.isEmpty() || !declared) && !prefix.equals(value.textValue()))
+          report.addError(new ErrorItem("Cannot rebind a standard namespace", location));
+        else if (!declared && !firstGroupForName.containsKey(key) && prefix == null && !TERM_TYPES.containsKey(key))
+          report.addError(new ErrorItem("Mapping names no declared child or attribute", location));
+        if ("@language".equals(key) && !value.isNull() && !value.asText("").matches("[a-zA-Z]+(-[a-zA-Z0-9]+)*"))
+          report.addError(new ErrorItem("Expected a language tag", location));
+        // Older templates describe @type but do not require it or forbid an @id override.
+        String type = TERM_TYPES.get(key);
+        if (type != null && (value.size() != 1 || !type.equals(value.path("@type").textValue())))
+          report.addError(new ErrorItem("Expected exactly @type " + type, path + "/@context/" + escapePointer(key)));
+      });
+      for (String prefixed : List.of("rdfs:label", "skos:notation")) {
+        String prefix = prefixed.substring(0, prefixed.indexOf(':'));
+        if (context.has(prefixed) && !mappings.containsKey(prefix))
+          report.addError(new ErrorItem("A compact term requires its prefix", path + "/@context/" + prefix));
+      }
+      if (instanceNode.hasNonNull("pav:derivedFrom") && !mappings.containsKey("pav:derivedFrom"))
+        report.addError(new ErrorItem("Missing IRI coercion for pav:derivedFrom", path + "/@context/pav:derivedFrom"));
+      for (String name : firstGroupForName.keySet()) {
+        if (!instanceNode.has(name))
+          report.addError(new ErrorItem("An attribute name requires a sibling value", path + "/" + escapePointer(name)));
+        else if (instanceNode.path(name).has("@type"))
+          requireIdentifier(instanceNode.path(name).get("@type"), path + "/" + escapePointer(name) + "/@type",
+              "An attribute datatype", report);
+      }
+      Set<String> order = names(schemaNode.path("_ui").path("order"));
+      instanceNode.fields().forEachRemaining(entry -> {
+        String name = entry.getKey();
+        String location = path + "/" + escapePointer(name);
+        if (!schemaProperties.has(name) && !firstGroupForName.containsKey(name))
+          report.addError(new ErrorItem("Undeclared answer or attribute without a group", location));
+        if (declaredChildren.containsKey(name) && TextPolicy.isBlank(name))
+          report.addError(new ErrorItem("Child keys must not be blank", location));
+        if (declaredChildren.containsKey(name) && schemaNode.path("_ui").has("order") && !order.contains(name))
+          report.addError(new ErrorItem("Answer is missing from the template's display order", location));
+        if ((serializingChildren.contains(name) || firstGroupForName.containsKey(name)) && populated(entry.getValue())) {
+          JsonNode mapping = mappings.get(name);
+          if (mapping == null || !mapping.isTextual() || !isIdentifierIri(mapping.asText()))
+            report.addError(new ErrorItem("A populated answer requires a property IRI", path + "/@context/" + escapePointer(name)));
+        }
+      });
+    }
+
     for (Map.Entry<String, JsonNode> child : declaredChildren.entrySet()) {
       if (attributeValueGroups.contains(child.getKey())) {
         continue;
@@ -514,11 +590,11 @@ public class CedarValidator implements ModelValidator {
       }
       if (childInstance.isArray()) {
         for (int index = 0; index < childInstance.size(); index++) {
-          collectAttributeValueNameErrors(childInstance.get(index), child.getValue(), childPath + "/" + index,
-              report);
+          collectContainerErrors(childInstance.get(index), child.getValue(), childPath + "/" + index,
+              mappings, report);
         }
       } else {
-        collectAttributeValueNameErrors(childInstance, child.getValue(), childPath, report);
+        collectContainerErrors(childInstance, child.getValue(), childPath, mappings, report);
       }
     }
   }
@@ -539,6 +615,9 @@ public class CedarValidator implements ModelValidator {
     if (properties == null || !properties.isObject()) {
       return;
     }
+    Set<String> children = new LinkedHashSet<>();
+    Set<String> ordinary = new LinkedHashSet<>();
+    Set<String> groups = new LinkedHashSet<>();
     properties.fields().forEachRemaining(entry -> {
       JsonNode child = childDefinition(entry.getValue());
       if (child == null || !child.path(CedarModelVocabulary.UI).isObject()) {
@@ -548,6 +627,9 @@ public class CedarValidator implements ModelValidator {
       String location = path + "/properties/" + escapePointer(key);
       boolean attributeValue = INPUT_TYPE_ATTRIBUTE_VALUE.equals(
           child.path(CedarModelVocabulary.UI).path(CedarModelVocabulary.INPUT_TYPE).asText());
+      children.add(key);
+      if (attributeValue) groups.add(key);
+      else if (!NON_SERIALIZING_INPUT_TYPES.contains(child.path("_ui").path("inputType").asText())) ordinary.add(key);
       if (TextPolicy.isBlank(key)) {
         report.addError(new ErrorItem("Child keys must not be blank", location));
       } else if (ReservedNames.isReservedName(key)) {
@@ -560,6 +642,56 @@ public class CedarValidator implements ModelValidator {
         collectChildKeyErrors(child, ReservedNames.Parent.ELEMENT, location, report);
       }
     });
+    // A malformed child already has its own diagnostic. Its absence from these sets
+    // would otherwise produce misleading errors about the parent's layout.
+    if (!report.canSave()) return;
+    JsonNode ui = container.path("_ui");
+    if (!children.equals(names(ui.path("order"))) || children.size() != ui.path("order").size())
+      report.addError(new ErrorItem("Display order must list every child exactly once", path + "/_ui/order"));
+    for (String map : List.of("propertyLabels", "propertyDescriptions"))
+      ui.path(map).fieldNames().forEachRemaining(key -> {
+        if (!children.contains(key))
+          report.addError(new ErrorItem("Unknown child", path + "/_ui/" + map + "/" + escapePointer(key)));
+      });
+
+    // The meta-schema checks the fixed tuple at the start of required.
+    boolean root = parent == ReservedNames.Parent.TEMPLATE;
+    JsonNode required = container.path("required");
+    int fixed = root ? 9 : 2;
+    Set<String> tail = new HashSet<>();
+    for (int i = fixed; i < required.size(); i++) tail.add(required.path(i).asText());
+    if (!ordinary.equals(tail))
+      report.addError(new ErrorItem("Required children must be exactly the data fields and elements", path + "/required"));
+
+    JsonNode context = properties.path("@context");
+    for (String subpath : List.of("", "/properties/@context")) {
+      JsonNode additional = (subpath.isEmpty() ? container : context).path("additionalProperties");
+      if (groups.isEmpty() ? !additional.isBoolean() || additional.asBoolean() : !additional.isObject())
+        report.addError(new ErrorItem("Only a direct attribute-value parent admits dynamic properties",
+            path + subpath + "/additionalProperties"));
+    }
+    JsonNode mappings = context.path("properties");
+    String base = path + "/properties/@context";
+    mappings.fieldNames().forEachRemaining(key -> {
+      String prefix = PREFIXES.get(key);
+      boolean standard = TERM_TYPES.containsKey(key) || prefix != null || "@language".equals(key);
+      if (!root && prefix != null && !prefix.equals(mappings.path(key).path("enum").path(0).textValue()))
+        report.addError(new ErrorItem("Cannot rebind a standard namespace", base + "/properties/" + escapePointer(key)));
+      else if (!children.contains(key) && !ANNOTATIONS.equals(key) && !(root && standard))
+        report.addError(new ErrorItem("Mapping names no child", base + "/properties/" + escapePointer(key)));
+    });
+    for (String key : names(context.path("required")))
+      if (!mappings.has(key))
+        report.addError(new ErrorItem("Required context key has no declaration", base + "/required"));
+    JsonNode arms = properties.path("@type").path("oneOf");
+    if (!arms.path(0).path("enum").equals(arms.path(1).path("items").path("enum")))
+      report.addError(new ErrorItem("Both forms of @type must allow the same types", path + "/properties/@type"));
+  }
+
+  private static Set<String> names(JsonNode list) {
+    Set<String> result = new HashSet<>();
+    if (list.isArray()) list.forEach(name -> result.add(name.asText()));
+    return result;
   }
 
   /**
@@ -648,51 +780,81 @@ public class CedarValidator implements ModelValidator {
     });
   }
 
+  private enum AnnotationScope { SCHEMA, DECLARATIONS, INSTANCE }
+
   /**
-   * Every annotation, at any depth, as the model reads it: an IRI annotation's `@id` is an absolute
-   * IRI, and a literal annotation's `@value` is a string. The schema a template gives `_annotations`
-   * admits a relative reference, a number, a boolean and null there, none of which the model reads.
-   * The `_annotations` a template declares among its `properties` is that schema, not annotations, and
-   * is passed over.
+   * Every annotation, at any depth, as the model reads it. Its key is an absolute IRI, an IRI
+   * annotation's `@id` is an absolute IRI, and a literal annotation's `@value` is a string. The schema
+   * a template gives `_annotations` admits any key, and a relative reference, a number, a boolean and
+   * null as a value, none of which the model reads. A node that carries annotations also maps
+   * `_annotations` to `@nest` in its own `@context`, without which JSON-LD reads the annotations as an
+   * undefined term rather than as statements about the node. The `_annotations` a template declares
+   * among its `properties` is that schema, not annotations, and is passed over.
    */
-  private static void collectAnnotationErrors(JsonNode node, String path, CedarValidationReport report) {
+  private static void collectAnnotationErrors(JsonNode node, String path, AnnotationScope scope,
+                                              CedarValidationReport report) {
     if (node == null) {
       return;
     }
     if (node.isArray()) {
       for (int index = 0; index < node.size(); index++) {
-        collectAnnotationErrors(node.get(index), path + "/" + index, report);
+        collectAnnotationErrors(node.get(index), path + "/" + index, scope, report);
       }
       return;
     }
     if (!node.isObject()) {
       return;
     }
-    boolean declarations = path.endsWith("/" + JSON_SCHEMA_PROPERTIES);
-    node.fields().forEachRemaining(entry -> {
-      String childPath = path + "/" + escapePointer(entry.getKey());
-      JsonNode value = entry.getValue();
-      if (ANNOTATIONS.equals(entry.getKey()) && !declarations && value.isObject()) {
-        value.fields().forEachRemaining(annotation -> {
-          String annotationPath = childPath + "/" + escapePointer(annotation.getKey());
-          JsonNode id = annotation.getValue().get("@id");
-          JsonNode literal = annotation.getValue().get("@value");
-          if (id != null && id.isTextual() && !isIdentifierIri(id.asText())) {
-            report.addError(new ErrorItem("An annotation's @id must be an absolute IRI", annotationPath + "/@id"));
+    JsonNode annotations = node.get(ANNOTATIONS);
+    if (scope != AnnotationScope.DECLARATIONS && annotations != null) {
+      String base = path + "/" + ANNOTATIONS;
+      if (!annotations.isObject()) {
+        report.addError(new ErrorItem("Annotations must be an object", base));
+      } else {
+        if (!annotations.isEmpty() && !nestsAnnotations(node.get(JSON_LD_CONTEXT))) {
+          report.addError(new ErrorItem("@context must map _annotations to @nest when _annotations is present",
+              path + "/" + JSON_LD_CONTEXT + "/" + ANNOTATIONS));
+        }
+        annotations.fields().forEachRemaining(entry -> {
+          String location = base + "/" + escapePointer(entry.getKey());
+          if (!AnnotationPolicy.isValidKey(entry.getKey())) {
+            report.addError(new ErrorItem("An annotation key must be an absolute IRI", location));
           }
-          if (literal != null && !literal.isTextual()) {
-            report.addError(new ErrorItem("An annotation's @value must be a string", annotationPath + "/@value"));
+          JsonNode body = entry.getValue();
+          if (!body.isObject() || body.size() != 1 || !(body.has("@id") || body.has("@value"))) {
+            report.addError(new ErrorItem("An annotation must contain exactly one of @id or @value", location));
+          } else if (body.has("@id") && (!body.get("@id").isTextual() || !isIdentifierIri(body.get("@id").asText()))) {
+            report.addError(new ErrorItem("An annotation's @id must be an absolute IRI", location + "/@id"));
+          } else if (body.has("@value") && !body.get("@value").isTextual()) {
+            report.addError(new ErrorItem("An annotation's @value must be a string", location + "/@value"));
           }
         });
-      } else {
-        collectAnnotationErrors(value, childPath, report);
       }
+    }
+    node.fields().forEachRemaining(entry -> {
+      String key = entry.getKey();
+      if (ANNOTATIONS.equals(key) || JSON_LD_CONTEXT.equals(key)) return;
+      AnnotationScope child = switch (scope) {
+        case INSTANCE -> AnnotationScope.INSTANCE;
+        case DECLARATIONS -> AnnotationScope.SCHEMA;
+        case SCHEMA -> JSON_SCHEMA_PROPERTIES.equals(key) ? AnnotationScope.DECLARATIONS : AnnotationScope.SCHEMA;
+      };
+      collectAnnotationErrors(entry.getValue(), path + "/" + escapePointer(key), child, report);
     });
   }
 
+  /** Whether a node's own {@code @context} maps {@code _annotations} to {@code @nest}. */
+  private static boolean nestsAnnotations(@Nullable JsonNode context) {
+    if (context == null || !context.isObject()) {
+      return false;
+    }
+    JsonNode term = context.get(ANNOTATIONS);
+    return term != null && term.isTextual() && "@nest".equals(term.asText());
+  }
+
   /**
-   * The classes an instance and each of its element occurrences state as their `@type`, as the model
-   * reads them: each an absolute IRI. The schema admits a relative reference there.
+   * Each class on an instance, occurrence or resource answer must be an absolute IRI, even if
+   * the answer has no @id yet. Literal datatypes are checked against the field separately.
    */
   private static void collectInstanceTypeErrors(JsonNode node, String path, CedarValidationReport report) {
     if (node == null) {
@@ -707,7 +869,7 @@ public class CedarValidator implements ModelValidator {
     if (!node.isObject()) {
       return;
     }
-    JsonNode types = node.has(JSON_LD_CONTEXT) ? node.get(JSON_LD_TYPE) : null;
+    JsonNode types = node.has("@value") && !node.has("@id") ? null : node.get(JSON_LD_TYPE);
     if (types != null && types.isTextual() && !isIdentifierIri(types.asText())) {
       report.addError(new ErrorItem("@type must be an absolute IRI", path + "/" + JSON_LD_TYPE));
     } else if (types != null && types.isArray()) {
@@ -919,7 +1081,12 @@ public class CedarValidator implements ModelValidator {
     if (instance == null || !instance.isObject()) {
       return;
     }
-    requireIdentifier(instance.get("@id"), "/@id", "@id", report);
+    for (String key : List.of("@id", "pav:createdBy", "oslc:modifiedBy")) {
+      JsonNode value = instance.get(key);
+      if (value != null && !value.isNull() && !value.isTextual())
+        report.addError(new ErrorItem(key + " must be an absolute IRI or null", "/" + key));
+      requireIdentifier(value, "/" + key, key, report);
+    }
     requireIdentifier(instance.get(CedarModelVocabulary.SCHEMA_IS_BASED_ON),
         "/" + CedarModelVocabulary.SCHEMA_IS_BASED_ON, CedarModelVocabulary.SCHEMA_IS_BASED_ON, report);
   }
@@ -1058,7 +1225,7 @@ public class CedarValidator implements ModelValidator {
 
   private static boolean isMultiInstanceTemplateField(JsonNode resourceNode) {
     if (isTypedArray(resourceNode)) {
-      JsonNode fieldNode = resourceNode.get(JSON_SCHEMA_ITEMS);
+      JsonNode fieldNode = resourceNode.path(JSON_SCHEMA_ITEMS);
       if (fieldNode.has(CedarModelVocabulary.UI)) {
         JsonNode uiNode = fieldNode.get(CedarModelVocabulary.UI);
         String inputType = uiNode.path(CedarModelVocabulary.INPUT_TYPE).asText();

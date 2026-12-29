@@ -491,7 +491,7 @@ final class ValueConstraintValidation {
     if (!hasBinding && constraints.isObject() && constraints.has(INCLUDE_INACTIVE)) {
       String constraintsPath = path + "/" + VALUE_CONSTRAINTS;
       validateIncludeInactive(constraints, constraintsPath, report);
-      if (!isControlledTermField(schemaNode)) {
+      if (!FieldValuePolicy.takesTermDefault(schemaNode)) {
         report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL,
             constraintsPath + "/" + INCLUDE_INACTIVE,
             "includeInactive applies only to a controlled-term field."));
@@ -642,13 +642,6 @@ final class ValueConstraintValidation {
       return;
     }
     validateSnapshotRules(constraints, constraintsPath, 0, false, report);
-  }
-
-  /** A controlled-term field is a text field whose value is an IRI rather than a literal. */
-  private static boolean isControlledTermField(JsonNode fieldNode) {
-    String inputType = fieldNode.path(CedarModelVocabulary.UI).path(CedarModelVocabulary.INPUT_TYPE).asText("");
-    JsonNode properties = fieldNode.path("properties");
-    return "textfield".equals(inputType) && properties.has("@id") && !properties.has("@value");
   }
 
   private static void rejectForbiddenKeys(JsonNode constraints, String constraintsPath, Set<String> forbidden,

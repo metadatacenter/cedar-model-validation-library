@@ -109,7 +109,6 @@ definitions:
   - falseOnlyAdditionalProperties.json
   - uriOnlyAdditionalProperties.json
   - defaultObjectSchemaAdditionalProperties.json
-  - nestFieldContent.json
   - valueConstraintRefContent.json
   - codedSnapshotConstraintItem.json
   - codedSnapshotAtomicConstraintItem.json

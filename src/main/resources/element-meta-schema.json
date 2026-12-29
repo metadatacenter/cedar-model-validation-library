@@ -142,8 +142,8 @@
       "type": "string",
       "format": "uri"
     },
-    "@nest": {
-      "$ref": "#/definitions/nestFieldContent"
+    "_annotations": {
+      "$ref": "#/definitions/annotationsContent"
     }
   },
   "required": [
@@ -157,6 +157,7 @@
     "@type",
     "properties",
     "required",
+    "additionalProperties",
     "pav:createdOn",
     "pav:createdBy",
     "pav:lastUpdatedOn",
@@ -165,6 +166,7 @@
     "schema:name",
     "schema:description"
   ],
+  "additionalProperties": false,
   "definitions": {
     "jsonLDValueFieldContent": {
       "description": "Meta-schema that specifies the schema for an '@value' field",
@@ -246,17 +248,15 @@
         "oslc:modifiedBy": {
           "$ref": "#/definitions/oslcModifiedByContextFieldContent"
         },
+        "@language": {
+          "type": "string",
+          "pattern": "^[a-zA-Z]+(-[a-zA-Z0-9]+)*$"
+        },
         "_annotations": {
           "type": "string",
           "enum": [
             "@nest"
           ]
-        }
-      },
-      "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|bibo|_annotations|\\$))[^.]+$": {
-          "type": "string",
-          "format": "uri"
         }
       },
       "additionalProperties": false,
@@ -304,6 +304,9 @@
       "description": "Schema that describes a 'properties' field in a template element",
       "type": "object",
       "properties": {
+        "_annotations": {
+          "$ref": "#/definitions/annotationsPropertiesContent"
+        },
         "@type": {
           "$ref": "#/definitions/jsonLDTypeFieldContent"
         },
@@ -323,7 +326,7 @@
         }
       },
       "patternProperties": {
-        "^(?!(@|\\$))[^.]+$": {
+        "^(?!(_annotations$|@|\\$))[^.]+$": {
           "$ref": "#/definitions/userSpecifiedFields"
         }
       },
@@ -352,7 +355,11 @@
             "@id"
           ]
         }
-      ]
+      ],
+      "additionalItems": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "templateRequiredFieldContent": {
       "description": "Schema describing a 'required' field in a template",
@@ -414,7 +421,11 @@
             "oslc:modifiedBy"
           ]
         }
-      ]
+      ],
+      "additionalItems": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "schemaNameContextFieldContent": {
       "description": "Schema that describes a 'schema:name' field in a @context field",
@@ -903,7 +914,12 @@
             "uri"
           ]
         }
-      }
+      },
+      "required": [
+        "type",
+        "format"
+      ],
+      "additionalProperties": false
     },
     "templateElementContextFieldContent": {
       "description": "Meta-schema that describes the schema of a '@context' field in a 'properties' field in a template element",
@@ -1076,8 +1092,13 @@
     "templateElementContextPropertiesFieldContent": {
       "description": "Schema that describes a 'properties field in a '/properties/@context' field in a template element",
       "type": "object",
+      "properties": {
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContextPropertiesFieldContent"
+        }
+      },
       "patternProperties": {
-        "^(?![@$])[^.]+$": {
+        "^(?!_annotations$|[@$])[^.]+$": {
           "$ref": "#/definitions/userFieldContextPropertiesContent"
         }
       },
@@ -1228,6 +1249,7 @@
         "_ui": {
           "$ref": "#/definitions/literalFieldUIContent"
         },
+        "_valueConstraints": {},
         "_valueConstraintRef": {
           "$ref": "#/definitions/valueConstraintRefContent"
         },
@@ -1248,6 +1270,7 @@
             "https://schema.metadatacenter.org/core/TemplateField"
           ]
         },
+        "properties": {},
         "required": {
           "$ref": "#/definitions/stringArray"
         },
@@ -1298,8 +1321,8 @@
           "type": "string",
           "format": "uri"
         },
-        "@nest": {
-          "$ref": "#/definitions/nestFieldContent"
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
         },
         "additionalProperties": {
           "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
@@ -1436,7 +1459,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "literalFieldUIContent": {
       "description": "Meta-schema that describes the schema of a '_ui' field of a literal-valued template field",
@@ -1884,6 +1908,9 @@
           "type": "string",
           "format": "uri"
         },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
+        },
         "additionalProperties": {
           "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
           "type": "boolean",
@@ -1917,7 +1944,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "iriFieldUIContent": {
       "description": "Meta-schema that describes the schema of a '_ui' field of an IRI-valued template field",
@@ -2128,11 +2156,28 @@
                 "http://purl.org/pav/"
               ]
             },
+            "bibo": {
+              "type": "string",
+              "format": "uri",
+              "enum": [
+                "http://purl.org/ontology/bibo/"
+              ]
+            },
             "oslc": {
               "type": "string",
               "format": "uri",
               "enum": [
                 "http://open-services.net/ns/core#"
+              ]
+            },
+            "@language": {
+              "type": "string",
+              "pattern": "^[a-zA-Z]+(-[a-zA-Z0-9]+)*$"
+            },
+            "_annotations": {
+              "type": "string",
+              "enum": [
+                "@nest"
               ]
             }
           },
@@ -2140,7 +2185,8 @@
             "schema",
             "pav",
             "oslc"
-          ]
+          ],
+          "additionalProperties": false
         },
         "@id": {
           "type": [
@@ -2198,6 +2244,21 @@
             "bibo:draft"
           ]
         },
+        "pav:version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "pav:previousVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pav:derivedFrom": {
+          "type": "string",
+          "format": "uri"
+        },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
+        },
         "additionalProperties": {
           "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
           "type": "boolean",
@@ -2222,7 +2283,8 @@
         "schema:name",
         "schema:description",
         "schema:schemaVersion"
-      ]
+      ],
+      "additionalProperties": false
     },
     "attributeValueTemplateField": {
       "$schema": "http://json-schema.org/draft-04/schema#",
@@ -2282,12 +2344,28 @@
           ],
           "additionalProperties": false
         },
+        "schema:identifier": {
+          "description": "Schema describing the template field's user-defined identifier",
+          "type": "string",
+          "minLength": 1
+        },
         "schema:name": {
           "type": "string",
           "minLength": 1
         },
         "schema:description": {
           "type": "string"
+        },
+        "skos:prefLabel": {
+          "description": "Schema describing the preferred question text for the field, if any",
+          "type": "string"
+        },
+        "skos:altLabel": {
+          "description": "Schema describing the alternative question text for the field, if any",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "pav:createdOn": {
           "type": [
@@ -2336,6 +2414,9 @@
           "type": "string",
           "format": "uri"
         },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
+        },
         "additionalProperties": {
           "type": "boolean",
           "enum": [
@@ -2366,7 +2447,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "staticFieldUIContent": {
       "description": "Schema that describes the schema of a '_ui' field of a static template field",
@@ -2558,8 +2640,8 @@
           "type": "string",
           "format": "uri"
         },
-        "@nest": {
-          "$ref": "#/definitions/nestFieldContent"
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
         }
       },
       "required": [
@@ -2573,6 +2655,7 @@
         "@type",
         "properties",
         "required",
+        "additionalProperties",
         "pav:createdOn",
         "pav:createdBy",
         "pav:lastUpdatedOn",
@@ -2580,7 +2663,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "multiInstanceTemplateFieldOrElement": {
       "description": "Meta-schema that describes the schema of a multi-instance template field or element",
@@ -2593,6 +2677,10 @@
           ]
         },
         "minItems": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxItems": {
           "type": "integer",
           "minimum": 0
         },
@@ -2617,7 +2705,8 @@
         "type",
         "minItems",
         "items"
-      ]
+      ],
+      "additionalProperties": false
     },
     "uriEnumContent": {
       "description": "Meta-schema that specifies the schema of a type field oneOf URI field with an optional 'enum'",
@@ -2808,17 +2897,15 @@
         "oslc:modifiedBy": {
           "$ref": "#/definitions/oslcModifiedByContextFieldContent"
         },
+        "@language": {
+          "type": "string",
+          "pattern": "^[a-zA-Z]+(-[a-zA-Z0-9]+)*$"
+        },
         "_annotations": {
           "type": "string",
           "enum": [
             "@nest"
           ]
-        }
-      },
-      "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|skos|_annotations|\\$))[^.]+$": {
-          "type": "string",
-          "format": "uri"
         }
       },
       "additionalProperties": false,
@@ -3514,9 +3601,6 @@
         "additionalProperties"
       ],
       "additionalProperties": false
-    },
-    "nestFieldContent": {
-      "type": "object"
     },
     "valueConstraintRefContent": {
       "description": "Exact reference to a published standalone value-constraint revision.",

@@ -33,6 +33,8 @@ public class EntryPointRuleValidationTest extends BaseValidationTest {
   private static final String ANNOTATION_VALUE = "An annotation's @value must be a string";
   private static final String LINK_DEFAULT = "A link field's default value must be an IRI";
   private static final String ANNOTATION_KEY = "https:~1~1example.org~1annotation";
+  private static final String ANNOTATION_KEY_IRI = "An annotation key must be an absolute IRI";
+  private static final String ANNOTATION_NEST = "@context must map _annotations to @nest when _annotations is present";
 
   /** The entry points, each with the valid artifact its cases start from. */
   enum Entry {
@@ -99,9 +101,28 @@ public class EntryPointRuleValidationTest extends BaseValidationTest {
     return pointer.isEmpty() ? artifact : artifact.withObject(pointer);
   }
 
+  /** An annotation on the object at {@code pointer}, nested by that object's own context. */
   private static Consumer<ObjectNode> annotate(String pointer, String keyword, JsonNode value) {
-    return artifact -> at(artifact, pointer).putObject("_annotations")
-        .putObject("https://example.org/annotation").set(keyword, value);
+    return annotate(pointer, "https://example.org/annotation", keyword, value, true);
+  }
+
+  private static Consumer<ObjectNode> annotate(String pointer, String key, String keyword, JsonNode value,
+      boolean nest) {
+    return artifact -> {
+      ObjectNode target = at(artifact, pointer);
+      target.putObject("_annotations").putObject(key).set(keyword, value);
+      if (nest) {
+        target.withObject("/@context").put("_annotations", "@nest");
+      }
+    };
+  }
+
+  private static Consumer<ObjectNode> annotateWithKey(String pointer, String key) {
+    return annotate(pointer, key, "@value", text("reviewed"), true);
+  }
+
+  private static Consumer<ObjectNode> annotateWithoutNest(String pointer) {
+    return annotate(pointer, "https://example.org/annotation", "@value", text("reviewed"), false);
   }
 
   private static Consumer<ObjectNode> put(String pointer, String key, String value) {
@@ -215,7 +236,86 @@ public class EntryPointRuleValidationTest extends BaseValidationTest {
         new Case("element instance annotation", Entry.ELEMENT_INSTANCE, annotate("", "@id", text("B1")),
             ANNOTATION_ID, "/_annotations/" + ANNOTATION_KEY + "/@id"),
         new Case("element instance type", Entry.ELEMENT_INSTANCE, put("", "@type", "Person"),
-            "@type must be an absolute IRI", "/@type"));
+            "@type must be an absolute IRI", "/@type"),
+
+        // Annotation keys and the nesting term, at every entry point.
+        new Case("template annotation key", Entry.TEMPLATE, annotateWithKey("", "doi"), ANNOTATION_KEY_IRI,
+            "/_annotations/doi"),
+        new Case("template child annotation key", Entry.TEMPLATE, annotateWithKey(studyName, "relative/path"),
+            ANNOTATION_KEY_IRI, studyName + "/_annotations/relative~1path"),
+        new Case("template annotation nest", Entry.TEMPLATE, annotateWithoutNest(""), ANNOTATION_NEST,
+            "/@context/_annotations"),
+        new Case("template child annotation nest", Entry.TEMPLATE, annotateWithoutNest(studyName), ANNOTATION_NEST,
+            studyName + "/@context/_annotations"),
+        new Case("element annotation key", Entry.ELEMENT, annotateWithKey("", "doi"), ANNOTATION_KEY_IRI,
+            "/_annotations/doi"),
+        new Case("nested element annotation nest", Entry.ELEMENT, annotateWithoutNest(quantity), ANNOTATION_NEST,
+            quantity + "/@context/_annotations"),
+        new Case("field annotation key", Entry.FIELD, annotateWithKey("", "doi"), ANNOTATION_KEY_IRI,
+            "/_annotations/doi"),
+        new Case("field annotation nest", Entry.FIELD, annotateWithoutNest(""), ANNOTATION_NEST,
+            "/@context/_annotations"),
+        new Case("template instance annotation key", Entry.TEMPLATE_INSTANCE, annotateWithKey("", "doi"),
+            ANNOTATION_KEY_IRI, "/_annotations/doi"),
+        new Case("template instance annotation nest", Entry.TEMPLATE_INSTANCE, annotateWithoutNest(""),
+            ANNOTATION_NEST, "/@context/_annotations"),
+        new Case("element instance annotation key", Entry.ELEMENT_INSTANCE, annotateWithKey("", "doi"),
+            ANNOTATION_KEY_IRI, "/_annotations/doi"),
+        new Case("element instance annotation nest", Entry.ELEMENT_INSTANCE, annotateWithoutNest(""),
+            ANNOTATION_NEST, "/@context/_annotations"));
+  }
+
+  /** A field nested in a template, annotated as the rules require, is accepted. */
+  @Test
+  public void validatesChildrenNamedPropertiesEvenInsideRepeatedElements() throws Exception {
+    for (String field : new String[]{"text-field", "section-break"}) {
+      for (String parent : new String[]{"", "/properties/Group/items"}) {
+        for (String wrapper : new String[]{"", "/items"}) {
+          ObjectNode template = Entry.TEMPLATE.artifact();
+          String path = parent + "/properties/properties" + wrapper;
+          ObjectNode child = resource("fields/" + field + ".json");
+          if (!parent.isEmpty()) {
+            template.withObject("/properties/Group").put("type", "array").set("items", Entry.ELEMENT.artifact());
+          }
+          ObjectNode properties = template.withObject(parent + "/properties");
+          if (wrapper.isEmpty()) properties.set("properties", child);
+          else properties.putObject("properties").put("type", "array").set("items", child);
+          annotate("", "ex:note", "@value", text("reviewed"), false).accept(child);
+          ValidationReport report = Entry.TEMPLATE.validate(template);
+          assertValidationMessage(report, ANNOTATION_KEY_IRI, path + "/_annotations/ex:note");
+          assertValidationMessage(report, ANNOTATION_NEST, path + "/@context/_annotations");
+        }
+      }
+    }
+  }
+
+  @ParameterizedTest
+  @EnumSource(Entry.class)
+  public void rejectsAmbiguousAndMalformedAnnotationBodies(Entry entry) throws Exception {
+    ObjectNode artifact = entry.artifact();
+    ObjectNode annotations = artifact.putObject("_annotations");
+    artifact.withObject("/@context").put("_annotations", "@nest");
+    annotations.putObject("urn:both").put("@id", "urn:id").put("@value", "text");
+    annotations.putObject("urn:extra").put("@value", "v").put("extra", true);
+    annotations.putObject("urn:empty");
+    annotations.put("urn:scalar", 2);
+    annotations.putObject("urn:id").put("@id", 3);
+    ValidationReport report = entry.validate(artifact);
+    for (String key : new String[]{"both", "extra", "empty", "scalar"})
+      assertValidationMessage(report, "An annotation must contain exactly one of @id or @value", "/_annotations/urn:" + key);
+    assertValidationMessage(report, ANNOTATION_ID, "/_annotations/urn:id/@id");
+  }
+
+  @Test
+  public void shouldPassNestedAnnotationsWithAbsoluteKeys() throws Exception {
+    ObjectNode template = Entry.TEMPLATE.artifact();
+    annotate("", "@id", text("https://doi.org/10.82658/8vc1-abcd")).accept(template);
+    annotate("/properties/Study Name", "@value", text("reviewed")).accept(template);
+    assertValidationStatus(Entry.TEMPLATE.validate(template), "true");
+
+    ObjectNode field = Entry.FIELD.artifact();
+    annotate("", "@value", text("reviewed")).accept(field);
+    assertValidationStatus(Entry.FIELD.validate(field), "true");
   }
 
   @ParameterizedTest

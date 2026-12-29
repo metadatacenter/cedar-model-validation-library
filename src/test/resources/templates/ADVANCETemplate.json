@@ -53,7 +53,6 @@
       "Methods & Sampling Information": "Methods & Sampling Information"
     },
     "propertyDescriptions": {
-      "Section": "",
       "Contact Information": "",
       "Methods & Sampling Information": "",
       "Monitoring Scheme Identification": "",
@@ -62,16 +61,7 @@
       "Monitoring Scheme Information": "",
       "Spatial Coverage": "",
       "Temporal Coverage": "",
-      "Taxonomic Coverage": "",
-      "Monitoring Scheme Information1": "",
-      "Monitoring Scheme Identification1": "",
-      "Contact Information1": "",
-      "Contact Information2": "",
-      "Contact Information3": "",
-      "Funding1": "",
-      "Funding2": "",
-      "Contact Information4": "",
-      "Funding source": ""
+      "Taxonomic Coverage": ""
     }
   },
   "properties": {
@@ -425,7 +415,6 @@
         },
         "propertyDescriptions": {
           "keyword": "",
-          "Digital Object Identifier (DOI)": "",
           "Description": "",
           "Monitoring scheme name": "",
           "Online locator": "",
@@ -433,7 +422,6 @@
           "Monitoring scheme nameRT": "",
           "Program nameRT": "",
           "Online locatorRT": "",
-          "DOIRT": "",
           "KeywordsRT": "",
           "DescriptionRT": ""
         }
@@ -468,10 +456,7 @@
               ]
             }
           },
-          "additionalProperties": {
-            "type": "string",
-            "format": "uri"
-          },
+          "additionalProperties": false,
           "required": [
             "Monitoring scheme name",
             "Program name",
@@ -1101,25 +1086,7 @@
       "pav:lastUpdatedOn": "2022-10-06T15:48:20-07:00",
       "oslc:modifiedBy": "https://metadatacenter.org/users/6d21a887-b704-49a9-922a-aa71632f3232",
       "schema:schemaVersion": "1.6.0",
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "@value": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "@type": {
-            "type": "string",
-            "format": "uri"
-          }
-        },
-        "required": [
-          "@value"
-        ],
-        "additionalProperties": false
-      },
+      "additionalProperties": false,
       "pav:version": "0.0.1",
       "bibo:status": "bibo:draft",
       "$schema": "http://json-schema.org/draft-04/schema#"
@@ -1181,9 +1148,6 @@
           "orcid": "",
           "Responsible organization": "",
           "Responsible organizationRT": "",
-          "Organization type1": "",
-          "Organization type REMOVE": "",
-          "Please, provide organization type if not found in the drop-down list REMOVE": "",
           "Organization type": ""
         }
       },
@@ -2119,12 +2083,9 @@
         },
         "propertyDescriptions": {
           "Funding agency": "",
-          "Funding scope RT": "",
           "Funding source": "",
-          "Please, provide funding source if not found in the drop-down list": "",
           "Funding agencyRT": "",
-          "Funding": "",
-          "Funding source1": ""
+          "Funding": ""
         }
       },
       "properties": {
@@ -2318,13 +2279,7 @@
           "_ui": {
             "order": [],
             "propertyLabels": {},
-            "propertyDescriptions": {
-              "Funding agency": "",
-              "Funding scope RT": "",
-              "Funding source": "",
-              "Please, provide funding source if not found in the drop-down list": "",
-              "Funding agencyRT": ""
-            }
+            "propertyDescriptions": {}
           },
           "properties": {
             "@context": {
@@ -2410,11 +2365,8 @@
               "Please, provide funding source if not found in the drop-down list": "Please, provide funding source if not found in the drop-down list"
             },
             "propertyDescriptions": {
-              "Funding agency": "",
-              "Funding scope RT": "",
               "Funding source": "",
-              "Please, provide funding source if not found in the drop-down list": "",
-              "Funding agencyRT": ""
+              "Please, provide funding source if not found in the drop-down list": ""
             }
           },
           "properties": {
@@ -2861,9 +2813,7 @@
         "propertyDescriptions": {
           "License": "",
           "Willingness to share data": "",
-          "Data availability": "",
-          "Please, provide the license if not found in the drop-down list": "",
-          "License1": ""
+          "Data availability": ""
         }
       },
       "properties": {
@@ -3576,17 +3526,12 @@
           "Traning / expert knowledge required to take part in data collection": "",
           "Number of professionals involved": "",
           "Scope of monitoring": "",
-          "Biodiversity threats & pressures addressed": "",
           "Type of data collected": "",
           "Workforce per year": "",
           "Annual running costs": "",
           "Number of professionals involvedRT": "",
           "Workforce per yearRT": "",
           "Annual running costsRT": "",
-          "Motivation to launch monitoring scheme1": "",
-          "Scope of monitoring1": "",
-          "Type of data collected1": "",
-          "Biodiversity threats and pressures addressed": "",
           "Number of volunteers involved RT": "",
           "Number of volunteers involved": "",
           "Biodiversity threats and pressures addressed1": ""
@@ -3642,10 +3587,7 @@
               ]
             }
           },
-          "additionalProperties": {
-            "type": "string",
-            "format": "uri"
-          },
+          "additionalProperties": false,
           "required": [
             "Traning / expert knowledge required to take part in data collection",
             "Workforce per year",
@@ -5823,25 +5765,7 @@
       "pav:lastUpdatedOn": "2022-10-06T15:48:20-07:00",
       "oslc:modifiedBy": "https://metadatacenter.org/users/6d21a887-b704-49a9-922a-aa71632f3232",
       "schema:schemaVersion": "1.6.0",
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "@value": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "@type": {
-            "type": "string",
-            "format": "uri"
-          }
-        },
-        "required": [
-          "@value"
-        ],
-        "additionalProperties": false
-      },
+      "additionalProperties": false,
       "pav:version": "0.0.1",
       "bibo:status": "bibo:draft",
       "$schema": "http://json-schema.org/draft-04/schema#"
@@ -7630,16 +7554,13 @@
         "propertyDescriptions": {
           "Experimental design": "",
           "Detection probability": "",
-          "Site selection": "",
           "Number of sampling sites": "",
           "Sample size": "",
           "Frequency of monitoring": "",
-          "Changes in monitoring procedure during monitoring scheme lifetime": "",
           "Field methods": "",
           "Sampling duration": "",
           "Detection probabilityRT": "",
           "Sampling duration1": "",
-          "If yes, please describe changes": "",
           "Site selection1": "",
           "Changes in monitoring procedure during monitoring scheme lifetime1": ""
         }
@@ -7694,10 +7615,7 @@
               ]
             }
           },
-          "additionalProperties": {
-            "type": "string",
-            "format": "uri"
-          },
+          "additionalProperties": false,
           "required": [
             "Experimental design",
             "Detection probability",
@@ -9185,25 +9103,7 @@
       "pav:lastUpdatedOn": "2022-10-06T15:48:20-07:00",
       "oslc:modifiedBy": "https://metadatacenter.org/users/6d21a887-b704-49a9-922a-aa71632f3232",
       "schema:schemaVersion": "1.6.0",
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "@value": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "@type": {
-            "type": "string",
-            "format": "uri"
-          }
-        },
-        "required": [
-          "@value"
-        ],
-        "additionalProperties": false
-      },
+      "additionalProperties": false,
       "pav:version": "0.0.1",
       "bibo:status": "bibo:draft",
       "$schema": "http://json-schema.org/draft-04/schema#"

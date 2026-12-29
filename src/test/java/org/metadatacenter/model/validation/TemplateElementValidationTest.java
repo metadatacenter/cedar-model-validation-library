@@ -288,14 +288,14 @@ public class TemplateElementValidationTest extends BaseValidationTest {
   }
 
   @Test
-  public void shouldPassMissingAdditionalProperties() {
+  public void shouldRejectMissingAdditionalProperties() {
     // Arrange
     String elementString = TestResourcesUtils.getStringContent("elements/many-fields-element.json");
     elementString = JsonUtils.removeFieldFromDocument(elementString, "/additionalProperties");
     // Act
     ValidationReport validationReport = runValidation(elementString);
     // Assert
-    assertValidationStatus(validationReport, "true");
+    assertValidationStatus(validationReport, "false");
   }
 
   @Test

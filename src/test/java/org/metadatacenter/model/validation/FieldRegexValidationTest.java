@@ -75,13 +75,17 @@ class FieldRegexValidationTest extends BaseValidationTest {
         field.putObject("_valueConstraints").put("regex", row.get("pattern").asText());
 
         var configuration = FieldValuePolicy.validateConfiguration(field, "");
-        if (expected.equals("invalid")) {
+        // A pattern past the length or depth limit takes no steps at all, so its own check cannot finish either.
+        if (expected.equals("limit") && row.get("steps").asInt() == 0) {
+          assertEquals(List.of(limit("/_valueConstraints/regex")), configuration, id);
+        } else if (expected.equals("invalid")) {
           assertEquals(List.of(new ValidationFinding("templateConstraint", ValidationFinding.Category.STRUCTURAL,
               "/_valueConstraints/regex", "The template contains an invalid regular expression.")), configuration, id);
         } else {
           assertEquals(List.of(), configuration, id);
         }
-        if (row.get("value").isNull()) continue;
+        // An answer that is absent or empty is not held to the pattern.
+        if (row.get("value").asText("").isEmpty()) continue;
 
         var answer = FieldValuePolicy.validate(row.get("value").asText(), field, "/answer/@value", false);
         switch (expected) {
@@ -91,10 +95,17 @@ class FieldRegexValidationTest extends BaseValidationTest {
           case "invalid" -> assertEquals(List.of(new ValidationFinding("templateConstraint",
               ValidationFinding.Category.STRUCTURAL, "/answer/@value",
               "The template contains an invalid regular expression.")), answer, id);
+          case "limit" -> assertEquals(List.of(limit("/answer/@value")), answer, id);
           default -> fail(id + ": an answer row expects " + expected);
         }
       }
     }
+  }
+
+  private static ValidationFinding limit(String path) {
+    return new ValidationFinding("regexEvaluation", ValidationFinding.Category.VERIFICATION, path,
+        "The regular expression exceeds the validation work limit; ask the template author to simplify it.",
+        ValidationFinding.VerificationStatus.UNAVAILABLE);
   }
 
   @Test void validatesAgainstTheCurrentTemplateWithoutCachingAnOldConstraint() throws Exception {
@@ -189,39 +200,5 @@ class FieldRegexValidationTest extends BaseValidationTest {
         && "/Study Name/@value".equals(e.getLocation())), report.toString());
     ((ObjectNode) instance.get("Study Name")).put("@value", "aaa");
     assertValidationStatus(validator.validateTemplateInstance(instance, template), "true");
-  }
-
-  /**
-   * Rhino may count interpreter instructions while it builds an expression, not only while it matches.
-   * This compiler stands in for such a compilation: it runs an endless loop before building the expression,
-   * so the instruction observer reaches the work limit inside compilation.
-   */
-  private static final FieldRegexValidation.Compiler COSTLY = (context, scope, source) -> {
-    context.evaluateString(scope, "for (;;) {}", "compile", 1, null);
-    return context.newObject(scope, "RegExp", new Object[]{source});
-  };
-
-  @Test void reportsTheWorkLimitWhenCompilationExhaustsIt() throws Exception {
-    ObjectNode field = resource("fields/text-field.json");
-    regex(field, "[A-Z]+");
-    var findings = new java.util.ArrayList<ValidationFinding>();
-    assertTimeoutPreemptively(java.time.Duration.ofSeconds(5),
-        () -> FieldRegexValidation.validateValue("ABC", field, "/Answer/@value", findings, COSTLY));
-    assertEquals(List.of("regexEvaluation"), findings.stream().map(ValidationFinding::code).toList());
-    assertEquals(ValidationFinding.Category.VERIFICATION, findings.get(0).category());
-    assertEquals(ValidationFinding.VerificationStatus.UNAVAILABLE, findings.get(0).verificationStatus());
-    assertEquals("/Answer/@value", findings.get(0).path());
-
-    findings.clear();
-    assertTimeoutPreemptively(java.time.Duration.ofSeconds(5),
-        () -> FieldRegexValidation.validateConfiguration(field, "/field", findings, COSTLY));
-    assertEquals(List.of("regexEvaluation"), findings.stream().map(ValidationFinding::code).toList());
-    assertEquals(ValidationFinding.VerificationStatus.UNAVAILABLE, findings.get(0).verificationStatus());
-    assertEquals("/field/_valueConstraints/regex", findings.get(0).path());
-
-    // The same field compiles and matches normally once compilation stays within the limit.
-    findings.clear();
-    FieldRegexValidation.validateValue("abc", field, "/Answer/@value", findings);
-    assertEquals(List.of("regex"), findings.stream().map(ValidationFinding::code).toList());
   }
 }

@@ -19,7 +19,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
+  rdf:
+    uses: metadatacenter/cedar-development/.github/workflows/rdf-comparison.yml@develop
+
   test:
+    needs: rdf
     name: Maven tests (Java 21)
     runs-on: ubuntu-latest
     timeout-minutes: 20

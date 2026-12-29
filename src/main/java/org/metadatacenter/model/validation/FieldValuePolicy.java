@@ -194,6 +194,17 @@ public final class FieldValuePolicy {
         || c.has("values"));
   }
 
+  /**
+   * Whether a field's default names a term, by its IRI and label. That is a text field whose value is an
+   * IRI, before any constraint restricts it to terms as well as after. Every other field takes a literal
+   * or a bare IRI, although the meta-schemas admit a term as the default of any of them.
+   */
+  static boolean takesTermDefault(JsonNode field) {
+    JsonNode properties = field.path("properties");
+    return "textfield".equals(field.path("_ui").path("inputType").asText())
+        && properties.has("@id") && !properties.has("@value");
+  }
+
   private static void numeric(String value, JsonNode c, String path, boolean defaultValue,
                               List<ValidationFinding> out) {
     String type = c.path("numberType").asText("xsd:decimal");

@@ -13,6 +13,10 @@
       "type": "integer",
       "minimum": 0
     },
+    "maxItems": {
+      "type": "integer",
+      "minimum": 0
+    },
     "items": {
       "oneOf": [
         {
@@ -32,6 +36,7 @@
     "minItems",
     "items"
   ],
+  "additionalProperties": false,
   "definitions": {
     "attributeValueTemplateField": {
       "$schema": "http://json-schema.org/draft-04/schema#",
@@ -91,12 +96,28 @@
           ],
           "additionalProperties": false
         },
+        "schema:identifier": {
+          "description": "Schema describing the template field's user-defined identifier",
+          "type": "string",
+          "minLength": 1
+        },
         "schema:name": {
           "type": "string",
           "minLength": 1
         },
         "schema:description": {
           "type": "string"
+        },
+        "skos:prefLabel": {
+          "description": "Schema describing the preferred question text for the field, if any",
+          "type": "string"
+        },
+        "skos:altLabel": {
+          "description": "Schema describing the alternative question text for the field, if any",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "pav:createdOn": {
           "type": [
@@ -145,6 +166,9 @@
           "type": "string",
           "format": "uri"
         },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
+        },
         "additionalProperties": {
           "type": "boolean",
           "enum": [
@@ -175,7 +199,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "literalFieldValueConstraintsContent": {
       "description": "Meta-schema that describes the schema of a '_valueConstraints' field in a literal-valued template field",
@@ -450,17 +475,15 @@
         "oslc:modifiedBy": {
           "$ref": "#/definitions/oslcModifiedByContextFieldContent"
         },
+        "@language": {
+          "type": "string",
+          "pattern": "^[a-zA-Z]+(-[a-zA-Z0-9]+)*$"
+        },
         "_annotations": {
           "type": "string",
           "enum": [
             "@nest"
           ]
-        }
-      },
-      "patternProperties": {
-        "^(?!(schema|xsd|pav|oslc|skos|_annotations|\\$))[^.]+$": {
-          "type": "string",
-          "format": "uri"
         }
       },
       "additionalProperties": false,
@@ -536,6 +559,7 @@
         "_ui": {
           "$ref": "#/definitions/literalFieldUIContent"
         },
+        "_valueConstraints": {},
         "_valueConstraintRef": {
           "$ref": "#/definitions/valueConstraintRefContent"
         },
@@ -556,6 +580,7 @@
             "https://schema.metadatacenter.org/core/TemplateField"
           ]
         },
+        "properties": {},
         "required": {
           "$ref": "#/definitions/stringArray"
         },
@@ -606,8 +631,8 @@
           "type": "string",
           "format": "uri"
         },
-        "@nest": {
-          "$ref": "#/definitions/nestFieldContent"
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
         },
         "additionalProperties": {
           "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
@@ -744,7 +769,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "literalFieldPropertiesContent": {
       "description": "Meta-schema that specifies the schema of a 'properties' field in a literal-valued template field. A literal field holds its value in '@value'. A controlled-term text field, which this meta-schema also judges, holds it in '@id'. A field that declares neither can never hold a value, so it must declare one of them.",
@@ -989,6 +1015,9 @@
           "type": "string",
           "format": "uri"
         },
+        "_annotations": {
+          "$ref": "#/definitions/annotationsContent"
+        },
         "additionalProperties": {
           "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
           "type": "boolean",
@@ -1022,7 +1051,8 @@
         "schema:schemaVersion",
         "schema:name",
         "schema:description"
-      ]
+      ],
+      "additionalProperties": false
     },
     "iriFieldPropertiesContent": {
       "description": "Meta-schema that describes the schema of a 'properties' field in an IRI-valued template field",
@@ -2414,9 +2444,6 @@
         "type": "string",
         "format": "uri"
       }
-    },
-    "nestFieldContent": {
-      "type": "object"
     },
     "valueConstraintsValueSetsExclusionsFieldContent": {
       "description": "Schema that describes a 'valueSets.exclusions' field in a '_valueConstraints' field",

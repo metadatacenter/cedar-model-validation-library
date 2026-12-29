@@ -119,6 +119,9 @@
     "pav:derivedFrom": {
       "type": "string", "format": "uri"
     },
+    "_annotations": {
+      "$ref": "#/definitions/annotationsContent.json"
+    },
     "additionalProperties": {
       "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
       "type": "boolean",
@@ -150,5 +153,6 @@
     "schema:schemaVersion",
     "schema:name",
     "schema:description"
-  ]
+  ],
+  "additionalProperties": false
 }

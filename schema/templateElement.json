@@ -91,11 +91,12 @@
         "pav:derivedFrom": {
             "type": "string", "format": "uri"
         },
-        "@nest": {
-          "$ref": "#/definitions/nestFieldContent.json"
+        "_annotations": {
+            "$ref": "#/definitions/annotationsContent.json"
         }
     },
-    "required": [ "$schema", "type", "title", "description", "_ui", "@context", "@id", "@type", "properties", "required",
+    "required": [ "$schema", "type", "title", "description", "_ui", "@context", "@id", "@type", "properties", "required", "additionalProperties",
         "pav:createdOn", "pav:createdBy", "pav:lastUpdatedOn", "oslc:modifiedBy", "schema:schemaVersion", "schema:name",
-        "schema:description" ]
+        "schema:description" ],
+    "additionalProperties": false
 }

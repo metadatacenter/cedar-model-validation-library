@@ -65,8 +65,8 @@ public class TemplateInstanceValidationTest extends BaseValidationTest {
         TestResourcesUtils.getStringContent("instances/instance-with-annotations.jsonld"));
     com.fasterxml.jackson.databind.node.ObjectNode annotations =
         (com.fasterxml.jackson.databind.node.ObjectNode) instance.path("_annotations");
-    annotations.putObject("aaa").put("@value", "23");
-    annotations.putObject("bbb").put("@value", "false");
+    annotations.putObject("https://example.org/aaa").put("@value", "23");
+    annotations.putObject("https://example.org/bbb").put("@value", "false");
 
     ValidationReport validationReport = modelValidator.validateTemplateInstance(instance,
         jsonObjectMapper.readTree(allowingAnnotationsTemplate));
@@ -79,8 +79,59 @@ public class TemplateInstanceValidationTest extends BaseValidationTest {
     String instanceString = TestResourcesUtils.getStringContent("instances/instance-with-annotations.jsonld");
     ValidationReport validationReport = runValidation(instanceString, allowingAnnotationsTemplate);
     assertValidationStatus(validationReport, "false");
-    assertValidationMessage(validationReport, "An annotation's @value must be a string", "/_annotations/aaa/@value");
-    assertValidationMessage(validationReport, "An annotation's @value must be a string", "/_annotations/bbb/@value");
+    assertValidationMessage(validationReport, "An annotation's @value must be a string",
+        "/_annotations/https:~1~1example.org~1aaa/@value");
+    assertValidationMessage(validationReport, "An annotation's @value must be a string",
+        "/_annotations/https:~1~1example.org~1bbb/@value");
+  }
+
+  @ParameterizedTest
+  @CsvSource({"aaa", "relative/path", "_:b0", "'urn x'"})
+  public void shouldFailAnnotationKeyThatIsNoAbsoluteIri(String key) throws Exception {
+    JsonNode instance = validAnnotatedInstance();
+    ((ObjectNode) instance.path("_annotations")).putObject(key).put("@value", "v");
+
+    ValidationReport validationReport = modelValidator.validateTemplateInstance(instance,
+        jsonObjectMapper.readTree(allowingAnnotationsTemplate));
+
+    assertValidationStatus(validationReport, "false");
+    assertValidationMessage(validationReport, "An annotation key must be an absolute IRI",
+        "/_annotations/" + key.replace("~", "~0").replace("/", "~1"));
+  }
+
+  @Test
+  public void shouldFailAnnotationsThatTheContextDoesNotNest() throws Exception {
+    JsonNode instance = validAnnotatedInstance();
+    ((ObjectNode) instance.path("@context")).remove("_annotations");
+
+    ValidationReport validationReport = modelValidator.validateTemplateInstance(instance,
+        jsonObjectMapper.readTree(allowingAnnotationsTemplate));
+
+    assertValidationStatus(validationReport, "false");
+    assertValidationMessage(validationReport, "@context must map _annotations to @nest when _annotations is present",
+        "/@context/_annotations");
+  }
+
+  @Test
+  public void shouldPassEmptyAnnotationsWithoutNesting() throws Exception {
+    JsonNode instance = validAnnotatedInstance();
+    ((ObjectNode) instance.path("@context")).remove("_annotations");
+    ((ObjectNode) instance.path("_annotations")).removeAll();
+
+    ValidationReport validationReport = modelValidator.validateTemplateInstance(instance,
+        jsonObjectMapper.readTree(allowingAnnotationsTemplate));
+
+    assertValidationStatus(validationReport, "true");
+  }
+
+  /** The annotated instance with every annotation in the shape the model reads. */
+  private static JsonNode validAnnotatedInstance() throws Exception {
+    JsonNode instance = jsonObjectMapper.readTree(
+        TestResourcesUtils.getStringContent("instances/instance-with-annotations.jsonld"));
+    ObjectNode annotations = (ObjectNode) instance.path("_annotations");
+    annotations.putObject("https://example.org/aaa").put("@value", "23");
+    annotations.putObject("https://example.org/bbb").put("@value", "false");
+    return instance;
   }
 
   @Test
@@ -89,15 +140,16 @@ public class TemplateInstanceValidationTest extends BaseValidationTest {
         TestResourcesUtils.getStringContent("instances/instance-with-annotations.jsonld"));
     com.fasterxml.jackson.databind.node.ObjectNode annotations =
         (com.fasterxml.jackson.databind.node.ObjectNode) instance.path("_annotations");
-    annotations.remove("aaa");
-    annotations.remove("bbb");
-    annotations.putObject("ddd").put("@id", "B1");
+    annotations.remove("https://example.org/aaa");
+    annotations.remove("https://example.org/bbb");
+    annotations.putObject("https://example.org/ddd").put("@id", "B1");
 
     ValidationReport validationReport = modelValidator.validateTemplateInstance(instance,
         jsonObjectMapper.readTree(allowingAnnotationsTemplate));
 
     assertValidationStatus(validationReport, "false");
-    assertValidationMessage(validationReport, "An annotation's @id must be an absolute IRI", "/_annotations/ddd/@id");
+    assertValidationMessage(validationReport, "An annotation's @id must be an absolute IRI",
+        "/_annotations/https:~1~1example.org~1ddd/@id");
   }
 
   @Test
@@ -385,6 +437,8 @@ public class TemplateInstanceValidationTest extends BaseValidationTest {
         missing.toString());
 
     instance.withObject("/@context").put(name, "https://example.org/probe");
+    assertValidationStatus(modelValidator.validateTemplateInstance(instance, template), "false");
+    template.withObject("/properties/@context/properties").putObject(name).put("type", "string");
     assertValidationStatus(modelValidator.validateTemplateInstance(instance, template), "true");
   }
 }

@@ -53,6 +53,7 @@
     "_ui": {
       "$ref": "#/definitions/literalFieldUIContent"
     },
+    "_valueConstraints": {},
     "_valueConstraintRef": {
       "$ref": "file:valueConstraintRefContent.json"
     },
@@ -73,6 +74,7 @@
         "https://schema.metadatacenter.org/core/TemplateField"
       ]
     },
+    "properties": {},
     "required": {
       "$ref": "#/definitions/stringArray"
     },
@@ -116,8 +118,8 @@
     "pav:derivedFrom": {
       "type": "string", "format": "uri"
     },
-    "@nest": {
-      "$ref": "#/definitions/nestFieldContent.json"
+    "_annotations": {
+      "$ref": "#/definitions/annotationsContent.json"
     },
     "additionalProperties": {
       "description": "Schema describing the JSON Schema 'additionalProperties' field in a template, element, and field",
@@ -184,5 +186,6 @@
     "schema:schemaVersion",
     "schema:name",
     "schema:description"
-  ]
+  ],
+  "additionalProperties": false
 }
