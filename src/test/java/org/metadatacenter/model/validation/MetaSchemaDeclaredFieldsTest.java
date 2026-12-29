@@ -81,6 +81,28 @@ public class MetaSchemaDeclaredFieldsTest extends BaseValidationTest {
   }
 
   @Test
+  void acceptsOptionalAnnotationsOnNestedElementOccurrences() throws Exception {
+    ObjectNode template = load("templates/nested-element-template.json");
+    ObjectNode instance = load("instances/nested-element-instance.jsonld");
+    ObjectNode occurrence = (ObjectNode) instance.get("Trade Good");
+    ObjectNode element = (ObjectNode) template.at("/properties/Trade Good");
+    ObjectNode declarations = load("templates/template-allowing-annotations.json").withObject("/properties");
+
+    // Declare annotations on occurrences, leaving the element schema itself unannotated.
+    element.withObject("/properties").set("_annotations", declarations.required("_annotations"));
+    element.withObject("/properties/@context/properties")
+        .set("_annotations", declarations.requiredAt("/@context/properties/_annotations"));
+    assertValidationStatus(validator.validateTemplateElement(element), "true");
+    assertValidationStatus(validator.validateTemplate(template), "true");
+    assertValidationStatus(validator.validateTemplateInstance(instance, template), "true");
+
+    addAnnotation(occurrence);
+    assertValidationStatus(validator.validateTemplateInstance(instance, template), "true");
+    occurrence.withObject("/@context").put("_annotations", "@set");
+    assertValidationStatus(validator.validateTemplateInstance(instance, template), "false");
+  }
+
+  @Test
   void acceptsAndValidatesAnnotationsOnElementAndFields() throws Exception {
     ObjectNode element = load("elements/empty-element.json");
     addAnnotation(element);
