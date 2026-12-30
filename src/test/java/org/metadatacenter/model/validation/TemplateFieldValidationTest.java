@@ -383,13 +383,13 @@ public class TemplateFieldValidationTest extends BaseValidationTest {
   }
 
   @Test
-  public void shouldPassCdeField() {
+  public void shouldRefusePopulatedReservedArray() {
     // Arrange
     String fieldString = TestResourcesUtils.getStringContent("fields/controlled-text-cde-field.json");
     // Act
     ValidationReport validationReport = runValidation(fieldString);
     // Assert
-    assertValidationStatus(validationReport, "true");
+    assertValidationStatus(validationReport, "false");
   }
 
   @Test

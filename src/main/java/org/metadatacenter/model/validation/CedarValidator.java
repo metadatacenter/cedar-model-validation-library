@@ -1042,7 +1042,10 @@ public class CedarValidator implements ModelValidator {
         path + "/" + PAV_PREVIOUS_VERSION, PAV_PREVIOUS_VERSION, report);
     JsonNode constraints = node.path(VALUE_CONSTRAINTS);
     String constraintsPath = path + "/" + VALUE_CONSTRAINTS;
-    for (String group : new String[] {"ontologies", "classes", "branches", "valueSets"}) {
+    JsonNode reserved = constraints.get(CedarModelVocabulary.VALUE_SETS);
+    if (reserved != null && (!reserved.isArray() || !reserved.isEmpty()))
+      report.addError(new ErrorItem("Expected an empty array", constraintsPath + "/valueSets"));
+    for (String group : new String[] {"ontologies", "classes", "branches"}) {
       JsonNode entries = constraints.path(group);
       for (int index = 0; index < entries.size(); index++) {
         requireIdentifier(entries.get(index).get("uri"), constraintsPath + "/" + group + "/" + index + "/uri",

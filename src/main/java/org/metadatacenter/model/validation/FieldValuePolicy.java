@@ -190,7 +190,7 @@ public final class FieldValuePolicy {
   public static boolean isControlled(JsonNode field) {
     JsonNode c = field.path("_valueConstraints");
     // A bound field's composed snapshot states its rules in values; the writers keep the grouped arrays beside it.
-    return isIriField(field) && (c.has("ontologies") || c.has("branches") || c.has("classes") || c.has("valueSets")
+    return isIriField(field) && (c.has("ontologies") || c.has("branches") || c.has("classes")
         || c.has("values"));
   }
 

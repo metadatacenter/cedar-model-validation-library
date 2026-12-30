@@ -594,7 +594,6 @@ final class ValueConstraintValidation {
         boolean hasAnyCodedOperand = hasNonEmptyArray(constraints, "ontologies")
             || hasNonEmptyArray(constraints, "branches")
             || hasNonEmptyArray(constraints, "classes")
-            || hasNonEmptyArray(constraints, "valueSets")
             || hasNonEmptyArray(constraints, VALUES);
         if (!hasAnyCodedOperand) {
           report.addFinding(new ValidationFinding("valueConstraintBinding", STRUCTURAL, constraintsPath,

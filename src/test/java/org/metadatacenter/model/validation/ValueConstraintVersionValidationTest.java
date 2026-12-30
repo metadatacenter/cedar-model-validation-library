@@ -62,12 +62,11 @@ public class ValueConstraintVersionValidationTest extends BaseValidationTest {
   }
 
   @Test public void linksValidateInsideEveryCoreConstraintKind() throws Exception {
-    String[] kinds = {"ontologies", "branches", "classes", "valueSets"};
+    String[] kinds = {"ontologies", "branches", "classes"};
     String[] entries = {
         "{\"uri\":\"https://example.org/source\",\"acronym\":\"X\",\"name\":\"Source\"}",
         "{\"uri\":\"https://example.org/root\",\"source\":\"Source\",\"acronym\":\"X\",\"name\":\"Root\",\"maxDepth\":0}",
-        "{\"uri\":\"https://example.org/term\",\"source\":\"X\",\"type\":\"OntologyClass\",\"label\":\"Term\",\"prefLabel\":\"Term\"}",
-        "{\"uri\":\"https://example.org/set\",\"vsCollection\":\"X\",\"name\":\"Set\"}"};
+        "{\"uri\":\"https://example.org/term\",\"source\":\"X\",\"type\":\"OntologyClass\",\"label\":\"Term\",\"prefLabel\":\"Term\"}"};
     for (int i = 0; i < kinds.length; i++) {
       JsonNode template = dataCiteTemplate();
       ObjectNode constraints = firstConstraints(template);
