@@ -904,16 +904,22 @@ public class CedarValidator implements ModelValidator {
       if (child == null || !child.path(CedarModelVocabulary.UI).isObject()) {
         return;
       }
-      String childPath = path + "/properties/" + escapePointer(entry.getKey());
-      JsonNode mapping = contextProperties.path(entry.getKey()).path("enum");
-      if (mapping.isArray()) {
+      String key = entry.getKey();
+      String childPath = path + "/properties/" + escapePointer(key);
+      String inputType = child.path(CedarModelVocabulary.UI).path(CedarModelVocabulary.INPUT_TYPE).asText();
+      boolean requiresPropertyIri = !NON_SERIALIZING_INPUT_TYPES.contains(inputType) && !isStaticTemplateField(child);
+      JsonNode mapping = contextProperties.path(key).path("enum");
+      if (mapping.isArray() && !mapping.isEmpty()) {
         for (JsonNode iri : mapping) {
           if (iri.isTextual() && !isIdentifierIri(iri.asText())) {
-            report.addError(new ErrorItem("Property IRI for child '" + entry.getKey()
+            report.addError(new ErrorItem("Property IRI for child '" + key
                 + "' must be an absolute IRI", path + "/properties/@context/properties/"
-                + escapePointer(entry.getKey()) + "/enum"));
+                + escapePointer(key) + "/enum"));
           }
         }
+      } else if (requiresPropertyIri) {
+        report.addError(new ErrorItem("Child '" + key + "' requires a property IRI",
+            path + "/properties/@context/properties/" + escapePointer(key)));
       }
       collectSchemaPropertyIriErrors(child, childPath, report);
     });
