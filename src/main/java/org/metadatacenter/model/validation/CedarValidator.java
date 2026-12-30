@@ -557,6 +557,9 @@ public class CedarValidator implements ModelValidator {
         else if (instanceNode.path(name).has("@type"))
           requireIdentifier(instanceNode.path(name).get("@type"), path + "/" + escapePointer(name) + "/@type",
               "An attribute datatype", report);
+        JsonNode localMapping = context.get(name);
+        if (localMapping == null || !localMapping.isTextual() || !isIdentifierIri(localMapping.asText()))
+          report.addError(new ErrorItem("A named attribute requires a property IRI", path + "/@context/" + escapePointer(name)));
       }
       Set<String> order = names(schemaNode.path("_ui").path("order"));
       instanceNode.fields().forEachRemaining(entry -> {
@@ -568,7 +571,7 @@ public class CedarValidator implements ModelValidator {
           report.addError(new ErrorItem("Child keys must not be blank", location));
         if (declaredChildren.containsKey(name) && schemaNode.path("_ui").has("order") && !order.contains(name))
           report.addError(new ErrorItem("Answer is missing from the template's display order", location));
-        if ((serializingChildren.contains(name) || firstGroupForName.containsKey(name)) && populated(entry.getValue())) {
+        if (serializingChildren.contains(name) && !firstGroupForName.containsKey(name) && populated(entry.getValue())) {
           JsonNode mapping = mappings.get(name);
           if (mapping == null || !mapping.isTextual() || !isIdentifierIri(mapping.asText()))
             report.addError(new ErrorItem("A populated answer requires a property IRI", path + "/@context/" + escapePointer(name)));
