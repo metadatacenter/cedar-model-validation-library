@@ -51,6 +51,7 @@ definitions:
   - valueConstraintsUriDefaultValueContent.json
   - valueConstraintsOntologiesExclusionsFieldContent.json
   - valueConstraintsValueSetsExclusionsFieldContent.json
+  - valueConstraintRefContent.json
   - codedSnapshotConstraintItem.json
   - codedSnapshotAtomicConstraintItem.json
   - codedSnapshotReferenceConstraintItem.json

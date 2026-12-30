@@ -1257,7 +1257,29 @@ public class CedarValidator implements ModelValidator {
     if (node.has(CedarModelVocabulary.UI)) {
       JsonNode uiNode = node.get(CedarModelVocabulary.UI);
       String inputType = uiNode.path(CedarModelVocabulary.INPUT_TYPE).asText();
-      return IRI_INPUT_TYPES.contains(inputType);
+      if (IRI_INPUT_TYPES.contains(inputType)) {
+        return true;
+      }
+      if ("textfield".equals(inputType)) {
+        if (hasControlledTermConstraints(node)) {
+          return true;
+        }
+        return node.has("_valueConstraintRef") && node.path(JSON_SCHEMA_PROPERTIES).has("@id");
+      }
+    }
+    return false;
+  }
+
+  private static boolean hasControlledTermConstraints(JsonNode node) {
+    JsonNode vc = node.path(VALUE_CONSTRAINTS);
+    if (!vc.isObject()) {
+      return false;
+    }
+    for (String key : List.of("ontologies", "classes", "branches", "valueSets", "values")) {
+      JsonNode arr = vc.get(key);
+      if (arr != null && arr.isArray() && !arr.isEmpty()) {
+        return true;
+      }
     }
     return false;
   }

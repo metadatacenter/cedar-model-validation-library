@@ -56,6 +56,9 @@
     "_valueConstraints": {
       "$ref": "#/definitions/iriFieldValueConstraintsContent"
     },
+    "_valueConstraintRef": {
+      "$ref": "file:valueConstraintRefContent.json"
+    },
     "@context": {
       "$ref": "#/definitions/templateFieldJSONLDContextFieldContent"
     },
@@ -131,9 +134,39 @@
     },
     "schema:schemaVersion": {
       "type": "string",
-      "enum": [ "1.6.0" ]
+      "enum": [ "1.6.0", "1.7.0" ]
     }
   },
+  "anyOf": [
+    {
+      "properties": {
+        "_ui": {
+          "properties": {
+            "inputType": {
+              "not": { "enum": [ "textfield" ] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "_ui": {
+          "properties": {
+            "inputType": { "enum": [ "textfield" ] }
+          }
+        }
+      },
+      "anyOf": [
+        { "properties": { "_valueConstraints": { "properties": { "ontologies": { "minItems": 1 } }, "required": [ "ontologies" ] } } },
+        { "properties": { "_valueConstraints": { "properties": { "classes": { "minItems": 1 } }, "required": [ "classes" ] } } },
+        { "properties": { "_valueConstraints": { "properties": { "branches": { "minItems": 1 } }, "required": [ "branches" ] } } },
+        { "properties": { "_valueConstraints": { "properties": { "valueSets": { "minItems": 1 } }, "required": [ "valueSets" ] } } },
+        { "properties": { "_valueConstraints": { "properties": { "values": { "minItems": 1 } }, "required": [ "values" ] } } },
+        { "required": [ "_valueConstraintRef" ] }
+      ]
+    }
+  ],
   "required": [
     "$schema",
     "type",

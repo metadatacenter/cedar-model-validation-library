@@ -250,14 +250,11 @@
       "additionalProperties": false
     },
     "literalFieldPropertiesContent": {
-      "description": "Meta-schema that specifies the schema of a 'properties' field in a literal-valued template field. A literal field holds its value in '@value'. A controlled-term text field, which this meta-schema also judges, holds it in '@id'. A field that declares neither can never hold a value, so it must declare one of them.",
+      "description": "Meta-schema that specifies the schema of a 'properties' field in a literal-valued template field. A literal field holds its value in '@value'.",
       "type": "object",
       "properties": {
         "@type": {
           "$ref": "#/definitions/jsonLDTypeFieldContent"
-        },
-        "@id": {
-          "$ref": "#/definitions/jsonLDIDFieldContent"
         },
         "@value": {
           "$ref": "#/definitions/jsonLDValueFieldContent"
@@ -282,19 +279,8 @@
         }
       },
       "required": [
-        "@type"
-      ],
-      "anyOf": [
-        {
-          "required": [
-            "@value"
-          ]
-        },
-        {
-          "required": [
-            "@id"
-          ]
-        }
+        "@type",
+        "@value"
       ],
       "additionalProperties": false
     },

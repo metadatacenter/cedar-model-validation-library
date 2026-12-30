@@ -178,6 +178,7 @@
     "@id",
     "@type",
     "properties",
+    "required",
     "additionalProperties",
     "pav:createdOn",
     "pav:createdBy",

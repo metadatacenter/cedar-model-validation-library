@@ -4,7 +4,9 @@
     "properties": {
         "requiredValue": { "type": "boolean" },
         "recommendedValue": { "type": "boolean" },
-        "multipleChoice": { "type": "boolean", "enum": [ false ] },
+        "multipleChoice": { "type": "boolean" },
+        "minLength": { "type": "integer" },
+        "maxLength": { "type": "integer" },
         "defaultValue": {
             "oneOf": [
                 { "$ref": "file:valueConstraintsStringDefaultValueContent.json" },

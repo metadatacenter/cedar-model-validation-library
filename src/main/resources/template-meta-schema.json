@@ -2710,6 +2710,7 @@
         "@id",
         "@type",
         "properties",
+        "required",
         "additionalProperties",
         "pav:createdOn",
         "pav:createdBy",
@@ -2990,14 +2991,11 @@
       "additionalProperties": false
     },
     "literalFieldPropertiesContent": {
-      "description": "Meta-schema that specifies the schema of a 'properties' field in a literal-valued template field. A literal field holds its value in '@value'. A controlled-term text field, which this meta-schema also judges, holds it in '@id'. A field that declares neither can never hold a value, so it must declare one of them.",
+      "description": "Meta-schema that specifies the schema of a 'properties' field in a literal-valued template field. A literal field holds its value in '@value'.",
       "type": "object",
       "properties": {
         "@type": {
           "$ref": "#/definitions/jsonLDTypeFieldContent"
-        },
-        "@id": {
-          "$ref": "#/definitions/jsonLDIDFieldContent"
         },
         "@value": {
           "$ref": "#/definitions/jsonLDValueFieldContent"
@@ -3022,19 +3020,8 @@
         }
       },
       "required": [
-        "@type"
-      ],
-      "anyOf": [
-        {
-          "required": [
-            "@value"
-          ]
-        },
-        {
-          "required": [
-            "@id"
-          ]
-        }
+        "@type",
+        "@value"
       ],
       "additionalProperties": false
     },
@@ -3096,6 +3083,9 @@
         },
         "_valueConstraints": {
           "$ref": "#/definitions/iriFieldValueConstraintsContent"
+        },
+        "_valueConstraintRef": {
+          "$ref": "#/definitions/valueConstraintRefContent"
         },
         "@context": {
           "$ref": "#/definitions/templateFieldJSONLDContextFieldContent"
@@ -3180,10 +3170,118 @@
         "schema:schemaVersion": {
           "type": "string",
           "enum": [
-            "1.6.0"
+            "1.6.0",
+            "1.7.0"
           ]
         }
       },
+      "anyOf": [
+        {
+          "properties": {
+            "_ui": {
+              "properties": {
+                "inputType": {
+                  "not": {
+                    "enum": [
+                      "textfield"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "_ui": {
+              "properties": {
+                "inputType": {
+                  "enum": [
+                    "textfield"
+                  ]
+                }
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "properties": {
+                "_valueConstraints": {
+                  "properties": {
+                    "ontologies": {
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "ontologies"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "_valueConstraints": {
+                  "properties": {
+                    "classes": {
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "classes"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "_valueConstraints": {
+                  "properties": {
+                    "branches": {
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "branches"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "_valueConstraints": {
+                  "properties": {
+                    "valueSets": {
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "valueSets"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "_valueConstraints": {
+                  "properties": {
+                    "values": {
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "values"
+                  ]
+                }
+              }
+            },
+            {
+              "required": [
+                "_valueConstraintRef"
+              ]
+            }
+          ]
+        }
+      ],
       "required": [
         "$schema",
         "type",
@@ -3213,6 +3311,7 @@
         "inputType": {
           "type": "string",
           "enum": [
+            "textfield",
             "link",
             "ext-ror",
             "ext-orcid",
@@ -3249,10 +3348,13 @@
           "type": "boolean"
         },
         "multipleChoice": {
-          "type": "boolean",
-          "enum": [
-            false
-          ]
+          "type": "boolean"
+        },
+        "minLength": {
+          "type": "integer"
+        },
+        "maxLength": {
+          "type": "integer"
         },
         "defaultValue": {
           "oneOf": [
