@@ -46,6 +46,8 @@ final class ValueConstraintValidation {
   static final String RESOLVED = "resolved";
   static final String EXCLUSIONS = "exclusions";
   static final Set<String> GROUPED_CODED_KEYS = Set.of("ontologies", "branches", "classes", "valueSets");
+  /** The lists of a field or a definition whose entries choose terms. A nonempty {@code valueSets} is refused. */
+  private static final List<String> TERM_LISTS = List.of("ontologies", "branches", "classes", VALUES, EXCLUDE);
   private static final Set<String> RESOLVED_KEYS = Set.of(VALUES, EXCLUDE, "includeInactive");
   /** The deepest chain of resolved references a bound field's snapshot may hold. */
   static final int MAX_REFERENCE_DEPTH = 32;
@@ -225,6 +227,7 @@ final class ValueConstraintValidation {
   private static void validateCodedDefinition(JsonNode constraints, String constraintsPath,
                                               CedarValidationReport report) {
     validateIncludeInactive(constraints, constraintsPath, report);
+    refuseRepeats(constraints, constraintsPath, "templateConstraint", report);
     JsonNode values = constraints.get(VALUES);
     if (values == null || !values.isArray() || values.isEmpty()) {
       report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, constraintsPath + "/values",
@@ -239,6 +242,28 @@ final class ValueConstraintValidation {
             "exclude must be a non-empty list of operands; omit it to exclude nothing."));
       } else {
         validateOperands(exclude, constraintsPath + "/" + EXCLUDE, OperandSite.DEFINITION, 0, report);
+      }
+    }
+  }
+
+  /**
+   * Refuses an entry of a term list that differs from an earlier one only by a stated default. The meta-schemas refuse
+   * an identical one. The members of an intersection may repeat. The lists under {@code resolved} are held to the
+   * same rule.
+   */
+  private static void refuseRepeats(JsonNode rules, String path, String code, CedarValidationReport report) {
+    for (String list : TERM_LISTS) {
+      JsonNode entries = rules.path(list);
+      if (!entries.isArray()) continue;
+      String listPath = path + "/" + list + "/";
+      for (int i : CodedEntries.restatements(entries))
+        report.addFinding(new ValidationFinding(code, STRUCTURAL, listPath + i, "This entry repeats an earlier one."));
+      for (int i = 0; i < entries.size(); i++) {
+        JsonNode entry = entries.get(i);
+        refuseRepeats(entry.path(RESOLVED), listPath + i + "/" + RESOLVED, code, report);
+        for (int j = 0; j < entry.path(OF).size(); j++)
+          refuseRepeats(entry.path(OF).path(j).path(RESOLVED), listPath + i + "/" + OF + "/" + j + "/" + RESOLVED, code,
+              report);
       }
     }
   }
@@ -497,6 +522,9 @@ final class ValueConstraintValidation {
             "includeInactive applies only to a controlled-term field."));
       }
     }
+
+    refuseRepeats(constraints, path + "/" + VALUE_CONSTRAINTS, hasBinding ? "valueConstraintBinding" : "templateConstraint",
+        report);
 
     checkSchemaVersionCoupling(schemaNode, path, hasBinding,
         "A field with _valueConstraintRef must declare schema:schemaVersion 1.7.0.",
