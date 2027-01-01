@@ -566,7 +566,7 @@
         ]
       },
       "repeats": [],
-      "valid": true
+      "valid": false
     },
     {
       "id": "ontologies with exclusions",

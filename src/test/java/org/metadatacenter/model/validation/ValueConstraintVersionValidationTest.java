@@ -103,7 +103,7 @@ public class ValueConstraintVersionValidationTest extends BaseValidationTest {
 
     ObjectNode ontology = firstOntologyEntry(template);
     ontology.put("iri", "http://purl.obolibrary.org/obo/doid");
-    ontology.put("sourceSystem", "BioPortal");
+    ontology.put("sourceSystem", "bioportal");
     ObjectNode version = ontology.putObject("version");
     version.put("id", "63ef56dff672");
     version.put("effectiveDate", "2026-07-01");

@@ -27,6 +27,7 @@ final class FieldValueValidation {
     }
     FieldValuePolicy.validateConfiguration(schema, path).forEach(report::addFinding);
     ChoiceOptions.validate(schema, repeats, path, report);
+    VocabularySystem.validate(schema, path, report);
     JsonNode c = schema.path("_valueConstraints");
     if (c.has("defaultValue") && !c.get("defaultValue").isNull()) {
       JsonNode value = c.get("defaultValue");

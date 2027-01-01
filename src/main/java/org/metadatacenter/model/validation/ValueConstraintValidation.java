@@ -114,6 +114,7 @@ final class ValueConstraintValidation {
     if (constraints == null || !constraints.isObject()) {
       return;
     }
+    VocabularySystem.validate(definition, path, report);
 
     JsonNode datatypeNode = constraints.get("datatype");
     if (datatypeNode == null || !datatypeNode.isTextual()) {

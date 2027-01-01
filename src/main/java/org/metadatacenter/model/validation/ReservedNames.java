@@ -30,8 +30,7 @@ public final class ReservedNames {
 
   /** The keys an answer or an element occurrence can have under {@code children} in an instance's YAML. */
   public static final Set<String> CHILD_INSTANCE_YAML_KEYS = Set.of("value", "id", "label", "notation", "prefLabel",
-      "language", "datatype", "instanceType", "sourceSystem", "sourceIri", "sourceVersion", "type", "children",
-      "annotations");
+      "language", "datatype", "instanceType", "vocabulary", "type", "children", "annotations");
 
   private ReservedNames() {}
 

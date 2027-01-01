@@ -21,9 +21,7 @@ class ReservedNamesTest {
       "language, false, true",
       "datatype, false, true",
       "instanceType, false, true",
-      "sourceSystem, false, true",
-      "sourceIri, false, true",
-      "sourceVersion, false, true",
+      "vocabulary, false, true",
       "type, false, true",
       "children, false, true",
       "annotations, false, true",
@@ -32,6 +30,7 @@ class ReservedNamesTest {
       "name, false, false",
       "propertyIri, false, false",
       "url, false, false",
+      "sourceSystem, false, false",
       "Study Name, false, false"})
   void shouldReserveANameByWhatTakesIt(String name, boolean child, boolean attribute) {
     assertEquals(child, ReservedNames.isReservedName(name));

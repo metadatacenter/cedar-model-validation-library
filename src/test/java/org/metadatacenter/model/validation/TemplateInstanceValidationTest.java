@@ -255,7 +255,7 @@ public class TemplateInstanceValidationTest extends BaseValidationTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"@context", "value", "id", "label", "notation", "prefLabel", "language", "datatype",
-      "instanceType", "sourceSystem", "sourceIri", "sourceVersion", "type", "children", "annotations"})
+      "instanceType", "vocabulary", "type", "children", "annotations"})
   public void shouldFailReservedAttributeValueName(String name) throws Exception {
     JsonNode instance = jsonObjectMapper.readTree(
         TestResourcesUtils.getStringContent("instances/attribute-value-instance.jsonld"));
