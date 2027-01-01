@@ -81,7 +81,7 @@ public class ReaderRuleValidationTest extends BaseValidationTest {
 
   @Test
   public void shouldPassOrdinaryChildKeyNamedLikeYamlMetadata() throws Exception {
-    // Only an attribute-value field is written beside its parent's metadata.
+    // Only an attribute-value field's key may not be one of its parent's metadata keys.
     JsonNode template = rename(resource("templates/attribute-value-template.json"), "Name", "name");
     assertValidationStatus(validator.validateTemplate(template), "true");
   }

@@ -607,7 +607,7 @@ public class CedarValidator implements ModelValidator {
    * a namespace with JSON-LD keywords, CEDAR's instance properties and JavaScript object internals.
    * The meta-schema distinguishes exact metadata keys from ordinary names; this semantic check
    * also rejects reserved child names and blank keys. An attribute-value field's key stays off the YAML
-   * metadata keys of its parent, beside which the YAML form writes it.
+   * metadata keys of its parent.
    */
   private void collectChildKeyErrors(JsonNode container, ReservedNames.Parent parent, String path,
                                      CedarValidationReport report) {
