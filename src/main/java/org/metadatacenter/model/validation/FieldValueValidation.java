@@ -12,16 +12,21 @@ final class FieldValueValidation {
   private static final Set<String> STATIC = Set.of("page-break", "section-break", "richtext", "image", "youtube", "attribute-value");
 
   static void validateSchema(@Nullable JsonNode schema, String path, CedarValidationReport report) {
+    validateSchema(schema, false, path, report);
+  }
+
+  private static void validateSchema(@Nullable JsonNode schema, boolean repeats, String path, CedarValidationReport report) {
     if (schema == null || !schema.isObject()) return;
     if (schema.path("items").isObject()) {
       if (schema.path("minItems").isNumber() && schema.path("maxItems").isNumber()
           && schema.get("minItems").decimalValue().compareTo(schema.get("maxItems").decimalValue()) > 0)
         report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, path + "/maxItems",
             "The minimum number of occurrences exceeds the maximum."));
-      validateSchema(schema.get("items"), path + "/items", report);
+      validateSchema(schema.get("items"), true, path + "/items", report);
       return;
     }
     FieldValuePolicy.validateConfiguration(schema, path).forEach(report::addFinding);
+    ChoiceOptions.validate(schema, repeats, path, report);
     JsonNode c = schema.path("_valueConstraints");
     if (c.has("defaultValue") && !c.get("defaultValue").isNull()) {
       JsonNode value = c.get("defaultValue");

@@ -1,0 +1,2404 @@
+{
+  "contractVersion": 1,
+  "contract": "Each case gives the field at a JSON Pointer of the named artifact an input type, options and, where stated, multipleChoice, which is otherwise left out. paths lists each option label that repeats an earlier one of its field and each default after the first of a single-choice field, which is a radio field, a list that states multipleChoice as false, or a list outside an array that does not state it. valid is the verdict on the whole artifact.",
+  "artifacts": {
+    "field": {
+      "@id": "https://repo.metadatacenter.org/template-fields/00000000-0000-4000-8000-000000000001",
+      "@type": "https://schema.metadatacenter.org/core/TemplateField",
+      "@context": {
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+        "pav": "http://purl.org/pav/",
+        "bibo": "http://purl.org/ontology/bibo/",
+        "oslc": "http://open-services.net/ns/core#",
+        "schema": "http://schema.org/",
+        "skos": "http://www.w3.org/2004/02/skos/core#",
+        "schema:name": {
+          "@type": "xsd:string"
+        },
+        "schema:description": {
+          "@type": "xsd:string"
+        },
+        "skos:prefLabel": {
+          "@type": "xsd:string"
+        },
+        "skos:altLabel": {
+          "@type": "xsd:string"
+        },
+        "pav:createdOn": {
+          "@type": "xsd:dateTime"
+        },
+        "pav:createdBy": {
+          "@type": "@id"
+        },
+        "pav:lastUpdatedOn": {
+          "@type": "xsd:dateTime"
+        },
+        "oslc:modifiedBy": {
+          "@type": "@id"
+        }
+      },
+      "type": "object",
+      "title": "One field schema",
+      "description": "Choice options",
+      "_ui": {
+        "inputType": "list"
+      },
+      "_valueConstraints": {
+        "literals": [
+          {
+            "label": "A"
+          },
+          {
+            "label": "B"
+          }
+        ],
+        "requiredValue": false,
+        "multipleChoice": false
+      },
+      "properties": {
+        "@type": {
+          "type": "string",
+          "format": "uri"
+        },
+        "rdfs:label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "@value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "@language": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "@value"
+      ],
+      "schema:name": "One",
+      "schema:description": "",
+      "pav:createdOn": null,
+      "pav:createdBy": null,
+      "pav:lastUpdatedOn": null,
+      "oslc:modifiedBy": null,
+      "pav:version": "0.0.1",
+      "bibo:status": "bibo:draft",
+      "schema:schemaVersion": "1.6.0",
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-04/schema#"
+    },
+    "template": {
+      "@id": "https://repo.metadatacenter.org/templates/00000000-0000-4000-8000-000000000004",
+      "@type": "https://schema.metadatacenter.org/core/Template",
+      "@context": {
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+        "pav": "http://purl.org/pav/",
+        "bibo": "http://purl.org/ontology/bibo/",
+        "oslc": "http://open-services.net/ns/core#",
+        "schema": "http://schema.org/",
+        "schema:name": {
+          "@type": "xsd:string"
+        },
+        "schema:description": {
+          "@type": "xsd:string"
+        },
+        "pav:createdOn": {
+          "@type": "xsd:dateTime"
+        },
+        "pav:createdBy": {
+          "@type": "@id"
+        },
+        "pav:lastUpdatedOn": {
+          "@type": "xsd:dateTime"
+        },
+        "oslc:modifiedBy": {
+          "@type": "@id"
+        }
+      },
+      "type": "object",
+      "title": "Choices template schema",
+      "description": "Choice options",
+      "_ui": {
+        "order": [
+          "Group",
+          "Many"
+        ],
+        "propertyLabels": {},
+        "propertyDescriptions": {}
+      },
+      "properties": {
+        "@context": {
+          "type": "object",
+          "properties": {
+            "_annotations": {
+              "type": "string",
+              "enum": [
+                "@nest"
+              ]
+            },
+            "rdfs": {
+              "type": "string",
+              "format": "uri",
+              "enum": [
+                "http://www.w3.org/2000/01/rdf-schema#"
+              ]
+            },
+            "xsd": {
+              "type": "string",
+              "format": "uri",
+              "enum": [
+                "http://www.w3.org/2001/XMLSchema#"
+              ]
+            },
+            "pav": {
+              "type": "string",
+              "format": "uri",
+              "enum": [
+                "http://purl.org/pav/"
+              ]
+            },
+            "schema": {
+              "type": "string",
+              "format": "uri",
+              "enum": [
+                "http://schema.org/"
+              ]
+            },
+            "oslc": {
+              "type": "string",
+              "format": "uri",
+              "enum": [
+                "http://open-services.net/ns/core#"
+              ]
+            },
+            "skos": {
+              "type": "string",
+              "format": "uri",
+              "enum": [
+                "http://www.w3.org/2004/02/skos/core#"
+              ]
+            },
+            "rdfs:label": {
+              "type": "object",
+              "properties": {
+                "@type": {
+                  "type": "string",
+                  "enum": [
+                    "xsd:string"
+                  ]
+                }
+              },
+              "required": [
+                "@type"
+              ],
+              "additionalProperties": false
+            },
+            "schema:isBasedOn": {
+              "type": "object",
+              "properties": {
+                "@type": {
+                  "type": "string",
+                  "enum": [
+                    "@id"
+                  ]
+                }
+              },
+              "required": [
+                "@type"
+              ],
+              "additionalProperties": false
+            },
+            "schema:name": {
+              "type": "object",
+              "properties": {
+                "@type": {
+                  "type": "string",
+                  "enum": [
+                    "xsd:string"
+                  ]
+                }
+              },
+              "required": [
+                "@type"
+              ],
+              "additionalProperties": false
+            },
+            "schema:description": {
+              "type": "object",
+              "properties": {
+                "@type": {
+                  "type": "string",
+                  "enum": [
+                    "xsd:string"
+                  ]
+                }
+              },
+              "required": [
+                "@type"
+              ],
+              "additionalProperties": false
+            },
+            "pav:derivedFrom": {
+              "type": "object",
+              "properties": {
+                "@type": {
+                  "type": "string",
+                  "enum": [
+                    "@id"
+                  ]
+                }
+              },
+              "required": [
+                "@type"
+              ],
+              "additionalProperties": false
+            },
+            "pav:createdOn": {
+              "type": "object",
+              "properties": {
+                "@type": {
+                  "type": "string",
+                  "enum": [
+                    "xsd:dateTime"
+                  ]
+                }
+              },
+              "required": [
+                "@type"
+              ],
+              "additionalProperties": false
+            },
+            "pav:createdBy": {
+              "type": "object",
+              "properties": {
+                "@type": {
+                  "type": "string",
+                  "enum": [
+                    "@id"
+                  ]
+                }
+              },
+              "required": [
+                "@type"
+              ],
+              "additionalProperties": false
+            },
+            "pav:lastUpdatedOn": {
+              "type": "object",
+              "properties": {
+                "@type": {
+                  "type": "string",
+                  "enum": [
+                    "xsd:dateTime"
+                  ]
+                }
+              },
+              "required": [
+                "@type"
+              ],
+              "additionalProperties": false
+            },
+            "oslc:modifiedBy": {
+              "type": "object",
+              "properties": {
+                "@type": {
+                  "type": "string",
+                  "enum": [
+                    "@id"
+                  ]
+                }
+              },
+              "required": [
+                "@type"
+              ],
+              "additionalProperties": false
+            },
+            "skos:notation": {
+              "type": "object",
+              "properties": {
+                "@type": {
+                  "type": "string",
+                  "enum": [
+                    "xsd:string"
+                  ]
+                }
+              },
+              "required": [
+                "@type"
+              ],
+              "additionalProperties": false
+            },
+            "Group": {
+              "enum": [
+                "https://schema.metadatacenter.org/properties/3"
+              ]
+            },
+            "Many": {
+              "enum": [
+                "https://schema.metadatacenter.org/properties/2"
+              ]
+            }
+          },
+          "required": [
+            "xsd",
+            "pav",
+            "schema",
+            "oslc",
+            "schema:isBasedOn",
+            "schema:name",
+            "schema:description",
+            "pav:createdOn",
+            "pav:createdBy",
+            "pav:lastUpdatedOn",
+            "oslc:modifiedBy",
+            "Group",
+            "Many"
+          ],
+          "additionalProperties": false
+        },
+        "@id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "@type": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "format": "uri"
+              },
+              "uniqueItems": true
+            }
+          ]
+        },
+        "schema:isBasedOn": {
+          "type": "string",
+          "format": "uri"
+        },
+        "schema:name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schema:description": {
+          "type": "string"
+        },
+        "pav:derivedFrom": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pav:createdOn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "pav:createdBy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "pav:lastUpdatedOn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "oslc:modifiedBy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "_annotations": {
+          "type": "object",
+          "patternProperties": {
+            "^.+$": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "@id": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "@value": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "Group": {
+          "@id": "https://repo.metadatacenter.org/template-elements/00000000-0000-4000-8000-000000000003",
+          "@type": "https://schema.metadatacenter.org/core/TemplateElement",
+          "@context": {
+            "xsd": "http://www.w3.org/2001/XMLSchema#",
+            "pav": "http://purl.org/pav/",
+            "bibo": "http://purl.org/ontology/bibo/",
+            "oslc": "http://open-services.net/ns/core#",
+            "schema": "http://schema.org/",
+            "schema:name": {
+              "@type": "xsd:string"
+            },
+            "schema:description": {
+              "@type": "xsd:string"
+            },
+            "pav:createdOn": {
+              "@type": "xsd:dateTime"
+            },
+            "pav:createdBy": {
+              "@type": "@id"
+            },
+            "pav:lastUpdatedOn": {
+              "@type": "xsd:dateTime"
+            },
+            "oslc:modifiedBy": {
+              "@type": "@id"
+            }
+          },
+          "type": "object",
+          "title": "Group element schema",
+          "description": "Choice options",
+          "_ui": {
+            "order": [
+              "One"
+            ],
+            "propertyLabels": {},
+            "propertyDescriptions": {}
+          },
+          "properties": {
+            "@context": {
+              "type": "object",
+              "properties": {
+                "_annotations": {
+                  "type": "string",
+                  "enum": [
+                    "@nest"
+                  ]
+                },
+                "One": {
+                  "enum": [
+                    "https://schema.metadatacenter.org/properties/1"
+                  ]
+                }
+              },
+              "required": [
+                "One"
+              ],
+              "additionalProperties": false
+            },
+            "@id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uri"
+            },
+            "@type": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "format": "uri"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "uniqueItems": true
+                }
+              ]
+            },
+            "_annotations": {
+              "type": "object",
+              "patternProperties": {
+                "^.+$": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "@id": {
+                          "type": "string",
+                          "format": "uri"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "@value": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "One": {
+              "@id": "https://repo.metadatacenter.org/template-fields/00000000-0000-4000-8000-000000000001",
+              "@type": "https://schema.metadatacenter.org/core/TemplateField",
+              "@context": {
+                "xsd": "http://www.w3.org/2001/XMLSchema#",
+                "pav": "http://purl.org/pav/",
+                "bibo": "http://purl.org/ontology/bibo/",
+                "oslc": "http://open-services.net/ns/core#",
+                "schema": "http://schema.org/",
+                "skos": "http://www.w3.org/2004/02/skos/core#",
+                "schema:name": {
+                  "@type": "xsd:string"
+                },
+                "schema:description": {
+                  "@type": "xsd:string"
+                },
+                "skos:prefLabel": {
+                  "@type": "xsd:string"
+                },
+                "skos:altLabel": {
+                  "@type": "xsd:string"
+                },
+                "pav:createdOn": {
+                  "@type": "xsd:dateTime"
+                },
+                "pav:createdBy": {
+                  "@type": "@id"
+                },
+                "pav:lastUpdatedOn": {
+                  "@type": "xsd:dateTime"
+                },
+                "oslc:modifiedBy": {
+                  "@type": "@id"
+                }
+              },
+              "type": "object",
+              "title": "One field schema",
+              "description": "Choice options",
+              "_ui": {
+                "inputType": "list"
+              },
+              "_valueConstraints": {
+                "literals": [
+                  {
+                    "label": "A"
+                  },
+                  {
+                    "label": "B"
+                  }
+                ],
+                "requiredValue": false,
+                "multipleChoice": false
+              },
+              "properties": {
+                "@type": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "rdfs:label": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "@value": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "@language": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "@value"
+              ],
+              "schema:name": "One",
+              "schema:description": "",
+              "pav:createdOn": null,
+              "pav:createdBy": null,
+              "pav:lastUpdatedOn": null,
+              "oslc:modifiedBy": null,
+              "pav:version": "0.0.1",
+              "bibo:status": "bibo:draft",
+              "schema:schemaVersion": "1.6.0",
+              "additionalProperties": false,
+              "$schema": "http://json-schema.org/draft-04/schema#"
+            }
+          },
+          "required": [
+            "@context",
+            "@id",
+            "One"
+          ],
+          "schema:name": "Group",
+          "schema:description": "",
+          "pav:createdOn": null,
+          "pav:createdBy": null,
+          "pav:lastUpdatedOn": null,
+          "oslc:modifiedBy": null,
+          "pav:version": "0.0.1",
+          "bibo:status": "bibo:draft",
+          "schema:schemaVersion": "1.6.0",
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-04/schema#"
+        },
+        "Many": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "@id": "https://repo.metadatacenter.org/template-fields/00000000-0000-4000-8000-000000000002",
+            "@type": "https://schema.metadatacenter.org/core/TemplateField",
+            "@context": {
+              "xsd": "http://www.w3.org/2001/XMLSchema#",
+              "pav": "http://purl.org/pav/",
+              "bibo": "http://purl.org/ontology/bibo/",
+              "oslc": "http://open-services.net/ns/core#",
+              "schema": "http://schema.org/",
+              "skos": "http://www.w3.org/2004/02/skos/core#",
+              "schema:name": {
+                "@type": "xsd:string"
+              },
+              "schema:description": {
+                "@type": "xsd:string"
+              },
+              "skos:prefLabel": {
+                "@type": "xsd:string"
+              },
+              "skos:altLabel": {
+                "@type": "xsd:string"
+              },
+              "pav:createdOn": {
+                "@type": "xsd:dateTime"
+              },
+              "pav:createdBy": {
+                "@type": "@id"
+              },
+              "pav:lastUpdatedOn": {
+                "@type": "xsd:dateTime"
+              },
+              "oslc:modifiedBy": {
+                "@type": "@id"
+              }
+            },
+            "type": "object",
+            "title": "Many field schema",
+            "description": "Choice options",
+            "_ui": {
+              "inputType": "list"
+            },
+            "_valueConstraints": {
+              "literals": [
+                {
+                  "label": "A"
+                },
+                {
+                  "label": "B"
+                }
+              ],
+              "requiredValue": false,
+              "multipleChoice": true
+            },
+            "properties": {
+              "@type": {
+                "type": "string",
+                "format": "uri"
+              },
+              "rdfs:label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "@value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "@language": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              }
+            },
+            "required": [
+              "@value"
+            ],
+            "schema:name": "Many",
+            "schema:description": "",
+            "pav:createdOn": null,
+            "pav:createdBy": null,
+            "pav:lastUpdatedOn": null,
+            "oslc:modifiedBy": null,
+            "pav:version": "0.0.1",
+            "bibo:status": "bibo:draft",
+            "schema:schemaVersion": "1.6.0",
+            "additionalProperties": false,
+            "$schema": "http://json-schema.org/draft-04/schema#"
+          }
+        }
+      },
+      "required": [
+        "@context",
+        "@id",
+        "schema:isBasedOn",
+        "schema:name",
+        "schema:description",
+        "pav:createdOn",
+        "pav:createdBy",
+        "pav:lastUpdatedOn",
+        "oslc:modifiedBy",
+        "Group",
+        "Many"
+      ],
+      "additionalProperties": false,
+      "schema:name": "Choices",
+      "schema:description": "",
+      "pav:createdOn": null,
+      "pav:createdBy": null,
+      "pav:lastUpdatedOn": null,
+      "oslc:modifiedBy": null,
+      "pav:version": "0.0.1",
+      "bibo:status": "bibo:draft",
+      "schema:schemaVersion": "1.6.0",
+      "$schema": "http://json-schema.org/draft-04/schema#"
+    }
+  },
+  "cases": [
+    {
+      "id": "single-choice list: distinct options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "single-choice list: one default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "single-choice list: two defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/selectedByDefault"
+      ],
+      "valid": false
+    },
+    {
+      "id": "single-choice list: three defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/selectedByDefault",
+        "/_valueConstraints/literals/2/selectedByDefault"
+      ],
+      "valid": false
+    },
+    {
+      "id": "single-choice list: identical options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "A"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "single-choice list: an option repeated with a default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "single-choice list: an option repeated with a stated false",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "single-choice list: an option repeated twice",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label",
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "single-choice list: a repeated default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/selectedByDefault",
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "list that states no multipleChoice: distinct options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "list that states no multipleChoice: one default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "list that states no multipleChoice: two defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/selectedByDefault"
+      ],
+      "valid": false
+    },
+    {
+      "id": "list that states no multipleChoice: three defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/selectedByDefault",
+        "/_valueConstraints/literals/2/selectedByDefault"
+      ],
+      "valid": false
+    },
+    {
+      "id": "list that states no multipleChoice: identical options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "A"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "list that states no multipleChoice: an option repeated with a default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "list that states no multipleChoice: an option repeated with a stated false",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "list that states no multipleChoice: an option repeated twice",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label",
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "list that states no multipleChoice: a repeated default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/selectedByDefault",
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "multiple-choice list: distinct options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "multiple-choice list: one default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "multiple-choice list: two defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "multiple-choice list: three defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "multiple-choice list: identical options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "A"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "multiple-choice list: an option repeated with a default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "multiple-choice list: an option repeated with a stated false",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "multiple-choice list: an option repeated twice",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label",
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "multiple-choice list: a repeated default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field: distinct options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "radio field: one default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "radio field: two defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/selectedByDefault"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field: three defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/selectedByDefault",
+        "/_valueConstraints/literals/2/selectedByDefault"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field: identical options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "A"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field: an option repeated with a default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field: an option repeated with a stated false",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field: an option repeated twice",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label",
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field: a repeated default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/selectedByDefault",
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field that states multipleChoice: distinct options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "radio field that states multipleChoice: one default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "radio field that states multipleChoice: two defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/selectedByDefault"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field that states multipleChoice: three defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/selectedByDefault",
+        "/_valueConstraints/literals/2/selectedByDefault"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field that states multipleChoice: identical options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "A"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field that states multipleChoice: an option repeated with a default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field that states multipleChoice: an option repeated with a stated false",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field that states multipleChoice: an option repeated twice",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label",
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio field that states multipleChoice: a repeated default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/selectedByDefault",
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "checkbox field: distinct options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "checkbox field: one default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "checkbox field: two defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "checkbox field: three defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "checkbox field: identical options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "A"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "checkbox field: an option repeated with a default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "checkbox field: an option repeated with a stated false",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "checkbox field: an option repeated twice",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label",
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "checkbox field: a repeated default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "checkbox field that denies multipleChoice: distinct options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "checkbox field that denies multipleChoice: one default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "checkbox field that denies multipleChoice: two defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "checkbox field that denies multipleChoice: three defaults",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "C",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "checkbox field that denies multipleChoice: identical options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        },
+        {
+          "label": "A"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "checkbox field that denies multipleChoice: an option repeated with a default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "checkbox field that denies multipleChoice: an option repeated with a stated false",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "checkbox field that denies multipleChoice: an option repeated twice",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": false
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/1/label",
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "checkbox field that denies multipleChoice: a repeated default",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "labels: case differs",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "a"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "labels: a trailing space differs",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A "
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "labels: a composed and a decomposed accent differ",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "\u00e9"
+        },
+        {
+          "label": "e\u0301"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "labels: no options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "text field: repeated options",
+      "artifact": "field",
+      "at": "",
+      "inputType": "textfield",
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "A",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "nested in an element: repeated option and two defaults",
+      "artifact": "template",
+      "at": "/properties/Group/properties/One",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "A"
+        }
+      ],
+      "paths": [
+        "/properties/Group/properties/One/_valueConstraints/literals/1/selectedByDefault",
+        "/properties/Group/properties/One/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "nested in an array: repeated option and two defaults",
+      "artifact": "template",
+      "at": "/properties/Many/items",
+      "inputType": "list",
+      "multipleChoice": true,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        },
+        {
+          "label": "A"
+        }
+      ],
+      "paths": [
+        "/properties/Many/items/_valueConstraints/literals/2/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "nested in an array without multipleChoice: two defaults",
+      "artifact": "template",
+      "at": "/properties/Many/items",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "nested in an array without multipleChoice: repeated option",
+      "artifact": "template",
+      "at": "/properties/Many/items",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "A"
+        }
+      ],
+      "paths": [
+        "/properties/Many/items/_valueConstraints/literals/1/label"
+      ],
+      "valid": false
+    },
+    {
+      "id": "nested in an array with multipleChoice false: two defaults",
+      "artifact": "template",
+      "at": "/properties/Many/items",
+      "inputType": "list",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/properties/Many/items/_valueConstraints/literals/1/selectedByDefault"
+      ],
+      "valid": false
+    },
+    {
+      "id": "nested in an element without multipleChoice: two defaults",
+      "artifact": "template",
+      "at": "/properties/Group/properties/One",
+      "inputType": "list",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/properties/Group/properties/One/_valueConstraints/literals/1/selectedByDefault"
+      ],
+      "valid": false
+    },
+    {
+      "id": "nested in an element: distinct options",
+      "artifact": "template",
+      "at": "/properties/Group/properties/One",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    }
+  ]
+}
