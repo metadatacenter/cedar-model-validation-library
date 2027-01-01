@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.metadatacenter.model.validation.report.ValidationReport;
 
 import java.util.List;
@@ -252,18 +253,20 @@ public class TemplateInstanceValidationTest extends BaseValidationTest {
     assertValidationStatus(validationReport, "true");
   }
 
-  @Test
-  public void shouldFailReservedAttributeValueName() throws Exception {
+  @ParameterizedTest
+  @ValueSource(strings = {"@context", "value", "id", "label", "notation", "prefLabel", "language", "datatype",
+      "instanceType", "sourceSystem", "sourceIri", "sourceVersion", "type", "children", "annotations"})
+  public void shouldFailReservedAttributeValueName(String name) throws Exception {
     JsonNode instance = jsonObjectMapper.readTree(
         TestResourcesUtils.getStringContent("instances/attribute-value-instance.jsonld"));
-    ((ArrayNode) instance.get("Additional Information")).removeAll().add("@context");
+    ((ArrayNode) instance.get("Additional Information")).removeAll().add(name);
 
     ValidationReport validationReport = modelValidator.validateTemplateInstance(instance,
         jsonObjectMapper.readTree(attributeValueTemplate));
 
     assertValidationStatus(validationReport, "false");
     assertValidationMessage(validationReport,
-        "Attribute-value name '@context' is reserved for instance metadata", "/Additional Information/@context");
+        "Attribute-value name '" + name + "' is reserved for instance metadata", "/Additional Information/" + name);
   }
 
   @Test

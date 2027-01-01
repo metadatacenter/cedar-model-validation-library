@@ -115,7 +115,7 @@ public class CedarValidator implements ModelValidator {
     collectSchemaPropertyIriErrors(templateNode, "", report);
     collectInherentlyMultipleFieldErrors(templateNode, "", report);
     collectDerivedFromErrors(templateNode, "", report);
-    collectChildKeyErrors(templateNode, ReservedNames.Parent.TEMPLATE, "", report);
+    collectChildKeyErrors(templateNode, true, "", report);
     collectLinkDefaultErrors(templateNode, "", report);
     collectSchemaIdentifierErrors(templateNode, "", true, report);
     collectVersionErrors(templateNode, "", report);
@@ -136,7 +136,7 @@ public class CedarValidator implements ModelValidator {
     collectSchemaPropertyIriErrors(elementNode, "", report);
     collectInherentlyMultipleFieldErrors(elementNode, "", report);
     collectDerivedFromErrors(elementNode, "", report);
-    collectChildKeyErrors(elementNode, ReservedNames.Parent.ELEMENT, "", report);
+    collectChildKeyErrors(elementNode, false, "", report);
     collectLinkDefaultErrors(elementNode, "", report);
     collectSchemaIdentifierErrors(elementNode, "", true, report);
     collectVersionErrors(elementNode, "", report);
@@ -503,7 +503,7 @@ public class CedarValidator implements ModelValidator {
           report.addError(new ErrorItem("Attribute-value names must not be blank", location));
           continue;
         }
-        if (ReservedNames.isReservedName(name)) {
+        if (ReservedNames.isReservedAttributeName(name)) {
           report.addError(new ErrorItem("Attribute-value name '" + name + "' is reserved for instance metadata",
               location));
         } else if (attributeValueGroups.contains(name) || serializingChildren.contains(name)) {
@@ -606,10 +606,9 @@ public class CedarValidator implements ModelValidator {
    * Enforces the names a child may take, which become property names of every instance and so share
    * a namespace with JSON-LD keywords, CEDAR's instance properties and JavaScript object internals.
    * The meta-schema distinguishes exact metadata keys from ordinary names; this semantic check
-   * also rejects reserved child names and blank keys. An attribute-value field's key stays off the YAML
-   * metadata keys of its parent.
+   * also rejects reserved child names and blank keys. {@code root} says whether the container is a template.
    */
-  private void collectChildKeyErrors(JsonNode container, ReservedNames.Parent parent, String path,
+  private void collectChildKeyErrors(JsonNode container, boolean root, String path,
                                      CedarValidationReport report) {
     if (container == null || !container.isObject()) {
       return;
@@ -637,12 +636,9 @@ public class CedarValidator implements ModelValidator {
         report.addError(new ErrorItem("Child keys must not be blank", location));
       } else if (ReservedNames.isReservedName(key)) {
         report.addError(new ErrorItem("Child key '" + key + "' is reserved for instance metadata", location));
-      } else if (attributeValue && ReservedNames.yamlKeys(parent).contains(key)) {
-        report.addError(new ErrorItem("Attribute-value field key '" + key
-            + "' is reserved for the YAML metadata of its parent", location));
       }
       if (isTemplateElement(child)) {
-        collectChildKeyErrors(child, ReservedNames.Parent.ELEMENT, location, report);
+        collectChildKeyErrors(child, false, location, report);
       }
     });
     // A malformed child already has its own diagnostic. Its absence from these sets
@@ -658,7 +654,6 @@ public class CedarValidator implements ModelValidator {
       });
 
     // The meta-schema checks the fixed tuple at the start of required.
-    boolean root = parent == ReservedNames.Parent.TEMPLATE;
     JsonNode required = container.path("required");
     int fixed = root ? 9 : 2;
     Set<String> tail = new HashSet<>();

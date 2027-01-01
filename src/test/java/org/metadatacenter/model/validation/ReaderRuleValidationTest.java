@@ -19,8 +19,7 @@ import java.util.stream.Stream;
  *
  * <p>The validator gates what the server stores, and a reader opens what was stored. Where only the
  * reader held a rule, the server stored artifacts that nothing could open afterwards: a child keyed
- * as a JSON-LD keyword or an object internal, an attribute-value field keyed as YAML metadata of its
- * parent, a link default that is not an IRI, a static field whose version is not one or whose
+ * as a JSON-LD keyword or an object internal, a link default that is not an IRI, a static field whose version is not one or whose
  * identifier or alternative labels are not text, and an attribute-value field whose minimum is above 0. An identifier outside a field's value is an
  * absolute IRI with no space separator, a version has no leading zero and is not 0.0.0, and a child
  * key has a visible character.
@@ -60,28 +59,16 @@ public class ReaderRuleValidationTest extends BaseValidationTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"name", "children", "isBasedOn", "annotations"})
-  public void shouldFailAttributeValueFieldKeyedAsTemplateYamlMetadata(String key) throws Exception {
+  @ValueSource(strings = {"name", "children", "type", "value", "isBasedOn", "annotations"})
+  public void shouldPassAttributeValueFieldKeyedAsAYamlKey(String key) throws Exception {
     JsonNode template = rename(resource("templates/attribute-value-template.json"), "Additional Information", key);
-    ValidationReport report = validator.validateTemplate(template);
-    assertValidationStatus(report, "false");
-    assertValidationMessage(report, "Attribute-value field key '" + key
-        + "' is reserved for the YAML metadata of its parent", "/properties/" + key);
-  }
-
-  @ParameterizedTest
-  @ValueSource(strings = {"name", "children", "annotations"})
-  public void shouldFailAttributeValueFieldKeyedAsElementYamlMetadata(String key) throws Exception {
+    assertValidationStatus(validator.validateTemplate(template), "true");
     JsonNode element = rename(resource("elements/attribute-value-element.json"), "Additional Information", key);
-    ValidationReport report = validator.validateTemplateElement(element);
-    assertValidationStatus(report, "false");
-    assertValidationMessage(report, "Attribute-value field key '" + key
-        + "' is reserved for the YAML metadata of its parent", "/properties/" + key);
+    assertValidationStatus(validator.validateTemplateElement(element), "true");
   }
 
   @Test
   public void shouldPassOrdinaryChildKeyNamedLikeYamlMetadata() throws Exception {
-    // Only an attribute-value field's key may not be one of its parent's metadata keys.
     JsonNode template = rename(resource("templates/attribute-value-template.json"), "Name", "name");
     assertValidationStatus(validator.validateTemplate(template), "true");
   }
