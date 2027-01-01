@@ -1,5 +1,5 @@
 {
-  "contract": "ECMAScript RegExp with no flags, wrapped as ^(?:pattern)$. No trimming or Unicode normalization. Empty/missing instance answers are skipped by callers. Execution limits are operational failures, never a successful match. Both libraries run one matcher: steps is the work it counts, and an answer that needs more than 1,000,000 is a limit on every machine.",
+  "contract": "ECMAScript RegExp with no flags, wrapped as ^(?:pattern)$. The escapes of Unicode mode, a backslash before p{, P{ or u{, are invalid. No trimming or Unicode normalization. Empty/missing instance answers are skipped by callers. Execution limits are operational failures, never a successful match. Both libraries run one matcher: steps is the work it counts, and an answer that needs more than 1,000,000 is a limit on every machine.",
   "cases": [
     {
       "id": "letters",
@@ -117,8 +117,8 @@
       "id": "no-unicode-flag",
       "pattern": "\\p{L}+",
       "value": "é",
-      "expected": "mismatch",
-      "steps": 2
+      "expected": "invalid",
+      "steps": 0
     },
     {
       "id": "invalid-bracket",
@@ -152,15 +152,15 @@
       "id": "property-literal",
       "pattern": "\\p{L}+",
       "value": "p{L}",
-      "expected": "match",
-      "steps": 7
+      "expected": "invalid",
+      "steps": 0
     },
     {
       "id": "property-in-class",
       "pattern": "[\\p{L}]",
       "value": "p",
-      "expected": "match",
-      "steps": 4
+      "expected": "invalid",
+      "steps": 0
     },
     {
       "id": "escaped-property",
@@ -173,15 +173,127 @@
       "id": "nonunicode-codepoint",
       "pattern": "\\u{1F600}",
       "value": "😀",
-      "expected": "mismatch",
-      "steps": 2
+      "expected": "invalid",
+      "steps": 0
     },
     {
       "id": "literal-codepoint",
       "pattern": "\\u{1F600}",
       "value": "u{1F600}",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "property-negated",
+      "pattern": "\\P{L}",
+      "value": "P{L}",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "property-negated-in-class",
+      "pattern": "[\\P{L}]",
+      "value": "P",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "property-in-negated-class",
+      "pattern": "[^\\p{L}]",
+      "value": "x",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "codepoint-in-class",
+      "pattern": "[\\u{1F600}]",
+      "value": "u",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "property-counted",
+      "pattern": "\\p{2}",
+      "value": "pp",
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "property-unfinished",
+      "pattern": "\\p{",
+      "value": null,
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "property-pattern-alone",
+      "pattern": "\\p{L}",
+      "value": null,
+      "expected": "invalid",
+      "steps": 0
+    },
+    {
+      "id": "property-letter-alone",
+      "pattern": "\\p",
+      "value": "p",
       "expected": "match",
-      "steps": 11
+      "steps": 4
+    },
+    {
+      "id": "property-letter-pair",
+      "pattern": "\\pL",
+      "value": "pL",
+      "expected": "match",
+      "steps": 5
+    },
+    {
+      "id": "property-escaped-braces",
+      "pattern": "\\p\\{L\\}",
+      "value": "p{L}",
+      "expected": "match",
+      "steps": 7
+    },
+    {
+      "id": "property-unescaped",
+      "pattern": "p{L}",
+      "value": "p{L}",
+      "expected": "match",
+      "steps": 7
+    },
+    {
+      "id": "codepoint-letter-alone",
+      "pattern": "\\u",
+      "value": "u",
+      "expected": "match",
+      "steps": 4
+    },
+    {
+      "id": "codepoint-four-digits",
+      "pattern": "\\u0041",
+      "value": "A",
+      "expected": "match",
+      "steps": 4
+    },
+    {
+      "id": "escaped-codepoint",
+      "pattern": "\\\\u{2}",
+      "value": "\\uu",
+      "expected": "match",
+      "steps": 5
+    },
+    {
+      "id": "escaped-property-in-class",
+      "pattern": "[\\\\p{L}]+",
+      "value": "\\p{L}",
+      "expected": "match",
+      "steps": 4
+    },
+    {
+      "id": "property-after-escaped-backslash",
+      "pattern": "\\\\\\p{L}",
+      "value": "\\p{L}",
+      "expected": "invalid",
+      "steps": 0
     },
     {
       "id": "backtracking-within-work-limit",

@@ -17,8 +17,10 @@ import java.util.Objects;
  * including the answer that a pattern takes too much work. {@code java.util.regex} reads a different language
  * and counts no steps.
  * <p>
- * It departs from a browser in two ways. A group's name uses ASCII letters, digits, {@code $} and {@code _} alone,
- * and is used once. The inline flags of recent browsers, such as {@code (?i:a)}, are not read.
+ * It departs from a browser in three ways. A group's name uses ASCII letters, digits, {@code $} and {@code _} alone,
+ * and is used once. The inline flags of recent browsers, such as {@code (?i:a)}, are not read. The escapes of Unicode
+ * mode, a backslash before <code>p{</code>, <code>P{</code> or <code>u{</code>, are invalid, where a browser without
+ * that mode reads them as their own characters.
  */
 final class PatternMatcher {
   /** The answer to a pattern, or to a pattern and a value. LIMIT means it needed more work than is allowed. */
@@ -306,6 +308,8 @@ final class PatternMatcher {
     private CharacterSet escapedSet(boolean inClass) {
       int character = charAt(at++);
       if (character < 0 || (character == 'k' && named)) throw new Invalid();
+      // Only Unicode mode reads an escape such as \p{L}. Without it the escape would match its own letters and braces.
+      if ((character == 'p' || character == 'P' || character == 'u') && charAt(at) == '{') throw new Invalid();
       return switch (character) {
         case 'd' -> CharacterSet.DIGIT;
         case 'D' -> CharacterSet.DIGIT.complement();
