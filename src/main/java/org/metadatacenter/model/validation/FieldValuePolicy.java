@@ -78,7 +78,8 @@ public final class FieldValuePolicy {
     }
     FieldRegexValidation.validateValue(value, field, path, out);
     if (isIriField(field)) {
-      if (!IdentifierPolicy.isStandalone(value)) {
+      boolean ok = defaultValue ? IdentifierPolicy.isStandalone(value) : IdentifierPolicy.isStandaloneReference(value);
+      if (!ok) {
         add(out, "iriMalformed", STRUCTURAL, path, "An IRI value " + IdentifierPolicy.standaloneRequirement(value) + ".");
       }
     }

@@ -42,6 +42,19 @@ public final class IdentifierPolicy {
     return value != null && isValid(value) && STANDALONE.matcher(value).find();
   }
 
+  /**
+   * Whether a field-value IRI is a standalone absolute RFC 3987 IRI, preserving valid Unicode space
+   * separators that {@link IriReference} allows while refusing relative references and prefixed names.
+   */
+  public static boolean isStandaloneReference(@Nullable String value) {
+    if (value == null || value.isEmpty() || !STANDALONE.matcher(value).find()) return false;
+    try {
+      return IriReference.toUri(value).isAbsolute();
+    } catch (URISyntaxException e) {
+      return false;
+    }
+  }
+
   /** What is wrong with a value that {@link #isStandalone} refuses, to follow the name of its position. */
   public static String standaloneRequirement(String value) {
     return isValid(value) ? "must be an IRI written in full, not a prefixed name such as schema:name"
