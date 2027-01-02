@@ -300,6 +300,24 @@ class ValueConstraintValidatorTest {
     assertTrue(findingCodes(interReport).contains("templateConstraint"));
   }
 
+  /** A term and a branch's root are IRIs written in full, in an operand as in an entry of its own. */
+  @Test
+  void rejectsPrefixedNamesForTermsAndBranchRoots() throws Exception {
+    for (String iri : new String[] {"http://purl.obolibrary.org/obo/CL_0000540", "urn:example:cell", "CL:0000540"}) {
+      boolean full = !iri.equals("CL:0000540");
+      ObjectNode definition = validBranchDefinition();
+      ArrayNode values = (ArrayNode) definition.path("_valueConstraints").path("values");
+      ((ObjectNode) values.get(0)).put("termBaseIri", iri);
+      assertEquals(full, validator.validateValueConstraint(definition).canSave(), iri);
+
+      ObjectNode term = validBranchDefinition();
+      ((ArrayNode) term.path("_valueConstraints").path("values")).addObject().put("type", "class")
+          .put("sourceSystem", "bioportal").put("sourceAcronym", "CL").put("termIri", iri)
+          .put("termType", "class").put("termLabel", "neuron");
+      assertEquals(full, validator.validateValueConstraint(term).canSave(), iri);
+    }
+  }
+
   @Test
   void acceptsWellFormedIntersectionReferenceAndExclude() throws Exception {
     ObjectNode composed = validBranchDefinition();

@@ -400,7 +400,7 @@ final class ValueConstraintValidation {
                                                      CedarValidationReport report) {
     switch (opType) {
       case "branch" -> {
-        requireAbsoluteIri(item.get("termBaseIri"), itemPath + "/termBaseIri", "termBaseIri", report);
+        requireStandaloneIri(item.get("termBaseIri"), itemPath + "/termBaseIri", "termBaseIri", report);
         requireAbsoluteIri(item.get("sourceIri"), itemPath + "/sourceIri", "sourceIri", report);
         JsonNode depth = item.get("termMaxDepth");
         if (depth != null && (!depth.isIntegralNumber() || !depth.canConvertToInt() || depth.intValue() < 0)) {
@@ -410,7 +410,7 @@ final class ValueConstraintValidation {
         validateBranchOperator(item, itemPath, report);
       }
       case "class" -> {
-        requireAbsoluteIri(item.get("termIri"), itemPath + "/termIri", "termIri", report);
+        requireStandaloneIri(item.get("termIri"), itemPath + "/termIri", "termIri", report);
         requireAbsoluteIri(item.get("sourceIri"), itemPath + "/sourceIri", "sourceIri", report);
       }
       case "ontology" -> {
@@ -695,6 +695,14 @@ final class ValueConstraintValidation {
     if (value != null && value.isTextual() && !CedarValidator.isIdentifierIri(value.asText())) {
       report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, location,
           what + " must be an absolute IRI."));
+    }
+  }
+
+  private static void requireStandaloneIri(@Nullable JsonNode value, String location, String what,
+                                           CedarValidationReport report) {
+    if (value != null && value.isTextual() && !IdentifierPolicy.isStandalone(value.asText())) {
+      report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, location,
+          what + " " + IdentifierPolicy.standaloneRequirement(value.asText()) + "."));
     }
   }
 

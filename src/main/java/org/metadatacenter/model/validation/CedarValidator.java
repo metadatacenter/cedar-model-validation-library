@@ -543,6 +543,12 @@ public class CedarValidator implements ModelValidator {
         String type = TERM_TYPES.get(key);
         if (type != null && (value.size() != 1 || !type.equals(value.path("@type").textValue())))
           report.addError(new ErrorItem("Expected exactly @type " + type, path + "/@context/" + escapePointer(key)));
+        // A named attribute or a populated answer without an absolute IRI is reported with its value.
+        boolean judgedWithValue = firstGroupForName.containsKey(key)
+            || serializingChildren.contains(key) && instanceNode.has(key) && populated(instanceNode.get(key));
+        if (value.isTextual() && !"@language".equals(key) && !ANNOTATIONS.equals(key)
+            && (isIdentifierIri(value.asText()) || !judgedWithValue))
+          requireStandalone(value, location, "A property IRI", report);
       });
       for (String prefixed : List.of("rdfs:label", "skos:notation")) {
         String prefix = prefixed.substring(0, prefixed.indexOf(':'));
@@ -684,6 +690,9 @@ public class CedarValidator implements ModelValidator {
     JsonNode arms = properties.path("@type").path("oneOf");
     if (!arms.path(0).path("enum").equals(arms.path(1).path("items").path("enum")))
       report.addError(new ErrorItem("Both forms of @type must allow the same types", path + "/properties/@type"));
+    for (JsonNode type : arms.path(0).path("enum")) {
+      requireStandalone(type, path + "/properties/@type/oneOf/0/enum", "An instance's class", report);
+    }
   }
 
   private static Set<String> names(JsonNode list) {
@@ -851,7 +860,7 @@ public class CedarValidator implements ModelValidator {
   }
 
   /**
-   * Each class on an instance, occurrence or resource answer must be an absolute IRI, even if
+   * Each class on an instance, occurrence or resource answer must be a standalone IRI, even if
    * the answer has no @id yet. Literal datatypes are checked against the field separately.
    */
   private static void collectInstanceTypeErrors(JsonNode node, String path, CedarValidationReport report) {
@@ -868,14 +877,11 @@ public class CedarValidator implements ModelValidator {
       return;
     }
     JsonNode types = node.has("@value") && !node.has("@id") ? null : node.get(JSON_LD_TYPE);
-    if (types != null && types.isTextual() && !isIdentifierIri(types.asText())) {
-      report.addError(new ErrorItem("@type must be an absolute IRI", path + "/" + JSON_LD_TYPE));
+    if (types != null && types.isTextual()) {
+      requireStandalone(types, path + "/" + JSON_LD_TYPE, "@type", report);
     } else if (types != null && types.isArray()) {
       for (int index = 0; index < types.size(); index++) {
-        JsonNode type = types.get(index);
-        if (type.isTextual() && !isIdentifierIri(type.asText())) {
-          report.addError(new ErrorItem("@type must be an absolute IRI", path + "/" + JSON_LD_TYPE + "/" + index));
-        }
+        requireStandalone(types.get(index), path + "/" + JSON_LD_TYPE + "/" + index, "@type", report);
       }
     }
     node.fields().forEachRemaining(entry -> {
@@ -906,11 +912,8 @@ public class CedarValidator implements ModelValidator {
       JsonNode mapping = contextProperties.path(key).path("enum");
       if (mapping.isArray() && !mapping.isEmpty()) {
         for (JsonNode iri : mapping) {
-          if (iri.isTextual() && !isIdentifierIri(iri.asText())) {
-            report.addError(new ErrorItem("Property IRI for child '" + key
-                + "' must be an absolute IRI", path + "/properties/@context/properties/"
-                + escapePointer(key) + "/enum"));
-          }
+          requireStandalone(iri, path + "/properties/@context/properties/" + escapePointer(key) + "/enum",
+              "Property IRI for child '" + key + "'", report);
         }
       } else if (requiresPropertyIri) {
         report.addError(new ErrorItem("Child '" + key + "' requires a property IRI",
@@ -1052,18 +1055,21 @@ public class CedarValidator implements ModelValidator {
     for (String group : new String[] {"ontologies", "classes", "branches"}) {
       JsonNode entries = constraints.path(group);
       for (int index = 0; index < entries.size(); index++) {
-        requireIdentifier(entries.get(index).get("uri"), constraintsPath + "/" + group + "/" + index + "/uri",
-            "A " + group + " constraint's uri", report);
+        String location = constraintsPath + "/" + group + "/" + index + "/uri";
+        String what = "A " + group + " constraint's uri";
+        // An ontology's uri is the address of a service. The others are terms.
+        if (group.equals("ontologies")) requireIdentifier(entries.get(index).get("uri"), location, what, report);
+        else requireStandalone(entries.get(index).get("uri"), location, what, report);
       }
     }
     JsonNode actions = constraints.path("actions");
     for (int index = 0; index < actions.size(); index++) {
-      requireIdentifier(actions.get(index).get("termUri"), constraintsPath + "/actions/" + index + "/termUri",
+      requireStandalone(actions.get(index).get("termUri"), constraintsPath + "/actions/" + index + "/termUri",
           "An action's termUri", report);
     }
     JsonNode defaultValue = constraints.path("defaultValue");
     if (defaultValue.isObject()) {
-      requireIdentifier(defaultValue.get("termUri"), constraintsPath + "/defaultValue/termUri",
+      requireStandalone(defaultValue.get("termUri"), constraintsPath + "/defaultValue/termUri",
           "A default value's termUri", report);
     }
     JsonNode properties = node.get(JSON_SCHEMA_PROPERTIES);
@@ -1101,6 +1107,12 @@ public class CedarValidator implements ModelValidator {
   private static void requireIdentifier(JsonNode value, String location, String what, CedarValidationReport report) {
     if (value != null && value.isTextual() && !isIdentifierIri(value.asText())) {
       report.addError(new ErrorItem(what + " must be an absolute IRI", location));
+    }
+  }
+
+  private static void requireStandalone(JsonNode value, String location, String what, CedarValidationReport report) {
+    if (value != null && value.isTextual() && !IdentifierPolicy.isStandalone(value.asText())) {
+      report.addError(new ErrorItem(what + " " + IdentifierPolicy.standaloneRequirement(value.asText()), location));
     }
   }
 
