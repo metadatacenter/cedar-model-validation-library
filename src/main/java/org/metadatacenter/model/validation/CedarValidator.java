@@ -560,6 +560,8 @@ public class CedarValidator implements ModelValidator {
       for (String name : firstGroupForName.keySet()) {
         if (!instanceNode.has(name))
           report.addError(new ErrorItem("An attribute name requires a sibling value", path + "/" + escapePointer(name)));
+        else if (instanceNode.path(name).has("@id"))
+          report.addError(new ErrorItem("An attribute takes a value, not an IRI", path + "/" + escapePointer(name)));
         else if (instanceNode.path(name).has("@type"))
           requireIdentifier(instanceNode.path(name).get("@type"), path + "/" + escapePointer(name) + "/@type",
               "An attribute datatype", report);
@@ -642,6 +644,8 @@ public class CedarValidator implements ModelValidator {
         report.addError(new ErrorItem("Child keys must not be blank", location));
       } else if (ReservedNames.isReservedName(key)) {
         report.addError(new ErrorItem("Child key '" + key + "' is reserved for instance metadata", location));
+      } else if (key.startsWith("$") || key.contains(".")) {
+        report.addError(new ErrorItem("Child key '" + key + "' must not begin with '$' or contain a period", location));
       }
       if (isTemplateElement(child)) {
         collectChildKeyErrors(child, false, location, report);
@@ -880,8 +884,13 @@ public class CedarValidator implements ModelValidator {
     if (types != null && types.isTextual()) {
       requireStandalone(types, path + "/" + JSON_LD_TYPE, "@type", report);
     } else if (types != null && types.isArray()) {
+      Set<String> classes = new HashSet<>();
       for (int index = 0; index < types.size(); index++) {
-        requireStandalone(types.get(index), path + "/" + JSON_LD_TYPE + "/" + index, "@type", report);
+        String location = path + "/" + JSON_LD_TYPE + "/" + index;
+        requireStandalone(types.get(index), location, "@type", report);
+        if (types.get(index).isTextual() && !classes.add(types.get(index).textValue()))
+          report.addError(new ErrorItem("@type states the class " + types.get(index).textValue() + " more than once",
+              location));
       }
     }
     node.fields().forEachRemaining(entry -> {
@@ -1060,6 +1069,10 @@ public class CedarValidator implements ModelValidator {
         // An ontology's uri is the address of a service. The others are terms.
         if (group.equals("ontologies")) requireIdentifier(entries.get(index).get("uri"), location, what, report);
         else requireStandalone(entries.get(index).get("uri"), location, what, report);
+        JsonNode exclusions = entries.get(index).path("exclusions");
+        for (int i = 0; i < exclusions.size(); i++)
+          requireStandalone(exclusions.get(i), constraintsPath + "/" + group + "/" + index + "/exclusions/" + i,
+              "An excluded term", report);
       }
     }
     JsonNode actions = constraints.path("actions");

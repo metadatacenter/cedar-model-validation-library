@@ -112,7 +112,7 @@ final class FieldValueValidation {
           report.addFinding(new ValidationFinding("booleanType", STRUCTURAL, path + "/@value",
               "Expected a native Boolean or null."));
         if (!FieldValuePolicy.isBooleanDatatype(instance.path("@type").asText()))
-          report.addFinding(new ValidationFinding("valueType", STRUCTURAL, path + "/@type", "Expected xsd:boolean."));
+          report.addFinding(new ValidationFinding("valueType", STRUCTURAL, path + "/@type", "A Boolean answer states the datatype xsd:boolean."));
         if (instance.has("@language"))
           report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path, "Boolean literals cannot have a language."));
       }

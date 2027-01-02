@@ -17,7 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ChoiceOptionsTest {
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final Set<String> MESSAGES =
-      Set.of("Option labels must be unique.", "A single-choice field can select only one option.");
+      Set.of("Option labels must be unique.", "A single-choice field can select only one option.",
+          "The default of a single-choice field must be its selected option.");
 
   @TestFactory Stream<DynamicTest> normativeCases() throws Exception {
     try (var input = getClass().getResourceAsStream("/concordance/choice-options.json")) {
@@ -30,8 +31,10 @@ class ChoiceOptionsTest {
             ((ObjectNode) field.get("_ui")).set("inputType", row.get("inputType"));
             ObjectNode rules = (ObjectNode) field.get("_valueConstraints");
             rules.set("literals", row.get("literals"));
-            rules.remove("multipleChoice");
-            if (row.has("multipleChoice")) rules.set("multipleChoice", row.get("multipleChoice"));
+            for (String key : List.of("multipleChoice", "defaultValue")) {
+              rules.remove(key);
+              if (row.has(key)) rules.set(key, row.get(key));
+            }
             var validator = new CedarValidator();
             var report = kind.equals("template") ? validator.validateTemplate(artifact)
                 : validator.validateTemplateField(artifact);

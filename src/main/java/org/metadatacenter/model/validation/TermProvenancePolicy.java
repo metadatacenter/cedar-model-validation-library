@@ -24,8 +24,8 @@ import java.util.Map;
  * three.
  *
  * <p>{@link #collectErrors} adds what a field's schema cannot say: the keys describe a term, so they
- * belong only on a value that holds one, and a version is identified by an id that is not blank, as
- * every reader of a version triple requires.
+ * belong only on a value that holds one, a system is the token {@link VocabularySystem} describes, and a
+ * version is identified by an id that is not blank, as every reader of a version triple requires.
  */
 public final class TermProvenancePolicy {
   private TermProvenancePolicy() {}
@@ -116,7 +116,8 @@ public final class TermProvenancePolicy {
 
   /**
    * The provenance rules a field schema cannot state, at every IRI-valued field value of {@code instance}:
-   * provenance only beside an {@code @id}, and a version id that is not blank. Shapes are the schema's.
+   * provenance only beside an {@code @id}, a system that is a token, and a version id that is not blank.
+   * Shapes are the schema's.
    */
   public static void collectErrors(@Nullable JsonNode instance, @Nullable JsonNode schema, String path,
                                    CedarValidationReport report) {
@@ -150,6 +151,10 @@ public final class TermProvenancePolicy {
         report.addError(new ErrorItem("Vocabulary provenance is allowed only on a value that holds an @id",
             path + "/" + key));
       }
+    }
+    JsonNode system = value.path(SOURCE_SYSTEM);
+    if (system.isTextual() && !system.textValue().isEmpty() && !VocabularySystem.isValid(system.textValue())) {
+      report.addError(new ErrorItem(VocabularySystem.MESSAGE, path + "/" + SOURCE_SYSTEM));
     }
     JsonNode versionId = value.path(VERSION).path(VERSION_ID);
     if (versionId.isTextual() && !versionId.asText().isEmpty() && TextPolicy.isBlank(versionId.asText())) {

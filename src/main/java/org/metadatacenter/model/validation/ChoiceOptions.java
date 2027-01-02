@@ -10,14 +10,15 @@ import static org.metadatacenter.model.validation.ValidationFinding.Category.STR
 
 /**
  * The options of a choice field. Each label identifies one option, so no two are the same. A radio field and a
- * single-choice list hold one answer, so at most one option is a default. A list that does not state
- * {@code multipleChoice} is multiple-choice when its parent declares it as an array, as the JSON reader takes it. The
- * meta-schemas refuse two identical options with {@code uniqueItems}, which cannot compare labels alone or count
- * defaults.
+ * single-choice list hold one answer, so at most one option is a default, and a {@code defaultValue} beside it is the
+ * same option. A list that does not state {@code multipleChoice} is multiple-choice when its parent declares it as an
+ * array, as the JSON reader takes it. The meta-schemas refuse two identical options with {@code uniqueItems}, which
+ * cannot compare labels alone or count defaults.
  */
 final class ChoiceOptions {
   private ChoiceOptions() {}
 
+  static final String CONFLICT = "The default of a single-choice field must be its selected option.";
   private static final Set<String> INPUT_TYPES = Set.of("radio", "checkbox", "list");
 
   static void validate(JsonNode field, boolean repeats, String path, CedarValidationReport report) {
@@ -27,6 +28,8 @@ final class ChoiceOptions {
     JsonNode multipleChoice = field.path("_valueConstraints").path("multipleChoice");
     boolean single = input.equals("radio")
         || input.equals("list") && !(multipleChoice.isMissingNode() ? repeats : multipleChoice.booleanValue());
+    JsonNode defaultValue = field.path("_valueConstraints").path("defaultValue");
+    String fallback = single && defaultValue.isTextual() ? defaultValue.textValue() : "";
     Set<String> labels = new HashSet<>();
     boolean selected = false;
     for (int i = 0; i < options.size(); i++) {
@@ -39,6 +42,9 @@ final class ChoiceOptions {
       if (selected)
         report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, optionPath + "/selectedByDefault",
             "A single-choice field can select only one option."));
+      else if (!fallback.isEmpty() && !fallback.equals(label.textValue()))
+        report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL,
+            path + "/_valueConstraints/defaultValue", CONFLICT));
       selected = true;
     }
   }

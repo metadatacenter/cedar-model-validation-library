@@ -103,11 +103,13 @@ class StandaloneIriValidationTest {
         .put("label", "Name").put("source", "SCHEMA");
     constraints.putArray("branches").addObject().put("uri", "schema:Thing").put("source", "SCHEMA").put("acronym", "SCHEMA")
         .put("name", "Thing").put("maxDepth", 0);
-    constraints.putArray("ontologies").addObject().put("uri", "schema:service").put("acronym", "SCHEMA").put("name", "Schema");
+    constraints.putArray("ontologies").addObject().put("uri", "schema:service").put("acronym", "SCHEMA").put("name", "Schema")
+        .putArray("exclusions").add("https://schema.org/name").add("schema:excluded");
     constraints.putArray("actions").addObject().put("termUri", "schema:term").put("source", "SCHEMA").put("type", "OntologyClass")
         .put("action", "delete").put("sourceUri", "schema:service");
     constraints.putObject("defaultValue").put("termUri", "schema:default").put("rdfs:label", "Default");
     assertEquals(Set.of("/_valueConstraints/classes/0/uri", "/_valueConstraints/branches/0/uri",
+        "/_valueConstraints/ontologies/0/exclusions/1",
         "/_valueConstraints/actions/0/termUri", "/_valueConstraints/defaultValue/termUri"),
         prefixed(validator.validateTemplateField(field)));
   }

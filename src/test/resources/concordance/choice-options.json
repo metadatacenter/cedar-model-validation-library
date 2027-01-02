@@ -1,6 +1,6 @@
 {
   "contractVersion": 1,
-  "contract": "Each case gives the field at a JSON Pointer of the named artifact an input type, options and, where stated, multipleChoice, which is otherwise left out. paths lists each option label that repeats an earlier one of its field and each default after the first of a single-choice field, which is a radio field, a list that states multipleChoice as false, or a list outside an array that does not state it. valid is the verdict on the whole artifact.",
+  "contract": "Each case gives the field at a JSON Pointer of the named artifact an input type, options and, where stated, multipleChoice and defaultValue, which are otherwise left out. paths lists each option label that repeats an earlier one of its field, the defaultValue of a single-choice field that differs from its selected option, and each selected option after the first of a single-choice field, which is a radio field, a list that states multipleChoice as false, or a list outside an array that does not state it. valid is the verdict on the whole artifact.",
   "artifacts": {
     "field": {
       "@id": "https://repo.metadatacenter.org/template-fields/00000000-0000-4000-8000-000000000001",
@@ -2219,10 +2219,10 @@
       "multipleChoice": false,
       "literals": [
         {
-          "label": "\u00e9"
+          "label": "é"
         },
         {
-          "label": "e\u0301"
+          "label": "é"
         }
       ],
       "paths": [],
@@ -2399,6 +2399,240 @@
       ],
       "paths": [],
       "valid": true
+    },
+    {
+      "id": "single-choice list: default is the selected option",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "defaultValue": "B",
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "single-choice list: default differs from the selected option",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "defaultValue": "A",
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/defaultValue"
+      ],
+      "valid": false
+    },
+    {
+      "id": "single-choice list: default and no selected option",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "defaultValue": "A",
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "single-choice list: empty default beside a selected option",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": false,
+      "defaultValue": "",
+      "literals": [
+        {
+          "label": "A"
+        },
+        {
+          "label": "B",
+          "selectedByDefault": true
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "radio: default is the selected option",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "defaultValue": "A",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "radio: default differs from the selected option",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "multipleChoice": false,
+      "defaultValue": "B",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/defaultValue"
+      ],
+      "valid": false
+    },
+    {
+      "id": "radio without multipleChoice: default differs from the selected option",
+      "artifact": "field",
+      "at": "",
+      "inputType": "radio",
+      "defaultValue": "B",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [
+        "/_valueConstraints/defaultValue"
+      ],
+      "valid": false
+    },
+    {
+      "id": "checkbox: default differs from the selected option",
+      "artifact": "field",
+      "at": "",
+      "inputType": "checkbox",
+      "multipleChoice": true,
+      "defaultValue": "B",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "multiple-choice list: default differs from the selected option",
+      "artifact": "field",
+      "at": "",
+      "inputType": "list",
+      "multipleChoice": true,
+      "defaultValue": "B",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "nested in an array with multipleChoice false: default differs from the selected option",
+      "artifact": "template",
+      "at": "/properties/Many/items",
+      "inputType": "list",
+      "multipleChoice": false,
+      "defaultValue": "B",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [
+        "/properties/Many/items/_valueConstraints/defaultValue"
+      ],
+      "valid": false
+    },
+    {
+      "id": "nested in an array without multipleChoice: default differs from the selected option",
+      "artifact": "template",
+      "at": "/properties/Many/items",
+      "inputType": "list",
+      "defaultValue": "B",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [],
+      "valid": true
+    },
+    {
+      "id": "nested in an element without multipleChoice: default differs from the selected option",
+      "artifact": "template",
+      "at": "/properties/Group/properties/One",
+      "inputType": "list",
+      "defaultValue": "B",
+      "literals": [
+        {
+          "label": "A",
+          "selectedByDefault": true
+        },
+        {
+          "label": "B"
+        }
+      ],
+      "paths": [
+        "/properties/Group/properties/One/_valueConstraints/defaultValue"
+      ],
+      "valid": false
     }
   ]
 }

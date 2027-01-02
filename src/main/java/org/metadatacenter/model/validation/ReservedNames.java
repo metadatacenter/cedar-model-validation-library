@@ -29,7 +29,7 @@ public final class ReservedNames {
   public static final Set<String> OBJECT_INTERNALS = Set.of("__proto__", "constructor", "prototype");
 
   /** The keys an answer or an element occurrence can have under {@code children} in an instance's YAML. */
-  public static final Set<String> CHILD_INSTANCE_YAML_KEYS = Set.of("value", "id", "label", "notation", "prefLabel",
+  public static final Set<String> CHILD_INSTANCE_YAML_KEYS = Set.of("value", "id", "label", "notation",
       "language", "datatype", "instanceType", "vocabulary", "type", "children", "annotations");
 
   private ReservedNames() {}

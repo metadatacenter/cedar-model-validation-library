@@ -9,6 +9,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.metadatacenter.model.validation.report.ValidationReport;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -152,6 +154,19 @@ class TermProvenanceValidationTest {
     assertFalse(published.canSave(), change + " " + published);
     ValidationReport declaring = validate(instance(value), declaringTemplate());
     assertFalse(declaring.canSave(), change + " " + declaring);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"BioPortal", " ", "bio portal", "1portal", "-bioportal", "bioportal "})
+  void aSystemIsTheTokenADefinitionUses(String system) throws Exception {
+    ObjectNode value = term();
+    value.put("sourceSystem", system);
+    for (ObjectNode template : List.of(template("fields/controlled-text-field.json", false), declaringTemplate())) {
+      ValidationReport report = validate(instance(value), template);
+      assertFalse(report.canSave(), report.toString());
+      assertTrue(report.getErrors().stream().anyMatch(error -> error.getMessage().equals(VocabularySystem.MESSAGE)
+          && ("/" + FIELD + "/sourceSystem").equals(error.getLocation())), report.toString());
+    }
   }
 
   @Test void provenanceNeedsATerm() throws Exception {
