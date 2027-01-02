@@ -8,7 +8,7 @@ Also provides command line Java- and Python-based validators
 
 ## Validation Library
 
-The library provides an interface <tt>org.metadatacenter.model.validation.ModelValidator</tt> that contains
+The library provides an interface `org.metadatacenter.model.validation.ModelValidator` that contains
 methods to validate CEDAR artifacts, such as, templates, elements, fields, and template instances. 
 
 ### CEDAR URI and IRI compatibility
@@ -74,13 +74,13 @@ from `scripts`:
     cd scripts
     ./generate-meta-schemas.sh
 
-It rewrites the six meta-schemas in place and formats them with `jq`. Regenerating from unchanged
+It rewrites all seven meta-schemas in place and formats them with `jq`. Regenerating from unchanged
 fragments reproduces the committed meta-schemas exactly, so after a fragment change
 `git diff src/main/resources` shows how each meta-schema changes.
 
 ### Command Line Validation in Java
 
-Below are some command-line examples validate templates, elements, fields, and instances.
+Below are command-line examples that validate templates, elements, fields, and instances.
 
     mvn exec:java@validate-template -Dexec.args="./src/test/resources/templates/empty-template.json"
     mvn exec:java@validate-template -Dexec.args="./src/test/resources/templates/single-field-template.json"
@@ -117,6 +117,14 @@ meta-schemas cannot express, so it can refuse an artifact that a script accepts.
     ./validate-field.sh ../src/test/resources/fields/text-field.json
     ./validate-field.sh ../src/test/resources/fields/constrained-text-field.json
     
+## Development
+
+Requires Java 21. From a configured CEDAR workspace, build with `cedarcli build libraries` (or
+`cedarcli build java`), or run `./mvnw verify` directly after installing `cedar-parent`.
+
+Setup, build, test, and dependency instructions are maintained in the
+[CEDAR backend runbook](https://github.com/metadatacenter/cedar-development/blob/develop/ops/BACKEND-RUNBOOK.md).
+
 ## Questions
 
 If you have questions about this repository, please subscribe to the [CEDAR Developer Support
