@@ -128,4 +128,45 @@ class YamlLockdownValidationTest {
         """);
     assertEquals("false", validator.validateValueConstraint(vc).getValidationStatus());
   }
+
+  @Test
+  void validatesFieldLevelAnswerTypes() throws Exception {
+    JsonNode typeRestriction = MAPPER.readTree("""
+        {
+          "oneOf": [
+            { "type": "string", "format": "uri", "enum": ["https://schema.org/Person", "https://schema.org/Organization"] },
+            { "type": "array", "minItems": 1, "items": { "type": "string", "format": "uri", "enum": ["https://schema.org/Person", "https://schema.org/Organization"] }, "uniqueItems": true }
+          ]
+        }
+        """);
+
+    ObjectNode text = resource("fields/constrained-text-field.json");
+    ((ObjectNode) text.get("properties")).set("@type", typeRestriction.deepCopy());
+    assertEquals("true", validator.validateTemplateField(text).getValidationStatus());
+
+    // Numeric field cannot restrict answer @type
+    ObjectNode numeric = resource("fields/numeric-field.json");
+    ((ObjectNode) numeric.get("properties")).set("@type", typeRestriction.deepCopy());
+    assertEquals("false", validator.validateTemplateField(numeric).getValidationStatus());
+
+    // Mismatched oneOf enums refused
+    ObjectNode mismatched = resource("fields/constrained-text-field.json");
+    ObjectNode badArms = (ObjectNode) typeRestriction.deepCopy();
+    ((com.fasterxml.jackson.databind.node.ArrayNode) badArms.at("/oneOf/1/items/enum")).remove(1);
+    ((ObjectNode) mismatched.get("properties")).set("@type", badArms);
+    assertEquals("false", validator.validateTemplateField(mismatched).getValidationStatus());
+
+    // CURIE in field-level answer @type refused
+    ObjectNode curie = resource("fields/constrained-text-field.json");
+    JsonNode curieRestriction = MAPPER.readTree("""
+        {
+          "oneOf": [
+            { "type": "string", "format": "uri", "enum": ["schema:Person"] },
+            { "type": "array", "minItems": 1, "items": { "type": "string", "format": "uri", "enum": ["schema:Person"] }, "uniqueItems": true }
+          ]
+        }
+        """);
+    ((ObjectNode) curie.get("properties")).set("@type", curieRestriction);
+    assertEquals("false", validator.validateTemplateField(curie).getValidationStatus());
+  }
 }

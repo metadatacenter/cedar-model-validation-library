@@ -85,6 +85,10 @@ public class CedarValidator implements ModelValidator {
   private static final Set<String> NON_SERIALIZING_INPUT_TYPES = Set.of(
       "page-break", "section-break", "richtext", "image", "youtube", "attribute-value");
 
+  private static final Set<String> NO_INSTANCE_TYPE_INPUT_TYPES = Set.of(
+      "numeric", "temporal", "duration", "boolean",
+      "page-break", "section-break", "richtext", "image", "youtube", "attribute-value");
+
   private static final Map<String, String> TERM_TYPES = Map.of(
       "schema:isBasedOn", "@id", "pav:derivedFrom", "@id", "pav:createdBy", "@id", "oslc:modifiedBy", "@id",
       "pav:createdOn", "xsd:dateTime", "pav:lastUpdatedOn", "xsd:dateTime", "schema:name", "xsd:string",
@@ -117,6 +121,7 @@ public class CedarValidator implements ModelValidator {
     collectDerivedFromErrors(templateNode, "", report);
     collectChildKeyErrors(templateNode, true, "", report);
     collectLinkDefaultErrors(templateNode, "", report);
+    collectFieldInstanceTypeErrors(templateNode, "", report);
     collectSchemaIdentifierErrors(templateNode, "", true, report);
     collectVersionErrors(templateNode, "", report);
     FieldValueValidation.validateSchema(templateNode, "", report);
@@ -138,6 +143,7 @@ public class CedarValidator implements ModelValidator {
     collectDerivedFromErrors(elementNode, "", report);
     collectChildKeyErrors(elementNode, false, "", report);
     collectLinkDefaultErrors(elementNode, "", report);
+    collectFieldInstanceTypeErrors(elementNode, "", report);
     collectSchemaIdentifierErrors(elementNode, "", true, report);
     collectVersionErrors(elementNode, "", report);
     FieldValueValidation.validateSchema(elementNode, "", report);
@@ -157,6 +163,7 @@ public class CedarValidator implements ModelValidator {
     collectDerivedFromErrors(fieldNode, "", report);
     collectAttributeValueMinimumError(fieldNode, "", report);
     collectLinkDefaultErrors(fieldNode, "", report);
+    collectFieldInstanceTypeErrors(fieldNode, "", report);
     collectSchemaIdentifierErrors(fieldNode, "", true, report);
     collectVersionErrors(fieldNode, "", report);
     FieldValueValidation.validateSchema(fieldNode, "", report);
@@ -737,6 +744,54 @@ public class CedarValidator implements ModelValidator {
       JsonNode child = childDefinition(entry.getValue());
       if (child != null && child.path(CedarModelVocabulary.UI).isObject()) {
         collectLinkDefaultErrors(entry.getValue(), path + "/properties/" + escapePointer(entry.getKey()), report);
+      }
+    });
+  }
+
+  /**
+   * A field that collects text or a resource may restrict the {@code @type} of its answers through
+   * {@code properties.@type.oneOf}. Numeric, temporal, duration and Boolean fields fix their XSD
+   * datatype and cannot state such a restriction, nor can static or attribute-value fields.
+   */
+  private void collectFieldInstanceTypeErrors(JsonNode declaredNode, String path, CedarValidationReport report) {
+    JsonNode node = childDefinition(declaredNode);
+    if (node == null) {
+      return;
+    }
+    JsonNode ui = node.path(CedarModelVocabulary.UI);
+    String inputType = ui.path(CedarModelVocabulary.INPUT_TYPE).asText();
+    if (!inputType.isEmpty()) {
+      JsonNode arms = node.path(JSON_SCHEMA_PROPERTIES).path(JSON_LD_TYPE).path("oneOf");
+      JsonNode singleEnum = arms.path(0).path("enum");
+      JsonNode arrayEnum = arms.path(1).path("items").path("enum");
+      boolean restricts = !singleEnum.isMissingNode() || !arrayEnum.isMissingNode();
+      if (restricts) {
+        if (NO_INSTANCE_TYPE_INPUT_TYPES.contains(inputType)) {
+          report.addError(new ErrorItem("This field type cannot restrict answer @type", path + "/properties/@type"));
+        } else {
+          if (!singleEnum.equals(arrayEnum)) {
+            report.addError(new ErrorItem("Both forms of @type must allow the same types", path + "/properties/@type"));
+          }
+          Set<String> seen = new HashSet<>();
+          for (JsonNode type : singleEnum) {
+            requireStandalone(type, path + "/properties/@type/oneOf/0/enum", "An answer's class", report);
+            if (type.isTextual() && !seen.add(type.textValue())) {
+              report.addError(new ErrorItem("An answer's class " + type.textValue() + " is listed more than once",
+                  path + "/properties/@type/oneOf/0/enum"));
+            }
+          }
+        }
+      }
+    }
+    JsonNode properties = node.get(JSON_SCHEMA_PROPERTIES);
+    if (properties == null || !properties.isObject()) {
+      return;
+    }
+    properties.fields().forEachRemaining(entry -> {
+      JsonNode child = childDefinition(entry.getValue());
+      if (child != null && child.path(CedarModelVocabulary.UI).isObject()) {
+        collectFieldInstanceTypeErrors(entry.getValue(), path + "/properties/" + escapePointer(entry.getKey()),
+            report);
       }
     });
   }
