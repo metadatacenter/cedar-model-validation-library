@@ -78,14 +78,8 @@ public final class FieldValuePolicy {
     }
     FieldRegexValidation.validateValue(value, field, path, out);
     if (isIriField(field)) {
-      try {
-        var uri = IriReference.toUri(value);
-        if (!uri.isAbsolute()) throw new IllegalArgumentException();
-        if ((uri.getScheme().equalsIgnoreCase("http") || uri.getScheme().equalsIgnoreCase("https"))
-            && (uri.getRawAuthority() == null || uri.getRawAuthority().isEmpty()))
-          throw new IllegalArgumentException();
-      } catch (java.net.URISyntaxException | IllegalArgumentException e) {
-        add(out, "iriMalformed", STRUCTURAL, path, "Not a valid absolute IRI.");
+      if (!IdentifierPolicy.isStandalone(value)) {
+        add(out, "iriMalformed", STRUCTURAL, path, "An IRI value " + IdentifierPolicy.standaloneRequirement(value) + ".");
       }
     }
     return out;
@@ -174,6 +168,9 @@ public final class FieldValuePolicy {
         }
       }
     }
+    if (c.has("unitOfMeasure") && (!c.get("unitOfMeasure").isTextual() || TextPolicy.isBlank(c.get("unitOfMeasure").textValue())))
+      add(out, "templateConstraint", STRUCTURAL, path + "/_valueConstraints/unitOfMeasure",
+          "unitOfMeasure must not be blank.");
     FieldRegexValidation.validateConfiguration(field, path, out);
     return out;
   }

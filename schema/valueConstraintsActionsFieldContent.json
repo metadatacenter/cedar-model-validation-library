@@ -1,5 +1,0 @@
-{
-    "description": "Schema that describes an 'actions' field in a '_valueConstraints' field",
-    "type": "array", "uniqueItems": true,
-    "items": {  "$ref": "file:valueConstraintsActionsFieldItemContent.json"  }
-}

@@ -20,7 +20,6 @@ public class CedarModelVocabulary {
   public static final String INPUT_TYPE = "inputType";
   public static final String PROPERTY_LABELS = "propertyLabels";
   public static final String DATE_TYPE = "dateType";
-  public static final String VALUE_RECOMMENDATION_ENABLED = "valueRecommendationEnabled";
 
   public static final String REQUIRED_VALUE = "requiredValue";
   public static final String ONTOLOGIES = "ontologies";
@@ -54,6 +53,5 @@ public class CedarModelVocabulary {
           SCHEMA_IS_BASED_ON, SCHEMA_NAME, SCHEMA_DESCRIPTION, ANNOTATIONS));
 
   public static final Set<String> CommonUIInnerFields = new HashSet<>(
-      Arrays.asList(TITLE, DESCRIPTION, ORDER, INPUT_TYPE, PROPERTY_LABELS, DATE_TYPE,
-          VALUE_RECOMMENDATION_ENABLED));
+      Arrays.asList(TITLE, DESCRIPTION, ORDER, INPUT_TYPE, PROPERTY_LABELS, DATE_TYPE));
 }

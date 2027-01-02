@@ -182,7 +182,8 @@ class FieldRegexValidationTest extends BaseValidationTest {
     assertTrue(report.getErrors().contains(new ErrorItem("The template contains an invalid regular expression.",
         "/Study Name/@value")), report.toString());
     regex(field, "");
-    assertValidationStatus(validator.validateTemplateInstance(instance, template), "true");
+    assertValidationStatus(validator.validateTemplate(template), "false");
+    assertValidationStatus(validator.validateTemplateInstance(instance, template), "false");
   }
 
   @Test void boundsPathologicalBacktrackingAndRecoversForTheNextRequest() throws Exception {

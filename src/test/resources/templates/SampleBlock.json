@@ -1888,8 +1888,7 @@
             "maxDepth": 0
           }
         ],
-        "multipleChoice": false,
-        "actions": []
+        "multipleChoice": false
       },
       "properties": {
         "@type": {
@@ -1988,17 +1987,7 @@
             "maxDepth": 0
           }
         ],
-        "multipleChoice": false,
-        "actions": [
-          {
-            "to": 0,
-            "action": "move",
-            "termUri": "http://purl.obolibrary.org/obo/UO_0000031",
-            "type": "OntologyClass",
-            "sourceUri": "template",
-            "source": "HRAVS"
-          }
-        ]
+        "multipleChoice": false
       },
       "properties": {
         "@type": {
@@ -2097,8 +2086,7 @@
             "maxDepth": 0
           }
         ],
-        "multipleChoice": false,
-        "actions": []
+        "multipleChoice": false
       },
       "properties": {
         "@type": {
@@ -2197,8 +2185,7 @@
             "maxDepth": 0
           }
         ],
-        "multipleChoice": false,
-        "actions": []
+        "multipleChoice": false
       },
       "properties": {
         "@type": {

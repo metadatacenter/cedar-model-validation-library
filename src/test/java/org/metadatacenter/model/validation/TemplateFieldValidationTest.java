@@ -373,13 +373,13 @@ public class TemplateFieldValidationTest extends BaseValidationTest {
   }
 
   @Test
-  public void shouldPassControlledTextFieldWithActions() {
+  public void shouldRefuseControlledTextFieldWithActions() {
     // Arrange
     String fieldString = TestResourcesUtils.getStringContent("fields/controlled-text-field-actions.json");
     // Act
     ValidationReport validationReport = runValidation(fieldString);
     // Assert
-    assertValidationStatus(validationReport, "true");
+    assertValidationStatus(validationReport, "false");
   }
 
   @Test

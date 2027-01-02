@@ -6,7 +6,6 @@
             "type": "string",
             "enum": [ "textfield", "textarea", "radio", "checkbox", "temporal", "duration", "boolean", "email", "list", "numeric", "phone-number", "attribute-value" ]
         },
-        "valueRecommendationEnabled": { "type": "boolean" },
         "hidden": { "type": "boolean" },
         "continuePreviousLine": { "type": "boolean" },
         "dateType": { "type": "string", "enum": [ "single-date", "date-range" ] },

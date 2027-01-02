@@ -984,37 +984,6 @@
       "valid": true
     },
     {
-      "id": "actions identical",
-      "artifact": "field",
-      "rules": {
-        "ontologies": [
-          {
-            "uri": "https://data.bioontology.org/ontologies/DOID",
-            "acronym": "DOID",
-            "name": "Human Disease Ontology"
-          }
-        ],
-        "actions": [
-          {
-            "action": "delete",
-            "termUri": "http://purl.obolibrary.org/obo/DOID_162",
-            "type": "OntologyClass",
-            "source": "DOID",
-            "sourceUri": "https://data.bioontology.org/ontologies/DOID"
-          },
-          {
-            "action": "delete",
-            "termUri": "http://purl.obolibrary.org/obo/DOID_162",
-            "type": "OntologyClass",
-            "source": "DOID",
-            "sourceUri": "https://data.bioontology.org/ontologies/DOID"
-          }
-        ]
-      },
-      "repeats": [],
-      "valid": false
-    },
-    {
       "id": "values identical",
       "artifact": "definition",
       "rules": {
@@ -1407,7 +1376,7 @@
         ]
       },
       "repeats": [],
-      "valid": true
+      "valid": false
     },
     {
       "id": "values member repeats with default",
@@ -1438,8 +1407,10 @@
           }
         ]
       },
-      "repeats": [],
-      "valid": true
+      "repeats": [
+        "values/0/of/1"
+      ],
+      "valid": false
     },
     {
       "id": "values intersection order",
@@ -2011,7 +1982,7 @@
         ]
       },
       "repeats": [],
-      "valid": true
+      "valid": false
     },
     {
       "id": "exclude member repeats with default",
@@ -2049,8 +2020,10 @@
           }
         ]
       },
-      "repeats": [],
-      "valid": true
+      "repeats": [
+        "exclude/0/of/1"
+      ],
+      "valid": false
     },
     {
       "id": "exclude intersection order",

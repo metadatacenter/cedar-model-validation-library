@@ -87,7 +87,7 @@
     },
     "Product Name": {
       "$schema": "http://json-schema.org/draft-04/schema#",
-      "@id": "tmp-1542046727100-559323",
+      "@id": "https://repo.metadatacenter.org/template-fields/31b06f35-eae5-52d0-8f85-c1b4f0e13b99",
       "@type": "https://schema.metadatacenter.org/core/TemplateField",
       "@context": {
         "xsd": "http://www.w3.org/2001/XMLSchema#",

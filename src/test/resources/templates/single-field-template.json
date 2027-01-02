@@ -197,9 +197,12 @@
           }
         },
         "@language": {
-          "type": [ "string", "null"],
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 1
-         },
+        },
         "Study Name": {
           "enum": [
             "https://schema.staging.metadatacenter.org/properties/de3eece8-0bab-4eb7-b382-4b26a6a770d8"
@@ -290,7 +293,7 @@
     },
     "Study Name": {
       "$schema": "http://json-schema.org/draft-04/schema#",
-      "@id": "tmp-1542047882174-1714355",
+      "@id": "https://repo.metadatacenter.org/template-fields/3f8ae07c-cc79-5aab-97ff-81484364f4ff",
       "@type": "https://schema.metadatacenter.org/core/TemplateField",
       "@context": {
         "xsd": "http://www.w3.org/2001/XMLSchema#",
@@ -357,7 +360,7 @@
             "null"
           ]
         },
-         "@language": {
+        "@language": {
           "type": [
             "string",
             "null"

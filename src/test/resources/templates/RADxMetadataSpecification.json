@@ -143,7 +143,6 @@
           "pav:version": "1.0.0",
           "bibo:status": "bibo:published",
           "_valueConstraints": {
-            "defaultValue": "",
             "requiredValue": false,
             "multipleChoice": false
           },
@@ -236,7 +235,6 @@
           "pav:version": "1.0.0",
           "bibo:status": "bibo:published",
           "_valueConstraints": {
-            "defaultValue": "",
             "requiredValue": false,
             "multipleChoice": false
           },
@@ -391,7 +389,6 @@
           "pav:version": "1.0.0",
           "bibo:status": "bibo:published",
           "_valueConstraints": {
-            "defaultValue": "",
             "requiredValue": false,
             "multipleChoice": false
           },
@@ -638,7 +635,6 @@
               "pav:version": "1.0.0",
               "bibo:status": "bibo:published",
               "_valueConstraints": {
-                "defaultValue": "",
                 "requiredValue": false,
                 "multipleChoice": true
               },
@@ -732,7 +728,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -825,7 +820,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -1020,7 +1014,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -1350,7 +1343,6 @@
           "pav:version": "1.0.0",
           "bibo:status": "bibo:published",
           "_valueConstraints": {
-            "defaultValue": "",
             "requiredValue": false,
             "multipleChoice": false
           },
@@ -1443,7 +1435,6 @@
           "pav:version": "1.0.0",
           "bibo:status": "bibo:published",
           "_valueConstraints": {
-            "defaultValue": "",
             "requiredValue": false,
             "multipleChoice": false
           },
@@ -1536,7 +1527,6 @@
           "pav:version": "1.0.0",
           "bibo:status": "bibo:published",
           "_valueConstraints": {
-            "defaultValue": "",
             "requiredValue": false,
             "multipleChoice": false
           },
@@ -1629,7 +1619,6 @@
           "pav:version": "1.0.0",
           "bibo:status": "bibo:published",
           "_valueConstraints": {
-            "defaultValue": "",
             "requiredValue": false,
             "multipleChoice": false
           },
@@ -1844,7 +1833,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": true
             },
@@ -2172,7 +2160,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -2265,7 +2252,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -2358,7 +2344,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -2451,7 +2436,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -5148,7 +5132,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -5341,7 +5324,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -5685,7 +5667,6 @@
             },
             "_ui": {
               "temporalGranularity": "day",
-              "valueRecommendationEnabled": true,
               "inputType": "temporal"
             },
             "pav:createdOn": null,
@@ -5780,7 +5761,6 @@
             },
             "_ui": {
               "temporalGranularity": "day",
-              "valueRecommendationEnabled": true,
               "inputType": "temporal"
             },
             "pav:createdOn": null,
@@ -5869,7 +5849,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -5962,7 +5941,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": true,
               "multipleChoice": false
             },
@@ -6055,7 +6033,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -7363,7 +7340,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": true,
               "multipleChoice": false
             },
@@ -7578,7 +7554,6 @@
             "bibo:status": "bibo:published",
             "_valueConstraints": {
               "numberType": "xsd:float",
-              "unitOfMeasure": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -7671,7 +7646,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -7855,7 +7829,6 @@
             "bibo:status": "bibo:published",
             "_valueConstraints": {
               "numberType": "xsd:float",
-              "unitOfMeasure": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -8082,7 +8055,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -8277,7 +8249,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -8472,7 +8443,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -8800,7 +8770,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -10191,7 +10160,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -10542,7 +10510,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -10635,7 +10602,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -10728,7 +10694,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -10913,7 +10878,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -11214,7 +11178,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -11409,7 +11372,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -11654,7 +11616,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -11849,7 +11810,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -12209,7 +12169,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -12453,7 +12412,6 @@
                 },
                 "_ui": {
                   "temporalGranularity": "day",
-                  "valueRecommendationEnabled": true,
                   "inputType": "temporal"
                 },
                 "pav:createdOn": null,
@@ -12700,7 +12658,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -12895,7 +12852,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -12988,7 +12944,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -13081,7 +13036,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -13276,7 +13230,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -13369,7 +13322,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -13629,7 +13581,6 @@
             },
             "_ui": {
               "temporalGranularity": "day",
-              "valueRecommendationEnabled": true,
               "inputType": "temporal"
             },
             "pav:createdOn": null,
@@ -13724,7 +13675,6 @@
             },
             "_ui": {
               "temporalGranularity": "day",
-              "valueRecommendationEnabled": true,
               "inputType": "temporal"
             },
             "pav:createdOn": null,
@@ -13813,7 +13763,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -13906,7 +13855,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -14526,7 +14474,6 @@
             },
             "_ui": {
               "temporalGranularity": "day",
-              "valueRecommendationEnabled": true,
               "inputType": "temporal"
             },
             "pav:createdOn": null,
@@ -14787,7 +14734,6 @@
                   "pav:version": "1.0.0",
                   "bibo:status": "bibo:published",
                   "_valueConstraints": {
-                    "defaultValue": "",
                     "requiredValue": false,
                     "multipleChoice": false
                   },
@@ -14880,7 +14826,6 @@
                   "pav:version": "1.0.0",
                   "bibo:status": "bibo:published",
                   "_valueConstraints": {
-                    "defaultValue": "",
                     "requiredValue": false,
                     "multipleChoice": false
                   },
@@ -14973,7 +14918,6 @@
                   "pav:version": "1.0.0",
                   "bibo:status": "bibo:published",
                   "_valueConstraints": {
-                    "defaultValue": "",
                     "requiredValue": false,
                     "multipleChoice": false
                   },
@@ -15066,7 +15010,6 @@
                   "pav:version": "1.0.0",
                   "bibo:status": "bibo:published",
                   "_valueConstraints": {
-                    "defaultValue": "",
                     "requiredValue": false,
                     "multipleChoice": false
                   },
@@ -15284,7 +15227,6 @@
                   "bibo:status": "bibo:published",
                   "_valueConstraints": {
                     "numberType": "xsd:int",
-                    "unitOfMeasure": "",
                     "requiredValue": false,
                     "multipleChoice": false
                   },
@@ -15378,7 +15320,6 @@
                   "bibo:status": "bibo:published",
                   "_valueConstraints": {
                     "numberType": "xsd:float",
-                    "unitOfMeasure": "",
                     "requiredValue": false,
                     "multipleChoice": false
                   },
@@ -15472,7 +15413,6 @@
                   "bibo:status": "bibo:published",
                   "_valueConstraints": {
                     "numberType": "xsd:float",
-                    "unitOfMeasure": "",
                     "requiredValue": false,
                     "multipleChoice": false
                   },
@@ -15678,7 +15618,6 @@
                     "pav:version": "1.0.0",
                     "bibo:status": "bibo:published",
                     "_valueConstraints": {
-                      "defaultValue": "",
                       "requiredValue": false,
                       "multipleChoice": true
                     },
@@ -15993,7 +15932,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -16188,7 +16126,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -16479,7 +16416,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -16572,7 +16508,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -16665,7 +16600,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -16860,7 +16794,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -17194,7 +17127,6 @@
           "pav:version": "1.0.0",
           "bibo:status": "bibo:published",
           "_valueConstraints": {
-            "defaultValue": "",
             "requiredValue": false,
             "multipleChoice": false
           },
@@ -17421,7 +17353,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -17514,7 +17445,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -17607,7 +17537,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },
@@ -17700,7 +17629,6 @@
             "pav:version": "1.0.0",
             "bibo:status": "bibo:published",
             "_valueConstraints": {
-              "defaultValue": "",
               "requiredValue": false,
               "multipleChoice": false
             },

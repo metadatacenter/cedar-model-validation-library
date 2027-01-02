@@ -148,12 +148,19 @@ public class ReaderRuleValidationTest extends BaseValidationTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"https://example.org/caf\u00e9", ""})
-  public void shouldPassLinkDefaultThatIsAnIriOrEmpty(String value) throws Exception {
-    // The readers take an empty default as no default.
+  @ValueSource(strings = {"https://example.org/caf\u00e9"})
+  public void shouldPassLinkDefaultThatIsAnIri(String value) throws Exception {
     ObjectNode field = (ObjectNode) resource("fields/link-field.json");
     ((ObjectNode) field.get("_valueConstraints")).put("defaultValue", value);
     assertValidationStatus(validator.validateTemplateField(field), "true");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", "schema:example"})
+  public void shouldFailLinkDefaultThatIsEmptyOrPrefixed(String value) throws Exception {
+    ObjectNode field = (ObjectNode) resource("fields/link-field.json");
+    ((ObjectNode) field.get("_valueConstraints")).put("defaultValue", value);
+    assertValidationStatus(validator.validateTemplateField(field), "false");
   }
 
   @ParameterizedTest
@@ -167,17 +174,19 @@ public class ReaderRuleValidationTest extends BaseValidationTest {
   }
 
   @Test
-  public void shouldPassTemporaryChildIdentifier() throws Exception {
-    // The server replaces a child's temporary identifier after validating a write.
+  public void shouldRefuseTemporaryChildIdentifier() throws Exception {
     ObjectNode template = (ObjectNode) resource("templates/attribute-value-template.json");
     ((ObjectNode) template.get("properties").get("Name")).put("@id", "tmp-1542056961440-10793276");
-    assertValidationStatus(validator.validateTemplate(template), "true");
+    ValidationReport report = validator.validateTemplate(template);
+    assertValidationStatus(report, "false");
+    assertValidationMessage(report, "@id must be an absolute IRI", "/properties/Name/@id");
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"", "relative/path"})
   public void shouldFailConstraintIriThatIsNotAnAbsoluteIri(String value) throws Exception {
     ObjectNode field = (ObjectNode) resource("fields/controlled-text-field-actions.json");
+    ((ObjectNode) field.get("_valueConstraints")).remove("actions");
     ((ObjectNode) field.get("_valueConstraints").get("branches").get(0)).put("uri", value);
     ValidationReport report = validator.validateTemplateField(field);
     assertValidationStatus(report, "false");
@@ -186,14 +195,9 @@ public class ReaderRuleValidationTest extends BaseValidationTest {
   }
 
   @Test
-  public void shouldPassActionSourceUriOfTemplate() throws Exception {
-    // The legacy editor writes "template" for a class the template itself supplies.
+  public void shouldRefuseLegacyConstraintActions() throws Exception {
     ObjectNode field = (ObjectNode) resource("fields/controlled-text-field-actions.json");
-    ((ObjectNode) field.get("_valueConstraints").get("actions").get(0)).put("sourceUri", "template");
-    assertValidationStatus(validator.validateTemplateField(field), "true");
-    ((ObjectNode) field.get("_valueConstraints").get("actions").get(0)).put("termUri", "relative/path");
-    assertValidationMessage(validator.validateTemplateField(field), "An action's termUri must be an absolute IRI",
-        "/_valueConstraints/actions/0/termUri");
+    assertValidationStatus(validator.validateTemplateField(field), "false");
   }
 
   @ParameterizedTest

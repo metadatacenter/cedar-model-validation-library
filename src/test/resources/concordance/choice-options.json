@@ -2475,7 +2475,7 @@
         }
       ],
       "paths": [],
-      "valid": true
+      "valid": false
     },
     {
       "id": "radio: default is the selected option",

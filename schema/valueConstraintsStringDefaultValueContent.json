@@ -1,4 +1,5 @@
 {
   "description": "Schema that describes a field's default value as a string",
-  "type": "string"
+  "type": "string",
+  "minLength": 1
 }

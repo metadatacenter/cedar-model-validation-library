@@ -484,7 +484,7 @@
       "minItems": 1,
       "items": {
         "$schema": "http://json-schema.org/draft-04/schema#",
-        "@id": "tmp-1542047399657-1231852",
+        "@id": "https://repo.metadatacenter.org/template-fields/73158b40-8122-57e3-9dcd-d81fa02cc5f4",
         "@type": "https://schema.metadatacenter.org/core/TemplateField",
         "@context": {
           "xsd": "http://www.w3.org/2001/XMLSchema#",
@@ -542,24 +542,7 @@
           "defaultValue": {
             "termUri": "http://purl.obolibrary.org/obo/DOID_0050140",
             "rdfs:label": "acute diarrhea"
-          },
-          "actions": [
-            {
-              "termUri": "http://purl.obolibrary.org/obo/DOID_0050145",
-              "action": "delete",
-              "type": "OntologyClass",
-              "sourceUri": "http://purl.obolibrary.org/obo/DOID_4",
-              "source": "DOID"
-            },
-            {
-              "to": 0,
-              "action": "move",
-              "termUri": "http://purl.obolibrary.org/obo/DOID_0050035",
-              "type": "OntologyClass",
-              "sourceUri": "http://purl.obolibrary.org/obo/DOID_4",
-              "source": "DOID"
-            }
-          ]
+          }
         },
         "properties": {
           "@type": {

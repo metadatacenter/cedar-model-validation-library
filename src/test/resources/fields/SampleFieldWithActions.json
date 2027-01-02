@@ -54,24 +54,7 @@
         "maxDepth": 0
       }
     ],
-    "multipleChoice": false,
-    "actions": [
-      {
-        "termUri": "http://purl.org/datacite/v4.4/OtherTitle",
-        "sourceUri": "http://purl.org/datacite/v4.4/TitleType",
-        "source": "DATACITE-VOCAB",
-        "type": "OntologyClass",
-        "action": "delete"
-      },
-      {
-        "to": 0,
-        "action": "move",
-        "termUri": "http://purl.org/datacite/v4.4/TranslatedTitle",
-        "type": "OntologyClass",
-        "sourceUri": "http://purl.org/datacite/v4.4/TitleType",
-        "source": "DATACITE-VOCAB"
-      }
-    ]
+    "multipleChoice": false
   },
   "properties": {
     "@type": {
@@ -113,4 +96,3 @@
   "schema:schemaVersion": "1.6.0",
   "additionalProperties": false
 }
-

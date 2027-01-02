@@ -281,7 +281,7 @@
     },
     "About Study Form": {
       "$schema": "http://json-schema.org/draft-04/schema#",
-      "@id": "tmp-1542048003093-1835270",
+      "@id": "https://repo.metadatacenter.org/template-fields/b10e0ba6-bf4a-51c0-ba1e-72add412f2ac",
       "@type": "https://schema.metadatacenter.org/core/StaticTemplateField",
       "@context": {
         "schema": "http://schema.org/",

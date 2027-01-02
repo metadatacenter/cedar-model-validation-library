@@ -147,16 +147,18 @@ class FieldValueWalkTest {
   }
 
   @Test void aDefaultOfNoValueOrOfAnotherKindIsNotChecked() throws Exception {
-    for (String value : List.of("null", "''", "true", "{'@value': 'x'}"))
+    for (String value : List.of("null", "true", "{'@value': 'x'}"))
       assertTrue(schema(json("{'_ui': {'inputType': 'textfield'}, '_valueConstraints': {'minLength': 3,"
           + " 'defaultValue': " + value + "}}")).getFindings().isEmpty(), value);
+    assertEquals(Set.of("templateConstraint"), codes(schema(json("{'_ui': {'inputType': 'textfield'},"
+        + " '_valueConstraints': {'minLength': 3, 'defaultValue': ''}}"))));
   }
 
   @Test void anAuthorityDefaultIsMarkedUnverifiedOnlyWhenItHoldsSomething() throws Exception {
     var orcid = "{'_ui': {'inputType': 'ext-orcid'}, '_valueConstraints': {'defaultValue': %s}}";
     assertEquals(Set.of("semanticNotChecked"),
         codes(schema(json(orcid.formatted("'https://orcid.org/0000-0001-5109-3700'")))));
-    assertTrue(schema(json(orcid.formatted("''"))).getFindings().isEmpty());
+    assertEquals(Set.of("templateConstraint"), codes(schema(json(orcid.formatted("''")))));
   }
 
   @Test void nestedChildrenAreReachedAndNamesAreEscapedInPointers() throws Exception {

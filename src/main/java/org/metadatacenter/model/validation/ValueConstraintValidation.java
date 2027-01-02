@@ -59,18 +59,18 @@ final class ValueConstraintValidation {
       "numberType", "minValue", "maxValue", "decimalPlace", "unitOfMeasure", "temporalType",
       "temporalGranularity", "timezoneEnabled", "booleanType", "durationType",
       "coarsestGranularity", "finestGranularity",
-      "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude",
+      "ontologies", "branches", "classes", "valueSets", "literals", "values", "exclude",
       INCLUDE_INACTIVE);
   private static final Set<String> NUMERIC_FORBIDDEN_BOUND_KEYS = Set.of(
       "minLength", "maxLength", "regex", "temporalType",
       "temporalGranularity", "timezoneEnabled", "booleanType", "durationType",
       "coarsestGranularity", "finestGranularity",
-      "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude",
+      "ontologies", "branches", "classes", "valueSets", "literals", "values", "exclude",
       INCLUDE_INACTIVE);
   private static final Set<String> TEMPORAL_FORBIDDEN_BOUND_KEYS = Set.of(
       "minLength", "maxLength", "regex", "numberType", "minValue", "maxValue", "decimalPlace",
       "unitOfMeasure", "booleanType", "durationType", "coarsestGranularity", "finestGranularity",
-      "ontologies", "branches", "classes", "valueSets", "literals", "actions", "values", "exclude",
+      "ontologies", "branches", "classes", "valueSets", "literals", "values", "exclude",
       INCLUDE_INACTIVE);
   // Boolean and duration snapshots hold only their datatype and, for a duration, its rules. Their
   // meta-schemas refuse every other key, and this set names the coded keys for a clear finding.
@@ -80,7 +80,7 @@ final class ValueConstraintValidation {
       "minLength", "maxLength", "regex", "numberType", "minValue", "maxValue", "decimalPlace",
       "unitOfMeasure", "temporalType", "temporalGranularity", "timezoneEnabled",
       "booleanType", "durationType", "coarsestGranularity", "finestGranularity",
-      "literals", "actions");
+      "literals");
 
   /**
    * Where a coded operand appears. A standalone definition names each reference by its IRI and
@@ -103,6 +103,10 @@ final class ValueConstraintValidation {
       report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path + "/@id",
           "A standalone value constraint @id must be an absolute value-constraints IRI."));
     }
+    requireStandaloneIri(definition.get("pav:createdBy"), path + "/pav:createdBy", "pav:createdBy", report);
+    requireStandaloneIri(definition.get("oslc:modifiedBy"), path + "/oslc:modifiedBy", "oslc:modifiedBy", report);
+    requireStandaloneIri(definition.get("pav:previousVersion"), path + "/pav:previousVersion", "pav:previousVersion", report);
+    requireStandaloneIri(definition.get("pav:derivedFrom"), path + "/pav:derivedFrom", "pav:derivedFrom", report);
 
     JsonNode schemaVersion = definition.get(SCHEMA_VERSION_PROPERTY);
     if (schemaVersion != null && schemaVersion.isTextual() && !SCHEMA_VERSION_1_7_0.equals(schemaVersion.asText())) {
@@ -248,9 +252,9 @@ final class ValueConstraintValidation {
   }
 
   /**
-   * Refuses an entry of a term list that differs from an earlier one only by a stated default. The meta-schemas refuse
-   * an identical one. The members of an intersection may repeat. The lists under {@code resolved} are held to the
-   * same rule.
+   * Refuses an entry of a term list or an intersection's {@code of} list that differs from an earlier
+   * one only by a stated default. The meta-schemas refuse an identical one. The lists under
+   * {@code resolved} are held to the same rule.
    */
   private static void refuseRepeats(JsonNode rules, String path, String code, CedarValidationReport report) {
     for (String list : TERM_LISTS) {
@@ -262,9 +266,15 @@ final class ValueConstraintValidation {
       for (int i = 0; i < entries.size(); i++) {
         JsonNode entry = entries.get(i);
         refuseRepeats(entry.path(RESOLVED), listPath + i + "/" + RESOLVED, code, report);
-        for (int j = 0; j < entry.path(OF).size(); j++)
-          refuseRepeats(entry.path(OF).path(j).path(RESOLVED), listPath + i + "/" + OF + "/" + j + "/" + RESOLVED, code,
-              report);
+        JsonNode of = entry.path(OF);
+        if (of.isArray()) {
+          for (int j : CodedEntries.restatements(of))
+            report.addFinding(new ValidationFinding(code, STRUCTURAL, listPath + i + "/" + OF + "/" + j,
+                "This entry repeats an earlier one."));
+          for (int j = 0; j < of.size(); j++)
+            refuseRepeats(of.path(j).path(RESOLVED), listPath + i + "/" + OF + "/" + j + "/" + RESOLVED, code,
+                report);
+        }
       }
     }
   }
@@ -401,7 +411,7 @@ final class ValueConstraintValidation {
     switch (opType) {
       case "branch" -> {
         requireStandaloneIri(item.get("termBaseIri"), itemPath + "/termBaseIri", "termBaseIri", report);
-        requireAbsoluteIri(item.get("sourceIri"), itemPath + "/sourceIri", "sourceIri", report);
+        requireStandaloneIri(item.get("sourceIri"), itemPath + "/sourceIri", "sourceIri", report);
         JsonNode depth = item.get("termMaxDepth");
         if (depth != null && (!depth.isIntegralNumber() || !depth.canConvertToInt() || depth.intValue() < 0)) {
           report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, itemPath + "/termMaxDepth",
@@ -411,11 +421,11 @@ final class ValueConstraintValidation {
       }
       case "class" -> {
         requireStandaloneIri(item.get("termIri"), itemPath + "/termIri", "termIri", report);
-        requireAbsoluteIri(item.get("sourceIri"), itemPath + "/sourceIri", "sourceIri", report);
+        requireStandaloneIri(item.get("sourceIri"), itemPath + "/sourceIri", "sourceIri", report);
       }
       case "ontology" -> {
-        requireAbsoluteIri(item.get("sourceUri"), itemPath + "/sourceUri", "sourceUri", report);
-        requireAbsoluteIri(item.get("sourceIri"), itemPath + "/sourceIri", "sourceIri", report);
+        requireStandaloneIri(item.get("sourceUri"), itemPath + "/sourceUri", "sourceUri", report);
+        requireStandaloneIri(item.get("sourceIri"), itemPath + "/sourceIri", "sourceIri", report);
       }
       default -> {
         // Already checked above.

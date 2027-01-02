@@ -11,6 +11,7 @@
     "of": {
       "type": "array",
       "minItems": 2,
+      "uniqueItems": true,
       "items": {
         "$ref": "file:codedSnapshotAtomicConstraintItem.json"
       }

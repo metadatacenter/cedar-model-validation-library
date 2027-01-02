@@ -156,6 +156,12 @@ public final class TermProvenancePolicy {
     if (system.isTextual() && !system.textValue().isEmpty() && !VocabularySystem.isValid(system.textValue())) {
       report.addError(new ErrorItem(VocabularySystem.MESSAGE, path + "/" + SOURCE_SYSTEM));
     }
+    JsonNode sourceIri = value.get(SOURCE_IRI);
+    if (sourceIri != null && sourceIri.isTextual() && !sourceIri.textValue().isEmpty()
+        && !IdentifierPolicy.isStandalone(sourceIri.textValue())) {
+      report.addError(new ErrorItem("sourceIri " + IdentifierPolicy.standaloneRequirement(sourceIri.textValue()),
+          path + "/" + SOURCE_IRI));
+    }
     JsonNode versionId = value.path(VERSION).path(VERSION_ID);
     if (versionId.isTextual() && !versionId.asText().isEmpty() && TextPolicy.isBlank(versionId.asText())) {
       report.addError(new ErrorItem("A version id must not be blank", path + "/" + VERSION + "/" + VERSION_ID));

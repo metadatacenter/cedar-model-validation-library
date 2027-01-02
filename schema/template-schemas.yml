@@ -84,7 +84,6 @@ definitions:
   - valueConstraintsClassesFieldContent.json
   - valueConstraintsBranchesFieldContent.json
   - valueConstraintsLiteralsFieldContent.json
-  - valueConstraintsActionsFieldContent.json
   - jsonLDValueFieldContent.json
   - rdfsLabelFieldContent.json
   - skosNotationFieldContent.json
@@ -99,7 +98,6 @@ definitions:
   - valueConstraintsClassesFieldItemContent.json
   - valueConstraintsBranchesFieldItemContent.json
   - valueConstraintsLiteralsFieldItemContent.json
-  - valueConstraintsActionsFieldItemContent.json
   - valueConstraintsStringDefaultValueContent.json
   - valueConstraintsUriDefaultValueContent.json
   - numberAndNullTypeContent.json

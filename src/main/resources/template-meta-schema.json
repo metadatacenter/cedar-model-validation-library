@@ -2743,9 +2743,6 @@
             "attribute-value"
           ]
         },
-        "valueRecommendationEnabled": {
-          "type": "boolean"
-        },
         "hidden": {
           "type": "boolean"
         },
@@ -2807,7 +2804,8 @@
           "type": "integer"
         },
         "regex": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "minValue": {
           "type": "number"
@@ -2819,7 +2817,8 @@
           "type": "number"
         },
         "unitOfMeasure": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "defaultValue": {
           "oneOf": [
@@ -2880,9 +2879,6 @@
         },
         "literals": {
           "$ref": "#/definitions/valueConstraintsLiteralsFieldContent"
-        },
-        "actions": {
-          "$ref": "#/definitions/valueConstraintsActionsFieldContent"
         },
         "values": {
           "type": "array",
@@ -3322,9 +3318,6 @@
             "ext-doi"
           ]
         },
-        "valueRecommendationEnabled": {
-          "type": "boolean"
-        },
         "hidden": {
           "type": "boolean"
         },
@@ -3380,9 +3373,6 @@
         },
         "literals": {
           "$ref": "#/definitions/valueConstraintsLiteralsFieldContent"
-        },
-        "actions": {
-          "$ref": "#/definitions/valueConstraintsActionsFieldContent"
         },
         "values": {
           "type": "array",
@@ -4276,14 +4266,6 @@
         "$ref": "#/definitions/valueConstraintsLiteralsFieldItemContent"
       }
     },
-    "valueConstraintsActionsFieldContent": {
-      "description": "Schema that describes an 'actions' field in a '_valueConstraints' field",
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "$ref": "#/definitions/valueConstraintsActionsFieldItemContent"
-      }
-    },
     "jsonLDValueFieldContent": {
       "description": "Meta-schema that specifies the schema for an '@value' field",
       "type": "object",
@@ -4534,7 +4516,7 @@
         },
         "sourceSystem": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z][a-z0-9-]*$"
         },
         "links": {
           "$ref": "#/definitions/valueConstraintsLinksFieldContent"
@@ -4684,7 +4666,7 @@
         },
         "sourceSystem": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z][a-z0-9-]*$"
         },
         "links": {
           "$ref": "#/definitions/valueConstraintsLinksFieldContent"
@@ -4743,7 +4725,7 @@
         },
         "sourceSystem": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z][a-z0-9-]*$"
         },
         "links": {
           "$ref": "#/definitions/valueConstraintsLinksFieldContent"
@@ -4781,51 +4763,10 @@
       ],
       "additionalProperties": false
     },
-    "valueConstraintsActionsFieldItemContent": {
-      "description": "Schema that describes each entry in the 'actions' field array in a '_valueConstraints' field",
-      "type": "object",
-      "properties": {
-        "action": {
-          "type": "string",
-          "enum": [
-            "move",
-            "delete"
-          ]
-        },
-        "to": {
-          "type": "integer"
-        },
-        "type": {
-          "type": "string",
-          "enum": [
-            "Value",
-            "OntologyClass"
-          ]
-        },
-        "source": {
-          "type": "string"
-        },
-        "sourceUri": {
-          "type": "string",
-          "format": "uri"
-        },
-        "termUri": {
-          "type": "string",
-          "format": "uri"
-        }
-      },
-      "required": [
-        "action",
-        "termUri",
-        "type",
-        "source",
-        "sourceUri"
-      ],
-      "additionalProperties": false
-    },
     "valueConstraintsStringDefaultValueContent": {
       "description": "Schema that describes a field's default value as a string",
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "valueConstraintsUriDefaultValueContent": {
       "description": "Schema that describes a field's default value as a term object",
@@ -5100,6 +5041,7 @@
         "of": {
           "type": "array",
           "minItems": 2,
+          "uniqueItems": true,
           "items": {
             "$ref": "#/definitions/codedSnapshotAtomicConstraintItem"
           }
@@ -5161,7 +5103,7 @@
         },
         "sourceSystem": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z][a-z0-9-]*$"
         },
         "termIri": {
           "type": "string",
@@ -5222,7 +5164,7 @@
         },
         "sourceSystem": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z][a-z0-9-]*$"
         },
         "termBaseIri": {
           "type": "string",
@@ -5289,7 +5231,7 @@
         },
         "sourceSystem": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z][a-z0-9-]*$"
         },
         "links": {
           "$ref": "#/definitions/valueConstraintsLinksFieldContent"

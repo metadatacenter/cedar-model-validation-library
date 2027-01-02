@@ -7,7 +7,7 @@
         "name": { "type": "string", "minLength": 1 },
         "numTerms": { "type": "integer", "minimum": 0 },
         "iri": { "type": "string", "format": "uri" },
-        "sourceSystem": { "type": "string", "minLength": 1 },
+        "sourceSystem": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
         "links": { "$ref": "file:valueConstraintsLinksFieldContent.json" },
         "version": { "$ref": "file:valueConstraintsVersionFieldContent.json" },
         "exclusions": { "$ref": "file:valueConstraintsOntologiesExclusionsFieldContent.json" },

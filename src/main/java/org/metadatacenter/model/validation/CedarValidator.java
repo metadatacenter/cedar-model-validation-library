@@ -562,11 +562,16 @@ public class CedarValidator implements ModelValidator {
           report.addError(new ErrorItem("An attribute name requires a sibling value", path + "/" + escapePointer(name)));
         else if (instanceNode.path(name).has("@id"))
           report.addError(new ErrorItem("An attribute takes a value, not an IRI", path + "/" + escapePointer(name)));
-        else if (instanceNode.path(name).has("@type"))
-          requireIdentifier(instanceNode.path(name).get("@type"), path + "/" + escapePointer(name) + "/@type",
-              "An attribute datatype", report);
+        else if (instanceNode.path(name).has("@type")) {
+          JsonNode attrType = instanceNode.path(name).get("@type");
+          String attrTypePath = path + "/" + escapePointer(name) + "/@type";
+          if (attrType.isTextual() && FieldValuePolicy.isBooleanDatatype(attrType.asText()))
+            report.addError(new ErrorItem("An attribute cannot have datatype xsd:boolean", attrTypePath));
+          else
+            requireIdentifier(attrType, attrTypePath, "An attribute datatype", report);
+        }
         JsonNode localMapping = context.get(name);
-        if (localMapping == null || !localMapping.isTextual() || !isIdentifierIri(localMapping.asText()))
+        if (localMapping == null || !localMapping.isTextual() || !IdentifierPolicy.isStandalone(localMapping.asText()))
           report.addError(new ErrorItem("A named attribute requires a property IRI", path + "/@context/" + escapePointer(name)));
       }
       Set<String> order = names(schemaNode.path("_ui").path("order"));
@@ -581,7 +586,7 @@ public class CedarValidator implements ModelValidator {
           report.addError(new ErrorItem("Answer is missing from the template's display order", location));
         if (serializingChildren.contains(name) && !firstGroupForName.containsKey(name) && populated(entry.getValue())) {
           JsonNode mapping = mappings.get(name);
-          if (mapping == null || !mapping.isTextual() || !isIdentifierIri(mapping.asText()))
+          if (mapping == null || !mapping.isTextual() || !IdentifierPolicy.isStandalone(mapping.asText()))
             report.addError(new ErrorItem("A populated answer requires a property IRI", path + "/@context/" + escapePointer(name)));
         }
       });
@@ -718,9 +723,11 @@ public class CedarValidator implements ModelValidator {
     }
     JsonNode defaultValue = node.path(VALUE_CONSTRAINTS).path("defaultValue");
     if (IRI_INPUT_TYPES.contains(node.path(CedarModelVocabulary.UI).path(CedarModelVocabulary.INPUT_TYPE).asText())
-        && defaultValue.isTextual() && !defaultValue.asText().isEmpty() && !isIdentifierIri(defaultValue.asText())) {
-      report.addError(new ErrorItem("A link field's default value must be an IRI",
-          path + "/" + VALUE_CONSTRAINTS + "/defaultValue"));
+        && defaultValue.isTextual() && !defaultValue.asText().isEmpty() && !IdentifierPolicy.isStandalone(defaultValue.asText())) {
+      String message = isIdentifierIri(defaultValue.asText())
+          ? "A link field's default value " + IdentifierPolicy.standaloneRequirement(defaultValue.asText())
+          : "A link field's default value must be an IRI";
+      report.addError(new ErrorItem(message, path + "/" + VALUE_CONSTRAINTS + "/defaultValue"));
     }
     JsonNode properties = node.get(JSON_SCHEMA_PROPERTIES);
     if (properties == null || !properties.isObject()) {
@@ -751,8 +758,11 @@ public class CedarValidator implements ModelValidator {
     // Null is the intentional draft spelling. The artifact server replaces it
     // before calling this validator on a write; a stated non-null value must be
     // an actual absolute IRI, not the empty relative URI accepted by format:uri.
-    if (id != null && !id.isNull() && id.isTextual() && !isIdentifierIri(id.asText())) {
-      report.addError(new ErrorItem("Element occurrence @id must be an absolute IRI or null", path + "/@id"));
+    if (id != null && !id.isNull() && id.isTextual() && !IdentifierPolicy.isStandalone(id.asText())) {
+      String message = isIdentifierIri(id.asText())
+          ? "Element occurrence @id " + IdentifierPolicy.standaloneRequirement(id.asText())
+          : "Element occurrence @id must be an absolute IRI or null";
+      report.addError(new ErrorItem(message, path + "/@id"));
     }
   }
 
@@ -834,8 +844,11 @@ public class CedarValidator implements ModelValidator {
           JsonNode body = entry.getValue();
           if (!body.isObject() || body.size() != 1 || !(body.has("@id") || body.has("@value"))) {
             report.addError(new ErrorItem("An annotation must contain exactly one of @id or @value", location));
-          } else if (body.has("@id") && (!body.get("@id").isTextual() || !isIdentifierIri(body.get("@id").asText()))) {
-            report.addError(new ErrorItem("An annotation's @id must be an absolute IRI", location + "/@id"));
+          } else if (body.has("@id") && (!body.get("@id").isTextual() || !IdentifierPolicy.isStandalone(body.get("@id").asText()))) {
+            String message = body.get("@id").isTextual() && isIdentifierIri(body.get("@id").asText())
+                ? "An annotation's @id " + IdentifierPolicy.standaloneRequirement(body.get("@id").asText())
+                : "An annotation's @id must be an absolute IRI";
+            report.addError(new ErrorItem(message, location + "/@id"));
           } else if (body.has("@value") && !body.get("@value").isTextual()) {
             report.addError(new ErrorItem("An annotation's @value must be a string", location + "/@value"));
           }
@@ -1027,23 +1040,20 @@ public class CedarValidator implements ModelValidator {
       return;
     }
     JsonNode derivedFrom = node.get(CedarModelVocabulary.PAV_DERIVED_FROM);
-    if (derivedFrom != null && derivedFrom.isTextual() && !isIdentifierIri(derivedFrom.asText())) {
-      report.addError(new ErrorItem("pav:derivedFrom must be an absolute IRI when present",
-          path + "/" + CedarModelVocabulary.PAV_DERIVED_FROM));
+    if (derivedFrom != null && derivedFrom.isTextual() && !IdentifierPolicy.isStandalone(derivedFrom.asText())) {
+      String message = isIdentifierIri(derivedFrom.asText())
+          ? "pav:derivedFrom " + IdentifierPolicy.standaloneRequirement(derivedFrom.asText())
+          : "pav:derivedFrom must be an absolute IRI when present";
+      report.addError(new ErrorItem(message, path + "/" + CedarModelVocabulary.PAV_DERIVED_FROM));
     }
     node.fields().forEachRemaining(entry -> collectDerivedFromErrors(entry.getValue(),
         path + "/" + escapePointer(entry.getKey()), report));
   }
 
   /**
-   * The identifiers a schema artifact states outside its children's values: its own {@code @id}, a
-   * previous version, the terms its constraints name and an IRI default. Each names something and
-   * so must be an absolute IRI, which {@code format: uri} does not require.
-   *
-   * <p>A nested child's {@code @id} is left alone. The Template Designer writes a temporary,
-   * relative one for a child it has just added, and the server replaces it after validating a
-   * write. An action's {@code sourceUri} is left alone too: the legacy editor writes
-   * {@code "template"} there for one of the template's own classes.
+   * The identifiers a schema artifact states outside its children's values: its own {@code @id},
+   * embedded child {@code @id}s, provenance user IRIs, a previous version, the terms and vocabularies
+   * its constraints name, a static image URL and an IRI default. Every IRI in CEDAR is written in full.
    */
   private void collectSchemaIdentifierErrors(JsonNode declaredNode, String path, boolean root,
                                              CedarValidationReport report) {
@@ -1051,11 +1061,20 @@ public class CedarValidator implements ModelValidator {
     if (node == null) {
       return;
     }
-    if (root) {
-      requireIdentifier(node.get("@id"), path + "/@id", "@id", report);
-    }
-    requireIdentifier(node.get(PAV_PREVIOUS_VERSION),
+    requireStandalone(node.get("@id"), path + "/@id", "@id", report);
+    requireStandalone(node.get(PAV_PREVIOUS_VERSION),
         path + "/" + PAV_PREVIOUS_VERSION, PAV_PREVIOUS_VERSION, report);
+    requireStandalone(node.get(CedarModelVocabulary.PAV_CREATED_BY),
+        path + "/" + CedarModelVocabulary.PAV_CREATED_BY, CedarModelVocabulary.PAV_CREATED_BY, report);
+    requireStandalone(node.get(CedarModelVocabulary.OSLC_MODIFIED_BY),
+        path + "/" + CedarModelVocabulary.OSLC_MODIFIED_BY, CedarModelVocabulary.OSLC_MODIFIED_BY, report);
+    JsonNode ui = node.path(CedarModelVocabulary.UI);
+    if ("image".equals(ui.path(CedarModelVocabulary.INPUT_TYPE).asText())) {
+      JsonNode content = ui.get("_content");
+      if (content != null && content.isTextual() && !content.asText().isEmpty()) {
+        requireStandalone(content, path + "/_ui/_content", "A static image URL", report);
+      }
+    }
     JsonNode constraints = node.path(VALUE_CONSTRAINTS);
     String constraintsPath = path + "/" + VALUE_CONSTRAINTS;
     JsonNode reserved = constraints.get(CedarModelVocabulary.VALUE_SETS);
@@ -1064,21 +1083,16 @@ public class CedarValidator implements ModelValidator {
     for (String group : new String[] {"ontologies", "classes", "branches"}) {
       JsonNode entries = constraints.path(group);
       for (int index = 0; index < entries.size(); index++) {
-        String location = constraintsPath + "/" + group + "/" + index + "/uri";
-        String what = "A " + group + " constraint's uri";
-        // An ontology's uri is the address of a service. The others are terms.
-        if (group.equals("ontologies")) requireIdentifier(entries.get(index).get("uri"), location, what, report);
-        else requireStandalone(entries.get(index).get("uri"), location, what, report);
+        String entryPath = constraintsPath + "/" + group + "/" + index;
+        requireStandalone(entries.get(index).get("uri"), entryPath + "/uri",
+            "A " + group + " constraint's uri", report);
+        requireStandalone(entries.get(index).get("iri"), entryPath + "/iri",
+            "A " + group + " constraint's iri", report);
         JsonNode exclusions = entries.get(index).path("exclusions");
         for (int i = 0; i < exclusions.size(); i++)
-          requireStandalone(exclusions.get(i), constraintsPath + "/" + group + "/" + index + "/exclusions/" + i,
+          requireStandalone(exclusions.get(i), entryPath + "/exclusions/" + i,
               "An excluded term", report);
       }
-    }
-    JsonNode actions = constraints.path("actions");
-    for (int index = 0; index < actions.size(); index++) {
-      requireStandalone(actions.get(index).get("termUri"), constraintsPath + "/actions/" + index + "/termUri",
-          "An action's termUri", report);
     }
     JsonNode defaultValue = constraints.path("defaultValue");
     if (defaultValue.isObject()) {
@@ -1099,9 +1113,9 @@ public class CedarValidator implements ModelValidator {
   }
 
   /**
-   * An instance's own {@code @id} and the template it is based on. Null asks the server for an
-   * identifier and the meta-schema decides whether one may be missing; a stated one must be an
-   * absolute IRI.
+   * An instance's own {@code @id}, user provenance IRIs and the template it is based on. Null asks
+   * the server for an identifier and the meta-schema decides whether one may be missing; a stated one
+   * must be a standalone absolute IRI.
    */
   private void collectInstanceIdentifierErrors(JsonNode instance, CedarValidationReport report) {
     if (instance == null || !instance.isObject()) {
@@ -1111,9 +1125,9 @@ public class CedarValidator implements ModelValidator {
       JsonNode value = instance.get(key);
       if (value != null && !value.isNull() && !value.isTextual())
         report.addError(new ErrorItem(key + " must be an absolute IRI or null", "/" + key));
-      requireIdentifier(value, "/" + key, key, report);
+      requireStandalone(value, "/" + key, key, report);
     }
-    requireIdentifier(instance.get(CedarModelVocabulary.SCHEMA_IS_BASED_ON),
+    requireStandalone(instance.get(CedarModelVocabulary.SCHEMA_IS_BASED_ON),
         "/" + CedarModelVocabulary.SCHEMA_IS_BASED_ON, CedarModelVocabulary.SCHEMA_IS_BASED_ON, report);
   }
 

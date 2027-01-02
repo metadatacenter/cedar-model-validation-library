@@ -177,6 +177,7 @@ public class EntryPointRuleValidationTest extends BaseValidationTest {
         }, "A default value's termUri must be an absolute IRI", studyName + "/_valueConstraints/defaultValue/termUri"),
         new Case("template child constraint term", Entry.TEMPLATE, artifact -> {
           ObjectNode field = uncheckedResource("fields/controlled-text-field-actions.json");
+          ((ObjectNode) field.get("_valueConstraints")).remove("actions");
           ((ObjectNode) field.withArray("/_valueConstraints/branches").get(0)).put("uri", "relative/path");
           artifact.withObject("/properties").set("Study Name", field);
         }, "A branches constraint's uri must be an absolute IRI", studyName + "/_valueConstraints/branches/0/uri"),

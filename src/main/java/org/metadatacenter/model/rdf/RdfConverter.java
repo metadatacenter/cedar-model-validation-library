@@ -227,7 +227,7 @@ public final class RdfConverter {
 
   // The RDF corpus also includes repeated values and language-tagged literals.
   private static void annotationValue(JsonNode value) {
-    if (value.size() == 1 && value.path("@id").isTextual() && IdentifierPolicy.isValid(value.get("@id").textValue())) return;
+    if (value.size() == 1 && value.path("@id").isTextual() && IdentifierPolicy.isStandalone(value.get("@id").textValue())) return;
     if (value.path("@value").isTextual() && (value.size() == 1
         || value.size() == 2 && value.path("@language").isTextual())) return;
     throw invalid("An annotation must have an absolute @id or string @value");

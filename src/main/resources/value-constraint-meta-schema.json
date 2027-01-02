@@ -122,7 +122,7 @@
   "additionalProperties": false,
   "definitions": {
     "valueConstraintContent": {
-      "description": "Typed value-constraint rules for a standalone definition. Field-local settings such as requiredValue, recommendedValue, multipleChoice, defaultValue and display actions are excluded.",
+      "description": "Typed value-constraint rules for a standalone definition. Field-local settings such as requiredValue, recommendedValue, multipleChoice and defaultValue are excluded.",
       "oneOf": [
         {
           "$ref": "#/definitions/booleanValueConstraintContent"
@@ -375,7 +375,7 @@
         },
         "sourceSystem": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z][a-z0-9-]*$"
         },
         "termIri": {
           "type": "string",
@@ -436,7 +436,7 @@
         },
         "sourceSystem": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z][a-z0-9-]*$"
         },
         "termBaseIri": {
           "type": "string",
@@ -503,7 +503,7 @@
         },
         "sourceSystem": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z][a-z0-9-]*$"
         },
         "links": {
           "$ref": "#/definitions/valueConstraintsLinksFieldContent"
@@ -563,6 +563,7 @@
         "of": {
           "type": "array",
           "minItems": 2,
+          "uniqueItems": true,
           "items": {
             "$ref": "#/definitions/codedAtomicConstraintItem"
           }

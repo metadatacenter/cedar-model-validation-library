@@ -831,24 +831,7 @@
                   "maxDepth": 0
                 }
               ],
-              "multipleChoice": false,
-              "actions": [
-                {
-                  "termUri": "http://purl.obolibrary.org/obo/DOID_0050072",
-                  "action": "delete",
-                  "type": "OntologyClass",
-                  "sourceUri": "http://purl.obolibrary.org/obo/DOID_4",
-                  "source": "DOID"
-                },
-                {
-                  "to": 0,
-                  "action": "move",
-                  "termUri": "http://purl.obolibrary.org/obo/DOID_0050035",
-                  "type": "OntologyClass",
-                  "sourceUri": "http://purl.obolibrary.org/obo/DOID_4",
-                  "source": "DOID"
-                }
-              ]
+              "multipleChoice": false
             },
             "properties": {
               "@type": {

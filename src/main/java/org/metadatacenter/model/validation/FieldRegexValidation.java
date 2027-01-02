@@ -14,7 +14,11 @@ final class FieldRegexValidation {
           path + "/_valueConstraints/regex", "A regular expression must be a string."));
       return;
     }
-    if (pattern.textValue().isEmpty()) return;
+    if (TextPolicy.isBlank(pattern.textValue())) {
+      out.add(new ValidationFinding("templateConstraint", ValidationFinding.Category.STRUCTURAL,
+          path + "/_valueConstraints/regex", "A regular expression must not be blank."));
+      return;
+    }
     switch (PatternMatcher.run(pattern.textValue(), null).verdict()) {
       case INVALID -> out.add(invalidPattern(path + "/_valueConstraints/regex"));
       case LIMIT -> out.add(workLimitReached(path + "/_valueConstraints/regex"));

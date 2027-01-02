@@ -47,8 +47,13 @@ final class FieldValueValidation {
           notChecked(schema, valuePath + "/termUri", report);
         }
       } else if (value.isTextual() || value.isNumber()) {
-        FieldValuePolicy.validate(value.asText(), schema, valuePath, true).forEach(report::addFinding);
-        if (!value.asText().isEmpty()) notChecked(schema, valuePath, report);
+        if (value.isTextual() && value.textValue().isEmpty()) {
+          report.addFinding(new ValidationFinding("templateConstraint", STRUCTURAL, valuePath,
+              "defaultValue must not be empty; omit it when there is no default."));
+        } else {
+          FieldValuePolicy.validate(value.asText(), schema, valuePath, true).forEach(report::addFinding);
+          if (!value.asText().isEmpty()) notChecked(schema, valuePath, report);
+        }
       }
     }
     schema.path("properties").fields().forEachRemaining(child -> {
@@ -91,9 +96,14 @@ final class FieldValueValidation {
             || !instance.path("@language").asText("").matches("[a-zA-Z]+(-[a-zA-Z0-9]+)*")))
           report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path + "/@language",
               "Use a language tag without a datatype."));
-        if (instance.has("@type") && !CedarValidator.isIdentifierIri(instance.path("@type").asText("")))
-          report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path + "/@type",
-              "A datatype must be an absolute IRI."));
+        if (instance.has("@type")) {
+          if (instance.get("@type").isArray())
+            report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path + "/@type",
+                "A literal can have only one datatype."));
+          else if (!CedarValidator.isIdentifierIri(instance.path("@type").asText("")))
+            report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path + "/@type",
+                "A datatype must be an absolute IRI."));
+        }
       }
       if (!iri && value.isNull() && instance.has("rdfs:label"))
         report.addFinding(new ValidationFinding("valueShape", STRUCTURAL, path + "/rdfs:label",
